@@ -391,12 +391,11 @@ class SICRedisConnection:
         if block:
             callback_thread = self.register_message_handler(channel, await_reply, name="SICRedisConnection_request_await_reply")
 
-        self.send_message(channel, request)
+        try:
+            self.send_message(channel, request)
 
-        if not block:
-            return None
-
-        else:
+            if not block:
+                return None
 
             done.wait(timeout)
 
@@ -407,10 +406,12 @@ class SICRedisConnection:
                     )
                 )
 
-            # cleanup by unsubscribing and stopping the subscriber thread
-            self.unregister_callback(callback_thread)
-
             return q.get()
+        finally:
+            # Release the temporary listener on success, timeout, or an error
+            # while sending/waiting. Non-blocking calls do not own a listener.
+            if block:
+                self.unregister_callback(callback_thread)
 
     def register_request_handler(self, channel, callback, name=""):
         """
