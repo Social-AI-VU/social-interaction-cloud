@@ -111,7 +111,8 @@ else:
             "huggingface-hub==0.36.0",
         ],  # requires a flag to set the URL, e.g. pip install .[asr] --extra-index-url https://download.pytorch.org/whl/cu130
         "reachy-mini": [
-            "reachy-mini[mujoco]>=1.9.0",
+            "reachy-mini[mujoco]>=1.14.0",
+            "scipy",  # used by the speakers component; reachy-mini no longer installs it since 1.11.0
         ],
         "elevenlabs-tts": [
             "requests",
