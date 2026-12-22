@@ -7,6 +7,7 @@ This module contains the SICService class, which is the base class for all servi
 import collections
 import logging
 import threading
+import time
 from abc import ABCMeta
 from threading import Event
 
@@ -130,12 +131,15 @@ class SICService(SICComponent):
     MAX_MESSAGE_BUFFER_SIZE = 10
     MAX_TIMESTAMP_DIFF_SECONDS = 0.5
     LISTEN_POLL_INTERVAL_SECONDS = 0.1
+    # The buffer sizes change with every message, so log them at most once per interval.
+    BUFFER_STATE_LOG_INTERVAL_SECONDS = 5.0
 
     def __init__(self, *args, **kwargs):
         super(SICService, self).__init__(*args, **kwargs)
         self._new_data_event = Event()
         self._input_buffers = {}
         self._listen_thread = None
+        self._last_buffer_state_log_time = 0.0
 
     def start(self):
         """
@@ -216,10 +220,14 @@ class SICService(SICComponent):
         return message_dict, reference_timestamp
 
     def _log_buffer_state(self):
-        """Log current buffer sizes for debugging."""
+        """Log current buffer sizes for debugging, at most once per BUFFER_STATE_LOG_INTERVAL_SECONDS."""
         # Only log if the logger is enabled for DEBUG
         if not self.logger.isEnabledFor(logging.DEBUG):
             return
+        now = time.time()
+        if now - self._last_buffer_state_log_time < self.BUFFER_STATE_LOG_INTERVAL_SECONDS:
+            return
+        self._last_buffer_state_log_time = now
         buffer_sizes = [(key, len(buf)) for key, buf in self._input_buffers.items()]
         self.logger.debug("Input buffer sizes: {}".format(buffer_sizes))
 
