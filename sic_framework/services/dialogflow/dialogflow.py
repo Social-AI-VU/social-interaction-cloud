@@ -328,30 +328,36 @@ class DialogflowComponent(SICService):
 
         # responses is a bidirectional iterator object, providing after
         # consuming each yielded request in the requests generator
+        # Errors from Google (e.g. OutOfRange "Audio Timeout Error" when no audio arrives for a while) can be
+        # raised when starting the stream and while reading responses. Catch both so the request handler
+        # thread keeps running and the next request starts a fresh stream.
         try:
             responses = self.session_client.streaming_detect_intent(requests)
-        except google.api_core.exceptions.InvalidArgument as e:
-            return QueryResult(dict())
 
-        for response in responses:
-            if response.recognition_result:
-                self.logger.debug(
-                    "Recognition_result: " + response.recognition_result.transcript
-                )
-                self._redis.send_message(
-                    self.component_channel, RecognitionResult(response)
-                )
-            if response.query_result:
-                self.logger.info("Received intent: " + response.query_result.action)
-                self.logger.info(
-                    "Received transcript: " + response.query_result.query_text
-                )
-                return QueryResult(response)
-            if response.recognition_result.is_final:
-                self.logger.info("----- FINAL -----")
-                # Stop sending audio to dialogflow as it detected the person stopped speaking, but continue this loop
-                # to receive the query result
-                self.message_was_final.set()
+            for response in responses:
+                if response.recognition_result:
+                    self.logger.debug(
+                        "Recognition_result: " + response.recognition_result.transcript
+                    )
+                    self._redis.send_message(
+                        self.component_channel, RecognitionResult(response)
+                    )
+                if response.query_result:
+                    self.logger.info("Received intent: " + response.query_result.action)
+                    self.logger.info(
+                        "Received transcript: " + response.query_result.query_text
+                    )
+                    return QueryResult(response)
+                if response.recognition_result.is_final:
+                    self.logger.info("----- FINAL -----")
+                    # Stop sending audio to dialogflow as it detected the person stopped speaking, but continue this loop
+                    # to receive the query result
+                    self.message_was_final.set()
+        except google.api_core.exceptions.GoogleAPICallError as e:
+            self.logger.warning(
+                "Dialogflow request failed, returning an empty result: {}".format(e)
+            )
+            return QueryResult(dict())
 
         return QueryResult(dict())
 
