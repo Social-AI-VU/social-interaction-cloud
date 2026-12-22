@@ -1,4 +1,5 @@
 from setuptools import find_packages, setup
+import io
 import sys
 
 # Basic (bare minimum) requirements for local machine
@@ -13,7 +14,6 @@ requirements = [
     "scp",
     "six",
     "dotenv",
-    "pathlib",
 ]
 
 # Dependencies specific to each component or server.
@@ -138,7 +138,7 @@ setup(
     version="2.3.1",
     author="Mike Ligthart",
     author_email="m.e.u.ligthart@vu.nl",
-    long_description=open("README.md").read(),
+    long_description=io.open("README.md", encoding="utf-8").read(),
     long_description_content_type="text/markdown",
     packages=find_packages(),
     package_data={
