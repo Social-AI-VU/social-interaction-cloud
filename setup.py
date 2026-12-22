@@ -93,8 +93,10 @@ else:
             "sphinx-copybutton",
         ],
         "voice-detection": [
-            "torch",
-            "torchaudio",
+            "silero-vad>=6.3,<7",
+            "onnxruntime",
+            "torch",  # needed by silero-vad
+            "torchaudio",  # used for resampling
             "numpy",
         ],
         "nebula": [
