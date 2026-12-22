@@ -15,6 +15,19 @@ Install GStreamer according to your platform:
  
 - `GStreamer Setup Guide (Linux) <https://huggingface.co/docs/reachy_mini/SDK/gstreamer-installation?gstreamer-install=Linux>`_
 
+SDK and daemon version
+----------------------
+
+The ``reachy-mini`` SDK on your computer should have the same version as the daemon running on the robot. If they differ, the SDK warns ``Reachy Mini SDK and daemon versions do not match: SDK=..., daemon=...`` and some features may not work.
+
+SIC needs ``reachy-mini`` 1.14.0 or newer, and pip installs the newest release by default. If the robot's daemon is older than the newest release, install the SDK version that matches the daemon, for example:
+
+.. code-block:: bash
+
+    pip install "reachy-mini[mujoco]==1.14.0"
+
+If the robot's daemon is newer than your SDK, upgrade the SDK to the daemon version.
+
 Starting up the Reachy Mini
 -----------------------------
 
