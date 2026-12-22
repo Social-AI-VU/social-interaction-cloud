@@ -133,6 +133,10 @@ class SICService(SICComponent):
     LISTEN_POLL_INTERVAL_SECONDS = 0.1
     # The buffer sizes change with every message, so log them at most once per interval.
     BUFFER_STATE_LOG_INTERVAL_SECONDS = 5.0
+    # By default a service processes only the newest message per wake-up and drops older ones when
+    # it falls behind, which suits video. Services with a single input that need every message in
+    # order, such as audio streams, set this to True.
+    PROCESS_ALL_MESSAGES = False
 
     def __init__(self, *args, **kwargs):
         super(SICService, self).__init__(*args, **kwargs)
@@ -315,6 +319,10 @@ class SICService(SICComponent):
             if not self._wait_for_new_data():
                 continue
 
+            if self.PROCESS_ALL_MESSAGES and self._has_single_input_buffer():
+                self._process_single_input_buffer()
+                continue
+
             try:
                 messages, timestamp = self._pop_aligned_messages()
             except AlignmentError as e:
@@ -326,6 +334,25 @@ class SICService(SICComponent):
         # Signal to the framework that the service's worker loop has exited.
         self._stopped.set()
         self.logger.debug("Stopped listening")
+
+    def _has_single_input_buffer(self):
+        """True for a service with one input type that receives it from one source."""
+        return len(self.get_inputs()) == 1 and len(self._input_buffers) == 1
+
+    def _process_single_input_buffer(self):
+        """
+        Process every waiting message, oldest first (used when PROCESS_ALL_MESSAGES is True).
+
+        With a single input there is nothing to align. Processing only the newest message per
+        wake-up would leave the rest of a burst (common for audio over a network) unprocessed
+        until the buffer drops it.
+        """
+        self._log_buffer_state()
+        buffer = next(iter(self._input_buffers.values()))
+        while buffer and not self._signal_to_stop.is_set():
+            # appendleft() adds new messages on the left, so the oldest is on the right
+            message = buffer.pop()
+            self._process_and_output(self._build_message_dict([(buffer, message)]), message._timestamp)
 
     def _wait_for_new_data(self):
         """
