@@ -139,6 +139,18 @@ class VoiceDetectionComponent(SICService):
     def get_conf():
         return VoiceDetectionConf()
 
+    def _handle_message(self, message):
+        """
+        Quietly skip Dialogflow's StopListeningMessage.
+
+        It is sent on the microphone channel this component also listens to, so it arrives every turn.
+        It is expected here, so it is not worth the generic "not in expected inputs" warning.
+        """
+        if type(message).__name__ == "StopListeningMessage":
+            self.logger.debug("Ignoring StopListeningMessage")
+            return None
+        return super(VoiceDetectionComponent, self)._handle_message(message)
+
     def on_message(self, message):
         """
         Override to normalize timestamps from tuples to floats.
