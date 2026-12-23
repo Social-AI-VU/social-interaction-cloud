@@ -330,7 +330,8 @@ class SICComponentManager(object):
             ) 
             if component is not None:
                 component.stop()
-            return SICNotStartedMessage(e)
+            # Send the text, because not every exception can be unpickled by the application
+            return SICNotStartedMessage(str(e))
     
     def stop_component(self, component_channel):
         """
