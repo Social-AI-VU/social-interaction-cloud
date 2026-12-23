@@ -12,22 +12,31 @@ class LLMConf(SICConfMessage):
 
     def __init__(
         self,
-        api_key: str,
-        model: str,
+        api_key: str | None = None,
+        model: str | None = None,
         temp: float = 0.7,
         max_tokens: int = 100,
         system_message: str = "",
         return_usage_data: bool = False,
         response_format: dict | None = None,
+        provider: str | None = None,
+        base_url: str | None = None,
+        extra_body: dict | None = None,
     ):
         """
-        :param api_key: Your secret API API key for authentication
+        :param api_key: Your secret API key for authentication. Leave it empty to use the key on the machine
+                        that runs the service. The 'local' provider does not accept a key here.
         :param model: LLM model to use (availability depends on exact LLM service)
         :param temp: Temperature parameter controlling randomness (0.0 = deterministic, 1.0 = very random)
         :param max_tokens: Maximum number of tokens in the model's response
         :param system_message: System message that sets the behavior/context for the LLM
         :param return_usage_data: Boolean flag to output usage data
         :param response_format: Optional OpenAI response_format dict used as a default
+        :param provider: Where requests go: 'local' (a server that the machine running the service knows),
+                         'openai', 'nebula' or 'custom' (the server in base_url)
+        :param base_url: Address of an OpenAI-compatible server. Only for the 'custom' provider.
+        :param extra_body: Model-specific options passed to the server as-is,
+                           for example {"chat_template_kwargs": {"enable_thinking": False}}
         """
         super().__init__()
         self.api_key = api_key
@@ -37,6 +46,9 @@ class LLMConf(SICConfMessage):
         self.system_message = system_message
         self.return_usage_data = return_usage_data
         self.response_format = response_format
+        self.provider = provider
+        self.base_url = base_url
+        self.extra_body = extra_body
 
 
 class GPTConf(LLMConf):
@@ -47,13 +59,15 @@ class GPTConf(LLMConf):
     the OpenAI GPT service. It includes authentication credentials, model selection,
     and various parameters that control the behavior of the language model.
 
+    Kept for existing applications. New code uses LLMConf(provider="openai").
+
     Available models can be found at: https://platform.openai.com/docs/models
     For API key setup, see: https://platform.openai.com/docs/quickstart
     """
 
     def __init__(
         self,
-        openai_key,
+        openai_key=None,
         model="gpt-4o-mini",
         temp=0.7,
         max_tokens=100,
@@ -62,8 +76,9 @@ class GPTConf(LLMConf):
         response_format: dict | None = None,
     ):
         """
-        :param openai_key: Your secret OpenAI API key for authentication
-        :type openai_key: str
+        :param openai_key: Your secret OpenAI API key for authentication. Leave it empty to use OPENAI_API_KEY
+                           on the machine that runs the service.
+        :type openai_key: str or None
         :param model: OpenAI model to use (e.g., 'gpt-4o-mini', 'gpt-4', 'gpt-3.5-turbo')
         :type model: str
         :param temp: Temperature parameter controlling randomness (0.0 = deterministic, 1.0 = very random)
@@ -84,6 +99,7 @@ class GPTConf(LLMConf):
             system_message,
             return_usage_data,
             response_format=response_format,
+            provider="openai",
         )
 
 

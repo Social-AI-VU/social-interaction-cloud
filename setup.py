@@ -59,6 +59,9 @@ else:
         "object-detection": [
             "ultralytics",
         ],
+        "llm": [
+            "openai>=1.52.2",
+        ],
         "openai-gpt": [
             "openai>=1.52.2",
             "python-dotenv",
@@ -164,6 +167,7 @@ setup(
             "run-dialogflow=sic_framework.services.dialogflow:main",
             "run-dialogflow-cx=sic_framework.services.dialogflow_cx:main",
             "run-face-detection=sic_framework.services.face_detection:main",
+            "run-llm=sic_framework.services.llm.llm_service:main",
             "run-gpt=sic_framework.services.llm.openai_gpt:main",
             "run-whisper=sic_framework.services.openai_whisper_stt:main",
             "run-webserver=sic_framework.services.webserver.webserver_service:main",

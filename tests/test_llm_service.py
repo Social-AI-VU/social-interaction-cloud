@@ -1,0 +1,125 @@
+"""
+Check the parts of the LLM service that could break without anyone noticing: which server gets which key,
+and what existing GPT and Nebula applications depend on.
+
+The components are created with SICService.__init__ replaced, as in test_voice_detection.py. That skips
+Redis and leaves only the configuration and the logger. The OpenAI client is replaced as well.
+"""
+
+import unittest
+from types import SimpleNamespace
+from unittest import mock
+
+try:
+    from sic_framework.core.service_python2 import SICService
+    from sic_framework.services.llm import GPTConf, GPTRequest, GPTResponse, LLMComponent, LLMConf, LLMRequest
+    from sic_framework.services.llm.nebula import NebulaComponent
+    from sic_framework.services.llm.openai_gpt import GPTComponent
+    from sic_framework.services.llm.providers import PROVIDERS, resolve_endpoint
+except ImportError as e:  # pragma: no cover
+    raise unittest.SkipTest("llm extra not installed: {}".format(e))
+
+NEBULA_URL = "https://nebula.cs.vu.nl/api/"
+
+
+def older_conf(conf):
+    """Remove the settings that a configuration made by an older SIC version does not have."""
+    for name in ("provider", "base_url", "extra_body"):
+        delattr(conf, name)
+    return conf
+
+
+def stream_chunk(text):
+    choice = SimpleNamespace(delta=SimpleNamespace(content=text), finish_reason=None)
+    return SimpleNamespace(choices=[choice], usage=None)
+
+
+class ProviderTests(unittest.TestCase):
+    def test_local_key_only_goes_to_the_local_server(self):
+        environ = {"LOCAL_LLM_URL": "http://box/v1", "LOCAL_MODEL_KEY": "local-key"}
+        self.assertEqual(resolve_endpoint("local", environ=environ), ("http://box/v1", "local-key"))
+
+        # An application cannot send the local key to an address of its own
+        with self.assertRaises(ValueError):
+            resolve_endpoint("local", base_url="http://x/v1", environ=environ)
+
+        for provider in set(PROVIDERS) - {"local"}:
+            with self.subTest(provider=provider):
+                base_url = "http://x/v1" if provider == "custom" else None
+                try:
+                    self.assertNotIn("local-key", resolve_endpoint(provider, base_url, environ=environ))
+                except ValueError:
+                    pass  # refusing to start without a key of its own is fine too
+
+
+class LLMServiceTests(unittest.TestCase):
+    def setUp(self):
+        patcher = mock.patch("sic_framework.services.llm.llm_service.OpenAI")
+        self.openai = patcher.start()
+        self.addCleanup(patcher.stop)
+        self.create = self.openai.return_value.chat.completions.create
+
+    def make_component(self, component_class, conf):
+        def fake_init(component, *args, **kwargs):
+            component.params = conf
+            component.logger = mock.Mock()
+
+        with mock.patch.object(SICService, "__init__", fake_init):
+            component = component_class()
+        component.output_message = mock.Mock()
+        return component
+
+    def test_aliases_use_their_own_server(self):
+        cases = [
+            (GPTComponent, GPTConf("key"), None),
+            (GPTComponent, older_conf(GPTConf("key")), None),
+            (NebulaComponent, LLMConf("key", "a-model"), NEBULA_URL),
+            (NebulaComponent, older_conf(LLMConf("key", "a-model")), NEBULA_URL),
+            (NebulaComponent, LLMConf("key", "a-model", provider="openai"), NEBULA_URL),
+        ]
+        for component_class, conf, base_url in cases:
+            with self.subTest(component_class=component_class, conf=vars(conf)):
+                self.make_component(component_class, conf)
+                self.openai.assert_called_with(base_url=base_url, api_key="key")
+
+    def test_settings_in_the_request_go_before_the_configuration(self):
+        conf = LLMConf(provider="custom", base_url="http://x/v1", model="a-model", temp=0.7, max_tokens=100)
+        llm = self.make_component(LLMComponent, conf)
+
+        # A temperature of 0 is a setting too. It used to be ignored.
+        llm.on_request(LLMRequest("Hi", temp=0, max_tokens=5))
+
+        kwargs = self.create.call_args.kwargs
+        self.assertEqual((kwargs["model"], kwargs["temperature"], kwargs["max_tokens"]), ("a-model", 0, 5))
+
+    def test_position_of_the_system_message(self):
+        cases = [
+            # Many local models only accept a system message at the start
+            (NebulaComponent, LLMConf("key", "a-model", system_message="system"), ["system", "before", "now"]),
+            # GPT keeps its original order for existing applications
+            (GPTComponent, GPTConf("key", system_message="system"), ["before", "system", "now"]),
+        ]
+        for component_class, conf, expected in cases:
+            with self.subTest(component_class=component_class):
+                component = self.make_component(component_class, conf)
+                component.on_request(GPTRequest("now", role_messages=[{"role": "user", "content": "before"}]))
+                messages = self.create.call_args.kwargs["messages"]
+                self.assertEqual([message["content"] for message in messages], expected)
+
+    def test_gpt_streams_gpt_responses_and_then_the_complete_one(self):
+        self.create.return_value = [stream_chunk("Hel"), stream_chunk(None), stream_chunk("lo")]
+        gpt = self.make_component(GPTComponent, GPTConf("key"))
+
+        reply = gpt.on_request(GPTRequest("Hi", stream=True))
+
+        sent = [call.args[0] for call in gpt.output_message.call_args_list]
+        self.assertEqual(
+            [(message.response, message.is_stream_chunk) for message in sent],
+            [("Hel", True), ("lo", True), ("Hello", False)],
+        )
+        self.assertIs(sent[-1], reply)
+        self.assertTrue(all(isinstance(message, GPTResponse) for message in sent))
+
+
+if __name__ == "__main__":
+    unittest.main()
