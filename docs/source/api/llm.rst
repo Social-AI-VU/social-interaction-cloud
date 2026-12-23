@@ -64,7 +64,8 @@ For the other providers only the configuration is different:
 
     conf = LLMConf(provider="nebula", model="FAST.gemma3:12b", api_key=environ["NEBULA_API_KEY"])
 
-    conf = LLMConf(provider="huggingface", model="deepseek-ai/DeepSeek-V4.1-Flash:fastest", api_key=environ["HF_TOKEN"])
+    conf = LLMConf(provider="huggingface", model="deepseek-ai/DeepSeek-V4.1-Flash:fastest", api_key=environ["HF_TOKEN"],
+                   max_tokens=1000)
 
     conf = LLMConf(provider="custom", model="my-model", base_url="http://192.168.0.10:8000/v1")
 
@@ -102,6 +103,9 @@ Several companies can run the same model. The end of the model name decides whic
 
 Hugging Face can switch to another company when one is down or busy. Name the company if you need to know who
 answers and who receives the text, for example in a study.
+
+Some models use tokens to reason before they answer. With the default ``max_tokens`` of 100 the answer can then be
+cut off or empty, so set a higher limit for those models.
 
 This provider is for models that run online. To use a Hugging Face model on your own machine, start it with a
 server such as vLLM and use the provider ``local`` or ``custom``.
