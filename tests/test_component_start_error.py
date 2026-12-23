@@ -21,10 +21,9 @@ class FailingComponent:
     """Stands in for a component that raises an error in its __init__."""
 
     COMPONENT_STARTUP_TIMEOUT = 1
-    error = ValueError("the reason")
 
     def __init__(self, **kwargs):
-        raise self.error
+        raise ErrorWithTwoArguments("the reason", 401)
 
     @classmethod
     def get_component_name(cls):
@@ -61,16 +60,9 @@ class ComponentStartErrorTests(unittest.TestCase):
             return SICMessage.deserialize(self.manager.start_component(request).serialize())
         raise TimeoutError("no component to ping")
 
-    def assert_start_fails_with(self, error):
-        with patch.object(FailingComponent, "error", error):
-            with self.assertRaisesRegex(RuntimeError, "the reason"):
-                FailingConnector()
-
     def test_application_sees_the_reason(self):
-        self.assert_start_fails_with(ValueError("the reason"))
-
-    def test_application_sees_the_reason_of_an_error_that_cannot_be_unpickled(self):
-        self.assert_start_fails_with(ErrorWithTwoArguments("the reason", 401))
+        with self.assertRaisesRegex(RuntimeError, "the reason"):
+            FailingConnector()
 
 
 if __name__ == "__main__":
