@@ -7,10 +7,13 @@ Redis and leaves only the configuration and the logger. The OpenAI client is rep
 """
 
 import unittest
+from json import JSONDecodeError
 from types import SimpleNamespace
 from unittest import mock
 
 try:
+    import httpx
+    from openai import APIConnectionError, AuthenticationError
     from sic_framework.core.service_python2 import SICService
     from sic_framework.services.llm import GPTConf, GPTRequest, GPTResponse, LLMComponent, LLMConf, LLMRequest
     from sic_framework.services.llm.nebula import NebulaComponent
@@ -57,6 +60,7 @@ class LLMServiceTests(unittest.TestCase):
         patcher = mock.patch("sic_framework.services.llm.llm_service.OpenAI")
         self.openai = patcher.start()
         self.addCleanup(patcher.stop)
+        self.openai.return_value.api_key = "key"
         self.create = self.openai.return_value.chat.completions.create
 
     def make_component(self, component_class, conf):
@@ -81,7 +85,8 @@ class LLMServiceTests(unittest.TestCase):
         for component_class, conf, base_url in cases:
             with self.subTest(component_class=component_class, conf=vars(conf)):
                 self.make_component(component_class, conf)
-                self.openai.assert_called_with(base_url=base_url, api_key="key")
+                kwargs = self.openai.call_args.kwargs
+                self.assertEqual((kwargs["base_url"], kwargs["api_key"]), (base_url, "key"))
 
     def test_settings_in_the_request_go_before_the_configuration(self):
         conf = LLMConf(provider="custom", base_url="http://x/v1", model="a-model", temp=0.7, max_tokens=100)
@@ -145,6 +150,43 @@ class LLMServiceTests(unittest.TestCase):
         self.assertIs(sent[-1], reply)
         self.assertEqual((reply.num_tokens, reply.finish_reason), (7, "length"))
         self.assertTrue(all(isinstance(message, GPTResponse) for message in sent))
+
+    def test_a_failed_request_gives_an_error_and_not_an_exception(self):
+        # An exception stops the thread that answers requests, and with it the service
+        web_request = httpx.Request("POST", "http://x/v1")
+        refused = AuthenticationError(
+            "Wrong key: sk-***wxyz", response=httpx.Response(401, request=web_request), body=None
+        )
+        failures = [
+            refused,
+            APIConnectionError(request=web_request),
+            JSONDecodeError("not JSON", "", 0),
+            # A web page, which is what a wrong address gives
+            ["<html></html>"],
+        ]
+        for failure in failures:
+            with self.subTest(failure=failure):
+                self.create.side_effect = failure
+                llm = self.make_component(LLMComponent, LLMConf(provider="custom", base_url="http://x", model="a-model"))
+                reply = llm.on_request(LLMRequest("Hi"))
+                self.assertEqual(reply.response, "")
+                self.assertTrue(reply.error)
+                if failure is refused:
+                    self.assertNotIn("wxyz", reply.error + str(llm.logger.mock_calls))
+
+    def test_a_broken_stream_ends_with_the_text_so_far_and_an_error(self):
+        def broken_stream():
+            yield stream_chunk("Hel")
+            raise httpx.RemoteProtocolError("connection closed")
+
+        self.create.return_value = broken_stream()
+        gpt = self.make_component(GPTComponent, GPTConf("key"))
+
+        reply = gpt.on_request(GPTRequest("Hi", stream=True))
+
+        self.assertEqual((reply.response, reply.is_stream_chunk), ("Hel", False))
+        self.assertIn("connection closed", reply.error)
+        self.assertIs(gpt.output_message.call_args.args[0], reply)
 
 
 if __name__ == "__main__":

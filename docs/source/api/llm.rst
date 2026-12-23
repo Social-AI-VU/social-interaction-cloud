@@ -109,6 +109,20 @@ Many current models reason before they answer. You do not see that text, but it 
 ``reasoning_effort`` in ``LLMConf`` belongs to the model in ``LLMConf``. A request that names another model has to
 give its own.
 
+Errors
+------
+
+A wrong key, an unknown model or a lost connection does not raise an exception in your application. The response
+then has a description in ``error``. The text is empty, or the part of a stream that did arrive.
+
+.. code-block:: python
+
+    reply = llm.request(LLMRequest(prompt="Tell me a story."))
+    if reply.error:
+        print("No answer:", reply.error)
+
+The service waits at most 90 seconds for the server, and tries once more if the connection fails.
+
 Hugging Face
 ------------
 

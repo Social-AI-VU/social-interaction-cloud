@@ -5,7 +5,10 @@ This service sends text prompts to a large language model and returns the genera
 requests go is a setting in the configuration, the provider. See providers.py for the possible providers.
 """
 
-from openai import OpenAI
+from json import JSONDecodeError
+
+import httpx
+from openai import APIError, AuthenticationError, OpenAI
 from sic_framework import SICComponentManager
 from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import SICFailureMessage
@@ -19,6 +22,22 @@ from sic_framework.services.llm.llm_messages import (
     LLMResponse,
 )
 from sic_framework.services.llm.providers import PROVIDERS, resolve_endpoint
+
+# An application waits 100 seconds for a reply by default. The client would wait 10 minutes, and the service cannot
+# answer another request in the meantime.
+SERVER_TIMEOUT = 90  # seconds
+MAX_RETRIES = 1
+
+
+class NoAnswerError(Exception):
+    """There is no answer, but the client of the server does not see that as an error."""
+
+
+INVALID_ANSWER = "The server gave no valid answer. Check the address of the server and the name of the model"
+
+# What can go wrong with a request. The client does not turn everything into an APIError: a connection that breaks
+# during a stream gives an httpx error, and an answer that is not valid JSON a JSONDecodeError.
+REQUEST_ERRORS = (APIError, httpx.HTTPError, JSONDecodeError, NoAnswerError)
 
 
 class LLMComponent(SICService):
@@ -54,7 +73,9 @@ class LLMComponent(SICService):
             api_key=self.params.api_key,
         )
         self.provider_settings = PROVIDERS[provider]
-        self.client = OpenAI(base_url=base_url, api_key=api_key)
+        self.client = OpenAI(
+            base_url=base_url, api_key=api_key, timeout=SERVER_TIMEOUT, max_retries=MAX_RETRIES
+        )
 
     @staticmethod
     def get_inputs():
@@ -133,6 +154,9 @@ class LLMComponent(SICService):
             value = getattr(request, name, None)
             return value if value is not None else self._get_param(name)
 
+        if not setting("model"):
+            raise NoAnswerError("No model is set. Set model in the configuration or in the request")
+
         temp = setting("temp")
         reasoning_effort = setting("reasoning_effort")
         if setting("model") != self.params.model:
@@ -159,7 +183,12 @@ class LLMComponent(SICService):
         :type request: LLMRequest
         :return: The complete response
         """
-        response = self.client.chat.completions.create(**self._build_completion_kwargs(request))
+        try:
+            response = self.client.chat.completions.create(**self._build_completion_kwargs(request))
+            if not getattr(response, "choices", None):
+                raise NoAnswerError(INVALID_ANSWER)
+        except REQUEST_ERRORS as e:
+            return self.response_class("", 0, error=self._report_error(e))
 
         num_tokens = response.usage.total_tokens if response.usage else 0
         choice = response.choices[0]
@@ -180,34 +209,40 @@ class LLMComponent(SICService):
         :type request: LLMRequest
         :return: The complete response, so that a caller of request() does not have to collect the pieces
         """
-        kwargs = self._build_completion_kwargs(request)
-        if self.provider_settings.get("stream_usage"):
-            kwargs["stream_options"] = {"include_usage": True}
-        stream = self.client.chat.completions.create(stream=True, **kwargs)
-
         full_content = ""
         usage = None
         finish_reason = None
-        for chunk in stream:
-            usage = getattr(chunk, "usage", None) or usage
-            if not chunk.choices:
-                # The chunk with the usage at the end of a stream has no text
-                continue
-            choice = chunk.choices[0]
-            finish_reason = choice.finish_reason or finish_reason
-            content = getattr(choice.delta, "content", None)
-            if content:
-                full_content += content
-                self.output_message(
-                    self._make_stream_message(
-                        content, full_content, usage, is_chunk=True, finish_reason=choice.finish_reason
+        error = None
+        try:
+            kwargs = self._build_completion_kwargs(request)
+            if self.provider_settings.get("stream_usage"):
+                kwargs["stream_options"] = {"include_usage": True}
+            chunk = None
+            for chunk in self.client.chat.completions.create(stream=True, **kwargs):
+                usage = getattr(chunk, "usage", None) or usage
+                if not chunk.choices:
+                    # The chunk with the usage at the end of a stream has no text
+                    continue
+                choice = chunk.choices[0]
+                finish_reason = choice.finish_reason or finish_reason
+                content = getattr(choice.delta, "content", None)
+                if content:
+                    full_content += content
+                    self.output_message(
+                        self._make_stream_message(
+                            content, full_content, usage, is_chunk=True, finish_reason=choice.finish_reason
+                        )
                     )
-                )
+            if chunk is None:
+                raise NoAnswerError(INVALID_ANSWER)
+        except REQUEST_ERRORS as e:
+            error = self._report_error(e)
 
         self._warn_if_no_answer(full_content, finish_reason)
         final_response = self._make_stream_message(
             full_content, full_content, usage, is_chunk=False, finish_reason=finish_reason
         )
+        final_response.error = error
         # Also send the final response over the output channel, so that subscribers know the stream has ended
         self.output_message(final_response)
         return final_response
@@ -221,6 +256,38 @@ class LLMComponent(SICService):
         if self._send_usage_data():
             message.usage_data = usage
         return message
+
+    def _get_models(self):
+        """
+        Ask the server which models it has.
+
+        :return: AvailableModels, with an empty list and an error if the server gives none
+        """
+        try:
+            return AvailableModels([model.id for model in self.client.models.list().data or []])
+        except AttributeError:
+            # The client itself fails like this if the server sends a web page
+            error = NoAnswerError(INVALID_ANSWER)
+        except REQUEST_ERRORS as e:
+            error = e
+        return AvailableModels([], error=self._report_error(error))
+
+    def _report_error(self, error):
+        """
+        Log why a request failed, and describe it for the application.
+
+        The error does not leave the service as an exception, because that would stop the thread that answers requests.
+        """
+        if isinstance(error, AuthenticationError):
+            # The text of the server can have a part of the key in it
+            reason = "The server does not accept the key"
+        else:
+            # An error page can be long
+            reason = " ".join(str(error).split())[:300]
+            reason = reason.replace(self.client.api_key, "<key>")
+        text = "{}: {}".format(type(error).__name__, reason)
+        self.logger.error("The language model gave no complete answer. {}".format(text))
+        return text
 
     def _warn_if_no_answer(self, text, finish_reason):
         """Explain an empty answer that a reasoning model gives when it runs out of tokens."""
@@ -254,7 +321,7 @@ class LLMComponent(SICService):
         """
         # Use is_sic_instance because messages are deserialized across processes
         if is_sic_instance(request, AvailableModelsRequest):
-            return AvailableModels([model.id for model in self.client.models.list().data])
+            return self._get_models()
 
         if not is_sic_instance(request, self.get_inputs()[0]):
             error = "Invalid request type: {}".format(type(request))
