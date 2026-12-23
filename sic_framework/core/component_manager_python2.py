@@ -132,7 +132,10 @@ class SICComponentManager(object):
         }
         self.stop_timeout = stop_timeout
 
+        # Set when something asked this manager to stop
         self.stop_event = threading.Event()
+        # Set once stop_component_manager() has begun, so that the stop runs only once
+        self._stopping = threading.Event()
         self.ready_event = threading.Event()
         self._components_stopped = threading.Event()
 
@@ -384,9 +387,11 @@ class SICComponentManager(object):
         :param args: Additional arguments to pass to the stop method.
         :type args: tuple
         """
-        # prevent stopping the component manager multiple times
-        if self.stop_event.is_set():
+        # Prevent stopping the component manager multiple times. Do not check stop_event here:
+        # a remote SICStopServerRequest sets it before the actual stop has begun.
+        if self._stopping.is_set():
             return
+        self._stopping.set()
 
         self.logger.info("Attempting to exit manager gracefully...")
         
