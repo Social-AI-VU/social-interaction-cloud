@@ -60,10 +60,10 @@ else:
             "ultralytics",
         ],
         "llm": [
-            "openai>=1.52.2",
+            "openai>=1.58.0",
         ],
         "openai-gpt": [
-            "openai>=1.52.2",
+            "openai>=1.58.0",
             "python-dotenv",
         ],
         "webserver": [
@@ -103,7 +103,7 @@ else:
             "numpy",
         ],
         "nebula": [
-            "openai>=1.52.2",
+            "openai>=1.58.0",
             "python-dotenv",
         ],
         "sortformer": [

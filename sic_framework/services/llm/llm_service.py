@@ -18,7 +18,7 @@ from sic_framework.services.llm.llm_messages import (
     LLMRequest,
     LLMResponse,
 )
-from sic_framework.services.llm.providers import resolve_endpoint
+from sic_framework.services.llm.providers import PROVIDERS, resolve_endpoint
 
 
 class LLMComponent(SICService):
@@ -36,6 +36,8 @@ class LLMComponent(SICService):
     response_class = LLMResponse
     # An alias always uses this provider. None means that the configuration must name one.
     default_provider = None
+    # The temperature if the application does not give one. None leaves it to the model.
+    default_temp = None
     # Many models only accept a system message at the start of the conversation.
     system_message_first = True
     # True adds the usage data and the complete server response to every response, also when not asked for.
@@ -43,11 +45,13 @@ class LLMComponent(SICService):
 
     def __init__(self, *args, **kwargs):
         super(LLMComponent, self).__init__(*args, **kwargs)
+        provider = self._choose_provider()
         base_url, api_key = resolve_endpoint(
-            self._choose_provider(),
+            provider,
             base_url=self._get_param("base_url"),
             api_key=self.params.api_key,
         )
+        self.provider_settings = PROVIDERS[provider]
         self.client = OpenAI(base_url=base_url, api_key=api_key)
 
     @staticmethod
@@ -125,17 +129,23 @@ class LLMComponent(SICService):
             value = getattr(request, name, None)
             return value if value is not None else self._get_param(name)
 
+        temp = setting("temp")
+        reasoning_effort = setting("reasoning_effort")
+        if setting("model") != self.params.model:
+            # The effort in the configuration was chosen for its own model. Another model may reject it.
+            reasoning_effort = getattr(request, "reasoning_effort", None)
+
         kwargs = {
             "model": setting("model"),
             "messages": self._build_messages(request),
-            "temperature": setting("temp"),
-            "max_tokens": setting("max_tokens"),
+            "temperature": temp if temp is not None else self.default_temp,
+            self.provider_settings.get("token_limit", "max_tokens"): setting("max_tokens"),
+            "reasoning_effort": reasoning_effort,
+            "response_format": setting("response_format"),
+            "extra_body": self._get_param("extra_body"),
         }
-        if setting("response_format") is not None:
-            kwargs["response_format"] = setting("response_format")
-        if self._get_param("extra_body") is not None:
-            kwargs["extra_body"] = self._get_param("extra_body")
-        return kwargs
+        # Leave out what is not set, because a server can reject a setting that is empty
+        return {name: value for name, value in kwargs.items() if value is not None}
 
     def _get_response(self, request):
         """
@@ -148,7 +158,10 @@ class LLMComponent(SICService):
         response = self.client.chat.completions.create(**self._build_completion_kwargs(request))
 
         num_tokens = response.usage.total_tokens if response.usage else 0
-        output = self.response_class(response.choices[0].message.content, num_tokens)
+        choice = response.choices[0]
+        text = choice.message.content or ""
+        self._warn_if_no_answer(text, choice.finish_reason)
+        output = self.response_class(text, num_tokens, finish_reason=choice.finish_reason)
         if self.send_raw_response:
             output.raw_response = response
         if self._send_usage_data():
@@ -163,29 +176,34 @@ class LLMComponent(SICService):
         :type request: LLMRequest
         :return: The complete response, so that a caller of request() does not have to collect the pieces
         """
-        stream = self.client.chat.completions.create(
-            stream=True, **self._build_completion_kwargs(request)
-        )
+        kwargs = self._build_completion_kwargs(request)
+        if self.provider_settings.get("stream_usage"):
+            kwargs["stream_options"] = {"include_usage": True}
+        stream = self.client.chat.completions.create(stream=True, **kwargs)
 
         full_content = ""
         usage = None
+        finish_reason = None
         for chunk in stream:
+            usage = getattr(chunk, "usage", None) or usage
+            if not chunk.choices:
+                # The chunk with the usage at the end of a stream has no text
+                continue
             choice = chunk.choices[0]
+            finish_reason = choice.finish_reason or finish_reason
             content = getattr(choice.delta, "content", None)
             if content:
                 full_content += content
-                usage = getattr(chunk, "usage", None)
                 self.output_message(
                     self._make_stream_message(
                         content, full_content, usage, is_chunk=True, finish_reason=choice.finish_reason
                     )
                 )
 
-        # If no content was produced, fall back to an empty response
-        if not full_content:
-            return self.response_class("", 0)
-
-        final_response = self._make_stream_message(full_content, full_content, usage, is_chunk=False)
+        self._warn_if_no_answer(full_content, finish_reason)
+        final_response = self._make_stream_message(
+            full_content, full_content, usage, is_chunk=False, finish_reason=finish_reason
+        )
         # Also send the final response over the output channel, so that subscribers know the stream has ended
         self.output_message(final_response)
         return final_response
@@ -193,14 +211,19 @@ class LLMComponent(SICService):
     def _make_stream_message(self, content, full_content, usage, is_chunk, finish_reason=None):
         """Create the message for one piece of a streamed response, or for the complete response at the end."""
         num_tokens = usage.total_tokens if usage and not is_chunk else 0
-        message = self.response_class(content, num_tokens)
+        message = self.response_class(content, num_tokens, finish_reason=finish_reason)
         message.is_stream_chunk = is_chunk
         message.full_response = full_content
-        if is_chunk:
-            message.finish_reason = finish_reason
         if self._send_usage_data():
             message.usage_data = usage
         return message
+
+    def _warn_if_no_answer(self, text, finish_reason):
+        """Explain an empty answer that a reasoning model gives when it runs out of tokens."""
+        if not text and finish_reason == "length":
+            self.logger.warning(
+                "The model reached max_tokens before it answered. Raise max_tokens or lower reasoning_effort."
+            )
 
     def _send_usage_data(self):
         return self.send_raw_response or self.params.return_usage_data

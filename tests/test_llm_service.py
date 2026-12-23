@@ -29,8 +29,8 @@ def older_conf(conf):
     return conf
 
 
-def stream_chunk(text):
-    choice = SimpleNamespace(delta=SimpleNamespace(content=text), finish_reason=None)
+def stream_chunk(text, finish_reason=None):
+    choice = SimpleNamespace(delta=SimpleNamespace(content=text), finish_reason=finish_reason)
     return SimpleNamespace(choices=[choice], usage=None)
 
 
@@ -92,6 +92,26 @@ class LLMServiceTests(unittest.TestCase):
         kwargs = self.create.call_args.kwargs
         self.assertEqual((kwargs["model"], kwargs["temperature"], kwargs["max_tokens"]), ("a-model", 0, 5))
 
+    def test_model_settings_that_a_server_can_reject(self):
+        current = {"model": "gpt-6-luna", "max_completion_tokens": 100, "reasoning_effort": "none"}
+        older = {"model": "older", "max_completion_tokens": 100, "temperature": 0.7}
+        cases = [
+            (GPTComponent, GPTConf("key"), GPTRequest("Hi"), current),
+            # What an application gets that only replaces the name of its old model
+            (GPTComponent, GPTConf("key", model="gpt-6-luna"), GPTRequest("Hi"), current),
+            (GPTComponent, GPTConf("key", model="older"), GPTRequest("Hi"), older),
+            # The effort of the default model is not sent to another model
+            (GPTComponent, GPTConf("key"), GPTRequest("Hi", model="older", temp=0.7), older),
+            (NebulaComponent, LLMConf("key", "a-model"), LLMRequest("Hi"),
+             {"model": "a-model", "max_tokens": 100, "temperature": 0.7}),
+        ]
+        for component_class, conf, request, expected in cases:
+            with self.subTest(component_class=component_class, conf=vars(conf), model=request.model):
+                self.make_component(component_class, conf).on_request(request)
+                kwargs = dict(self.create.call_args.kwargs)
+                kwargs.pop("messages")
+                self.assertEqual(kwargs, expected)
+
     def test_position_of_the_system_message(self):
         cases = [
             # Many local models only accept a system message at the start
@@ -107,7 +127,11 @@ class LLMServiceTests(unittest.TestCase):
                 self.assertEqual([message["content"] for message in messages], expected)
 
     def test_gpt_streams_gpt_responses_and_then_the_complete_one(self):
-        self.create.return_value = [stream_chunk("Hel"), stream_chunk(None), stream_chunk("lo")]
+        # The last chunk has the usage and no choices
+        usage_chunk = SimpleNamespace(choices=[], usage=SimpleNamespace(total_tokens=7))
+        self.create.return_value = [
+            stream_chunk("Hel"), stream_chunk(None), stream_chunk("lo"), stream_chunk(None, "length"), usage_chunk
+        ]
         gpt = self.make_component(GPTComponent, GPTConf("key"))
 
         reply = gpt.on_request(GPTRequest("Hi", stream=True))
@@ -118,6 +142,7 @@ class LLMServiceTests(unittest.TestCase):
             [("Hel", True), ("lo", True), ("Hello", False)],
         )
         self.assertIs(sent[-1], reply)
+        self.assertEqual((reply.num_tokens, reply.finish_reason), (7, "length"))
         self.assertTrue(all(isinstance(message, GPTResponse) for message in sent))
 
 

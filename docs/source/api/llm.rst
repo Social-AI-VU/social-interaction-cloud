@@ -60,7 +60,8 @@ For the other providers only the configuration is different:
 
 .. code-block:: python
 
-    conf = LLMConf(provider="openai", model="name-of-an-openai-model", api_key=environ["OPENAI_API_KEY"])
+    conf = LLMConf(provider="openai", model="gpt-6-luna", api_key=environ["OPENAI_API_KEY"],
+                   reasoning_effort="none")
 
     conf = LLMConf(provider="nebula", model="FAST.gemma3:12b", api_key=environ["NEBULA_API_KEY"])
 
@@ -89,6 +90,22 @@ Pieces have ``is_stream_chunk`` set to ``True``. The last message has the comple
     llm.register_callback(on_response)
     llm.request(LLMRequest(prompt="Tell me a story.", stream=True))
 
+Models that reason
+------------------
+
+Many current models reason before they answer. You do not see that text, but it takes time and counts towards
+``max_tokens``. With the default of 100 tokens the answer can then be cut off or empty.
+
+- For a spoken conversation, set ``reasoning_effort`` to the lowest value that the model accepts, such as ``"none"``
+  or ``"low"``. The values differ per model.
+- If the model has to reason, set a higher ``max_tokens``, for example 1000.
+- ``finish_reason`` in the response is ``"length"`` if ``max_tokens`` cut the answer off, and usually ``"stop"``
+  if the answer is complete.
+- Leave ``temp`` empty for these models, because some reject it. The model then uses its own default.
+
+``reasoning_effort`` in ``LLMConf`` belongs to the model in ``LLMConf``. A request that names another model has to
+give its own.
+
 Hugging Face
 ------------
 
@@ -104,9 +121,6 @@ Several companies can run the same model. The end of the model name decides whic
 Hugging Face can switch to another company when one is down or busy. Name the company if you need to know who
 answers and who receives the text, for example in a study.
 
-Some models use tokens to reason before they answer. With the default ``max_tokens`` of 100 the answer can then be
-cut off or empty, so set a higher limit for those models.
-
 This provider is for models that run online. To use a Hugging Face model on your own machine, start it with a
 server such as vLLM and use the provider ``local`` or ``custom``.
 
@@ -115,3 +129,7 @@ GPT and Nebula
 
 ``GPT`` and ``Nebula`` remain available for existing applications, with ``run-gpt`` and ``run-nebula``.
 They are the LLM service with a fixed provider. New applications use ``LLM``.
+
+OpenAI shuts down ``gpt-4o``, ``gpt-4o-mini``, ``gpt-4.1`` and ``gpt-4.1-mini`` on 14 January 2027. A ``GPTConf``
+without a model now uses ``gpt-6-luna`` without reasoning. An application that names one of the old models has to
+choose another one.

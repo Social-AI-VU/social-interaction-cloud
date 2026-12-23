@@ -17,6 +17,8 @@ class NebulaComponent(LLMComponent):
     """
 
     default_provider = "nebula"
+    # Existing applications may depend on the temperature that LLMConf used to have
+    default_temp = 0.7
 
 
 class Nebula(SICConnector):
