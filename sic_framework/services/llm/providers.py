@@ -17,16 +17,22 @@ NO_KEY = "EMPTY"
 #   api_key_env:   environment variable of the service that holds the key.
 #   api_key_conf:  True if the application may give the key in its configuration.
 #   key_required:  True if the service must not start without a key.
+#   token_limit:   name of the setting that limits the length of an answer, "max_tokens" by default.
+#   stream_usage:  True if the server can send the number of tokens at the end of a stream.
 PROVIDERS = {
     "local": {
         "base_url_env": "LOCAL_LLM_URL",
         "api_key_env": "LOCAL_MODEL_KEY",
+        "stream_usage": True,
     },
     "openai": {
         "base_url": None,
         "api_key_env": "OPENAI_API_KEY",
         "api_key_conf": True,
         "key_required": True,
+        # Reasoning models of OpenAI can reject max_tokens
+        "token_limit": "max_completion_tokens",
+        "stream_usage": True,
     },
     "nebula": {
         "base_url": "https://nebula.cs.vu.nl/api/",
@@ -39,6 +45,7 @@ PROVIDERS = {
         "api_key_env": "HF_TOKEN",
         "api_key_conf": True,
         "key_required": True,
+        "stream_usage": True,
     },
     "custom": {
         "base_url_conf": True,
