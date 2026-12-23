@@ -138,7 +138,7 @@ else:
 
 setup(
     name="social-interaction-cloud",
-    version="2.3.3",
+    version="2.4.0",
     author="Mike Ligthart",
     author_email="m.e.u.ligthart@vu.nl",
     long_description=io.open("README.md", encoding="utf-8").read(),
