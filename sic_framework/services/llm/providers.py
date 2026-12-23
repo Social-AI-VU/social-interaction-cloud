@@ -34,6 +34,12 @@ PROVIDERS = {
         "api_key_conf": True,
         "key_required": True,
     },
+    "huggingface": {
+        "base_url": "https://router.huggingface.co/v1",
+        "api_key_env": "HF_TOKEN",
+        "api_key_conf": True,
+        "key_required": True,
+    },
     "custom": {
         "base_url_conf": True,
         "api_key_conf": True,

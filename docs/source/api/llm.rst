@@ -30,6 +30,9 @@ Providers
    * - ``nebula``
      - The Nebula platform of the VU / Network Institute
      - ``api_key`` in the configuration, or ``NEBULA_API_KEY`` on the machine that runs the service
+   * - ``huggingface``
+     - Hugging Face Inference Providers, which passes the request on to a company that runs the model
+     - ``api_key`` in the configuration, or ``HF_TOKEN`` on the machine that runs the service
    * - ``custom``
      - The OpenAI-compatible server in ``base_url``
      - ``api_key`` in the configuration, if the server needs one
@@ -61,6 +64,9 @@ For the other providers only the configuration is different:
 
     conf = LLMConf(provider="nebula", model="FAST.gemma3:12b", api_key=environ["NEBULA_API_KEY"])
 
+    conf = LLMConf(provider="huggingface", model="deepseek-ai/DeepSeek-V4.1-Flash:fastest", api_key=environ["HF_TOKEN"],
+                   max_tokens=1000)
+
     conf = LLMConf(provider="custom", model="my-model", base_url="http://192.168.0.10:8000/v1")
 
 Ask the server which models it has:
@@ -82,6 +88,27 @@ Pieces have ``is_stream_chunk`` set to ``True``. The last message has the comple
 
     llm.register_callback(on_response)
     llm.request(LLMRequest(prompt="Tell me a story.", stream=True))
+
+Hugging Face
+------------
+
+Create a fine-grained token on Hugging Face with the permission "Make calls to Inference Providers".
+
+Several companies can run the same model. The end of the model name decides which one answers:
+
+- ``:fastest`` takes the company with the highest speed.
+- ``:cheapest`` takes the company with the lowest price.
+- A name, such as ``:novita``, takes that company.
+- Without an ending, Hugging Face chooses.
+
+Hugging Face can switch to another company when one is down or busy. Name the company if you need to know who
+answers and who receives the text, for example in a study.
+
+Some models use tokens to reason before they answer. With the default ``max_tokens`` of 100 the answer can then be
+cut off or empty, so set a higher limit for those models.
+
+This provider is for models that run online. To use a Hugging Face model on your own machine, start it with a
+server such as vLLM and use the provider ``local`` or ``custom``.
 
 GPT and Nebula
 --------------
