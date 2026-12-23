@@ -35,7 +35,14 @@ PROVIDERS = {
         "stream_usage": True,
     },
     "nebula": {
-        "base_url": "https://nebula.cs.vu.nl/api/",
+        "base_url": "https://pro.nebula.cs.vu.nl/api/",
+        "api_key_env": "NEBULA_API_KEY",
+        "api_key_conf": True,
+        "key_required": True,
+    },
+    # The server for trial accounts of Nebula
+    "nebula-try": {
+        "base_url": "https://try.nebula.cs.vu.nl/api/",
         "api_key_env": "NEBULA_API_KEY",
         "api_key_conf": True,
         "key_required": True,

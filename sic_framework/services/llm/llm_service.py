@@ -34,8 +34,10 @@ class LLMComponent(SICService):
 
     # The class of all responses and stream chunks.
     response_class = LLMResponse
-    # An alias always uses this provider. None means that the configuration must name one.
+    # The provider of an alias. None means that the configuration must name one.
     default_provider = None
+    # Other providers that the configuration of an alias may name.
+    other_providers = ()
     # The temperature if the application does not give one. None leaves it to the model.
     default_temp = None
     # Many models only accept a system message at the start of the conversation.
@@ -77,6 +79,8 @@ class LLMComponent(SICService):
         """Take the provider from the configuration, except for an alias, which has its own."""
         provider = self._get_param("provider")
         if self.default_provider is None:
+            return provider
+        if provider in self.other_providers:
             return provider
         if provider not in (None, self.default_provider):
             self.logger.warning(

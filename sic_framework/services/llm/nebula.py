@@ -1,6 +1,8 @@
 """
 Nebula service, for the generative AI models on the Nebula platform of the VU / Network Institute.
 
+Requests go to the server for Pro accounts. For a trial account, use LLMConf(provider="nebula-try").
+
 Kept for existing applications. New code uses LLM with LLMConf(provider="nebula").
 """
 
@@ -17,6 +19,7 @@ class NebulaComponent(LLMComponent):
     """
 
     default_provider = "nebula"
+    other_providers = ("nebula-try",)
     # Existing applications may depend on the temperature that LLMConf used to have
     default_temp = 0.7
 
