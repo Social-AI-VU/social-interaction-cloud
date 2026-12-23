@@ -28,8 +28,11 @@ Providers
      - OpenAI
      - ``api_key`` in the configuration, or ``OPENAI_API_KEY`` on the machine that runs the service
    * - ``nebula``
-     - The Nebula platform of the VU / Network Institute
+     - The Nebula platform of the VU / Network Institute, for a Pro account
      - ``api_key`` in the configuration, or ``NEBULA_API_KEY`` on the machine that runs the service
+   * - ``nebula-try``
+     - The Nebula server for trial accounts
+     - The same as for ``nebula``. A key works on the server of its own account.
    * - ``huggingface``
      - Hugging Face Inference Providers, which passes the request on to a company that runs the model
      - ``api_key`` in the configuration, or ``HF_TOKEN`` on the machine that runs the service

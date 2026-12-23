@@ -19,7 +19,7 @@ try:
 except ImportError as e:  # pragma: no cover
     raise unittest.SkipTest("llm extra not installed: {}".format(e))
 
-NEBULA_URL = "https://nebula.cs.vu.nl/api/"
+NEBULA_URL = "https://pro.nebula.cs.vu.nl/api/"
 
 
 def older_conf(conf):
@@ -76,6 +76,7 @@ class LLMServiceTests(unittest.TestCase):
             (NebulaComponent, LLMConf("key", "a-model"), NEBULA_URL),
             (NebulaComponent, older_conf(LLMConf("key", "a-model")), NEBULA_URL),
             (NebulaComponent, LLMConf("key", "a-model", provider="openai"), NEBULA_URL),
+            (NebulaComponent, LLMConf("key", "a-model", provider="nebula-try"), "https://try.nebula.cs.vu.nl/api/"),
         ]
         for component_class, conf, base_url in cases:
             with self.subTest(component_class=component_class, conf=vars(conf)):
