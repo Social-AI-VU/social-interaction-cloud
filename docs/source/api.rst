@@ -35,4 +35,5 @@ How to use a service
    :maxdepth: 2
 
    api/how_to_use_a_service 
+   api/llm
  
