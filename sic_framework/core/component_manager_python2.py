@@ -102,6 +102,9 @@ class SICComponentManager(object):
     :type component_classes: list
     :param auto_serve: Whether to automatically start serving requests.
     :type auto_serve: bool
+    :param hosted: Set by a host process that runs several managers and owns signals, shutdown and exit.
+                   A hosted manager never ends the process and ignores remote stop-server requests.
+    :type hosted: bool
     """
 
     # The maximum error between the redis server and this device's clocks in seconds
@@ -117,6 +120,7 @@ class SICComponentManager(object):
         auto_serve=True,
         component_group="",
         stop_timeout=5,
+        hosted=False,
     ):
         # Redis initialization
         self.redis = SICRedisConnection()
@@ -131,6 +135,7 @@ class SICComponentManager(object):
             cls.get_component_name(): cls for cls in component_classes
         }
         self.stop_timeout = stop_timeout
+        self.hosted = hosted
 
         # Set when something asked this manager to stop
         self.stop_event = threading.Event()
@@ -167,7 +172,8 @@ class SICComponentManager(object):
             # Python 2 fallback
             self.is_main_thread = (threading.current_thread().name == "MainThread")
         
-        if self.is_main_thread:
+        # A host process decides itself when its managers stop
+        if self.is_main_thread and not self.hosted:
             self.logger.info("Registering atexit handler for component manager")
             atexit.register(self.stop_component_manager)
         if auto_serve:
@@ -382,7 +388,8 @@ class SICComponentManager(object):
         """
         Stop the component manager.
 
-        Closes the redis connection and stops all active components.
+        Closes the redis connection and stops all active components. Ends the process if the manager was
+        created in the main thread, unless it is hosted.
 
         :param args: Additional arguments to pass to the stop method.
         :type args: tuple
@@ -420,7 +427,8 @@ class SICComponentManager(object):
             # self.log_live_threads(reason="after closing Redis connection")
 
             # exit the program if the current thread is the main thread
-            if self.is_main_thread:
+            # a hosted manager shares the process with other managers, so only the host may end it
+            if self.is_main_thread and not self.hosted:
                 # Add explicit cleanup and final logging
                 import gc
                 gc.collect()  # Force garbage collection
@@ -437,7 +445,7 @@ class SICComponentManager(object):
         except Exception as err:
             sys.stderr.write("Failed to exit manager: {}\n".format(err))
             sys.stderr.flush()
-            if self.is_main_thread:
+            if self.is_main_thread and not self.hosted:
                 os._exit(1)
 
     # def log_live_threads(self, reason=""):
@@ -525,6 +533,16 @@ class SICComponentManager(object):
             return SICPongMessage()
 
         if is_sic_instance(request, SICStopServerRequest):
+            if self.hosted:
+                # Other users may still need this manager, so a client may not stop it.
+                # Stop-server requests do not carry a client id by default.
+                text = (
+                    "Ignored a request to stop this hosted component manager from client {}. "
+                    "Only the host can stop it."
+                ).format(client_id or "unknown")
+                self.logger.warning(text, extra={"client_id": client_id})
+                return SICFailureMessage(text)
+
             # Reply immediately, then let the main serve loop perform shutdown.
             # This avoids request timeouts caused by shutting down Redis/exiting
             # before the request/reply cycle can complete.

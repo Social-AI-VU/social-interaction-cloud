@@ -4,7 +4,11 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from sic_framework.core import component_manager_python2 as cm
-from sic_framework.core.message_python2 import SICStopServerRequest, SICSuccessMessage
+from sic_framework.core.message_python2 import (
+    SICFailureMessage,
+    SICStopServerRequest,
+    SICSuccessMessage,
+)
 
 
 class ComponentManagerStopTests(unittest.TestCase):
@@ -41,6 +45,37 @@ class ComponentManagerStopTests(unittest.TestCase):
         component.stop.assert_called_once_with()
         self.redis.close.assert_called_once_with()
         self.exit.assert_called_once_with(0)
+
+    def test_hosted_manager_stops_without_ending_the_process(self):
+        manager, component = self.make_manager(hosted=True)
+        self.assertTrue(manager.is_main_thread)
+        self.atexit_register.assert_not_called()
+
+        manager.stop_component_manager()
+
+        component.stop.assert_called_once_with()
+        self.redis.close.assert_called_once_with()
+        self.exit.assert_not_called()
+
+    def test_hosted_manager_survives_an_error_while_stopping(self):
+        manager, _ = self.make_manager(hosted=True)
+        self.redis.close.side_effect = RuntimeError("close failed")
+
+        with patch.object(cm.sys, "stderr"):
+            manager.stop_component_manager()
+
+        self.exit.assert_not_called()
+
+    def test_hosted_manager_refuses_a_remote_stop_request(self):
+        manager, component = self.make_manager(hosted=True)
+
+        reply = manager._handle_request(SICStopServerRequest())
+
+        self.assertIsInstance(reply, SICFailureMessage)
+        self.assertIn("Only the host can stop it", reply.message)
+        self.assertEqual(reply.message, self.logger.warning.call_args[0][0])
+        self.assertFalse(manager.stop_event.is_set())
+        component.stop.assert_not_called()
 
 
 if __name__ == "__main__":
