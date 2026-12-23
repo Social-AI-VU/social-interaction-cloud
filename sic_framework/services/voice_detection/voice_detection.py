@@ -83,6 +83,8 @@ class VoiceDetectionComponent(SICService):
     """
 
     COMPONENT_STARTUP_TIMEOUT = 10
+    # Audio must be analysed in order and without gaps, also when it arrives in bursts.
+    PROCESS_ALL_MESSAGES = True
 
     def __init__(self, *args, **kwargs):
         super(VoiceDetectionComponent, self).__init__(*args, **kwargs)
