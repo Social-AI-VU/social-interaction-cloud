@@ -23,6 +23,7 @@ from sic_framework import SICComponentManager, SICConfMessage
 from sic_framework.core.service_python2 import SICService
 from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import AudioMessage, SICMessage, SICRequest
+from sic_framework.services.phrase_recognizer import PhraseRecognizer
 
 
 class LocalWhisperConf(SICConfMessage):
@@ -157,7 +158,7 @@ class LocalWhisperComponent(SICService):
                     "faster-whisper is not installed. Run: pip install faster-whisper"
                 )
 
-        self.recognizer = sr.Recognizer()
+        self.recognizer = PhraseRecognizer()
         self.recognizer.pause_threshold = self.params.pause_threshold
         self._stream_stop_event = threading.Event()
         self.source = RemoteAudioDevice(stop_event=self._stream_stop_event)
