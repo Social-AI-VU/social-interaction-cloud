@@ -301,6 +301,10 @@ class SICConnector(object):
                 None,
             )
 
+        except ComponentNotStartedError:
+            # The component manager told us why it could not start the component, so let the application see it.
+            raise
+
         except Exception as e:
             logging.error("Unknown exception occured while trying to start {name} component: {e}".format(name=self.component_class.get_component_name(), e=e))
 
