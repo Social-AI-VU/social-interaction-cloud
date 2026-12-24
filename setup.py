@@ -142,6 +142,8 @@ else:
             "SpeechRecognition>=3.11.0",
         ],
     }
+    # The local node needs the packages of every service that it can host
+    extras_require["local-node"] = ["pyyaml"] + extras_require["llm"]
 
 setup(
     name="social-interaction-cloud",
@@ -185,6 +187,7 @@ setup(
             "run-sortformer=sic_framework.services.streaming_sortformer.stm_sortformer:main",
             "run-nao-mcp=sic_framework.mcp.nao.nao_mcp_server:main",
             "run-local-whisper=sic_framework.services.local_whisper_stt.local_whisper:main",
+            "run-local-node=sic_framework.node.host:main",
         ],
     },
 )
