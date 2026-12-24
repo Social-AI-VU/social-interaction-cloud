@@ -5,10 +5,11 @@ This service sends text prompts to a large language model and returns the genera
 requests go is a setting in the configuration, the provider. See providers.py for the possible providers.
 """
 
+import time
 from json import JSONDecodeError
 
 import httpx
-from openai import APIError, AuthenticationError, OpenAI
+from openai import APIConnectionError, APIError, AuthenticationError, InternalServerError, OpenAI, RateLimitError
 from sic_framework import SICComponentManager
 from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import SICFailureMessage
@@ -27,17 +28,27 @@ from sic_framework.services.llm.providers import PROVIDERS, resolve_endpoint
 # answer another request in the meantime.
 SERVER_TIMEOUT = 90  # seconds
 MAX_RETRIES = 1
+RETRY_DELAY = 0.5  # seconds
+
+# Errors that can be gone at the next attempt. A timeout is an APIConnectionError too.
+RETRY_ERRORS = (APIConnectionError, InternalServerError, RateLimitError)
 
 
 class NoAnswerError(Exception):
     """There is no answer, but the client of the server does not see that as an error."""
 
 
+class TimeLimitError(Exception):
+    """The application does not wait for the answer anymore."""
+
+
 INVALID_ANSWER = "The server gave no valid answer. Check the address of the server and the name of the model"
+
+TIME_LIMIT_PASSED = "The application stopped waiting before the answer was complete"
 
 # What can go wrong with a request. The client does not turn everything into an APIError: a connection that breaks
 # during a stream gives an httpx error, and an answer that is not valid JSON a JSONDecodeError.
-REQUEST_ERRORS = (APIError, httpx.HTTPError, JSONDecodeError, NoAnswerError)
+REQUEST_ERRORS = (APIError, httpx.HTTPError, JSONDecodeError, NoAnswerError, TimeLimitError)
 
 
 class LLMComponent(SICService):
@@ -73,9 +84,8 @@ class LLMComponent(SICService):
             api_key=self.params.api_key,
         )
         self.provider_settings = PROVIDERS[provider]
-        self.client = OpenAI(
-            base_url=base_url, api_key=api_key, timeout=SERVER_TIMEOUT, max_retries=MAX_RETRIES
-        )
+        # _call_server tries again itself, because the client does not know a time limit for all attempts together
+        self.client = OpenAI(base_url=base_url, api_key=api_key, timeout=SERVER_TIMEOUT, max_retries=0)
 
     @staticmethod
     def get_inputs():
@@ -175,6 +185,51 @@ class LLMComponent(SICService):
         # Leave out what is not set, because a server can reject a setting that is empty
         return {name: value for name, value in kwargs.items() if value is not None}
 
+    def _get_deadline(self, request):
+        """
+        Find the moment at which the application stops waiting for the reply.
+
+        The time that the request waited behind another one counts too. Both timestamps come from Redis, so the clocks
+        of the two machines do not have to be equal.
+
+        :return: A value of time.monotonic(), or None if there is no limit
+        """
+        timeout = getattr(request, "_timeout", None)
+        if timeout is None:
+            return None
+        now, sent = self._get_timestamp(), request._timestamp  # tuples of (seconds, microseconds)
+        waited = now[0] - sent[0] + (now[1] - sent[1]) / 1e6
+        return time.monotonic() + timeout - waited
+
+    @staticmethod
+    def _get_time_left(deadline):
+        """
+        :return: The seconds until the deadline
+        :raises TimeLimitError: If the deadline has passed
+        """
+        time_left = deadline - time.monotonic()
+        if time_left <= 0:
+            raise TimeLimitError(TIME_LIMIT_PASSED)
+        return time_left
+
+    def _call_server(self, function, deadline, **kwargs):
+        """
+        Call a function of the client, and try again after an error that can be temporary.
+
+        :param function: The function to call, such as self.client.models.list
+        :param deadline: When all attempts together must be finished, or None
+        :param kwargs: The arguments of the function
+        """
+        for retries_left in range(MAX_RETRIES, -1, -1):
+            if deadline is not None:
+                kwargs["timeout"] = min(SERVER_TIMEOUT, self._get_time_left(deadline))
+            try:
+                return function(**kwargs)
+            except RETRY_ERRORS:
+                if not retries_left:
+                    raise
+            time.sleep(RETRY_DELAY)
+
     def _get_response(self, request):
         """
         Generate a response in one piece.
@@ -184,7 +239,9 @@ class LLMComponent(SICService):
         :return: The complete response
         """
         try:
-            response = self.client.chat.completions.create(**self._build_completion_kwargs(request))
+            response = self._call_server(
+                self.client.chat.completions.create, self._get_deadline(request), **self._build_completion_kwargs(request)
+            )
             if not getattr(response, "choices", None):
                 raise NoAnswerError(INVALID_ANSWER)
         except REQUEST_ERRORS as e:
@@ -218,7 +275,13 @@ class LLMComponent(SICService):
             if self.provider_settings.get("stream_usage"):
                 kwargs["stream_options"] = {"include_usage": True}
             chunk = None
-            for chunk in self.client.chat.completions.create(stream=True, **kwargs):
+            deadline = self._get_deadline(request)
+            stream = self._call_server(self.client.chat.completions.create, deadline, stream=True, **kwargs)
+            for chunk in stream:
+                if deadline is not None and time.monotonic() >= deadline:
+                    # Without this the server keeps writing
+                    stream.close()
+                    raise TimeLimitError(TIME_LIMIT_PASSED)
                 usage = getattr(chunk, "usage", None) or usage
                 if not chunk.choices:
                     # The chunk with the usage at the end of a stream has no text
@@ -257,14 +320,17 @@ class LLMComponent(SICService):
             message.usage_data = usage
         return message
 
-    def _get_models(self):
+    def _get_models(self, request):
         """
         Ask the server which models it has.
 
+        :param request: The request to answer
+        :type request: AvailableModelsRequest
         :return: AvailableModels, with an empty list and an error if the server gives none
         """
         try:
-            return AvailableModels([model.id for model in self.client.models.list().data or []])
+            models = self._call_server(self.client.models.list, self._get_deadline(request))
+            return AvailableModels([model.id for model in models.data or []])
         except AttributeError:
             # The client itself fails like this if the server sends a web page
             error = NoAnswerError(INVALID_ANSWER)
@@ -321,7 +387,7 @@ class LLMComponent(SICService):
         """
         # Use is_sic_instance because messages are deserialized across processes
         if is_sic_instance(request, AvailableModelsRequest):
-            return self._get_models()
+            return self._get_models(request)
 
         if not is_sic_instance(request, self.get_inputs()[0]):
             error = "Invalid request type: {}".format(type(request))

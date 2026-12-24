@@ -183,6 +183,8 @@ class SICConnector(object):
 
         # Update the timestamp, as it is not yet set (normally be set by the device of origin, e.g a camera)
         request._timestamp = self._get_timestamp()
+        # Tell the component how long we wait, so that it does not have to finish a request that we gave up on
+        request._timeout = timeout if block else None
 
         return self._redis.request(
             self.request_reply_channel, request, timeout=timeout, block=block

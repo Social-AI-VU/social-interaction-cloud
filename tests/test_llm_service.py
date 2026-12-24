@@ -15,7 +15,7 @@ try:
     import httpx
     from openai import APIConnectionError, AuthenticationError
     from sic_framework.core.service_python2 import SICService
-    from sic_framework.services.llm import GPTConf, GPTRequest, GPTResponse, LLMComponent, LLMConf, LLMRequest
+    from sic_framework.services.llm import LLM, GPTConf, GPTRequest, GPTResponse, LLMComponent, LLMConf, LLMRequest
     from sic_framework.services.llm.nebula import NebulaComponent
     from sic_framework.services.llm.openai_gpt import GPTComponent
     from sic_framework.services.llm.providers import PROVIDERS, resolve_endpoint
@@ -187,6 +187,25 @@ class LLMServiceTests(unittest.TestCase):
         self.assertEqual((reply.response, reply.is_stream_chunk), ("Hel", False))
         self.assertIn("connection closed", reply.error)
         self.assertIs(gpt.output_message.call_args.args[0], reply)
+
+    def test_the_service_stops_when_the_application_stops_waiting(self):
+        # Otherwise the next request waits behind one that nobody needs anymore, and fails too
+        connector = LLM.__new__(LLM)
+        connector.logger, connector._redis, connector.request_reply_channel = mock.Mock(), mock.Mock(), "channel"
+        connector._redis.time.return_value = (100, 0)
+        request = LLMRequest("Hi")
+        connector.request(request, timeout=20)
+
+        llm = self.make_component(LLMComponent, LLMConf(provider="custom", base_url="http://x", model="a-model"))
+        # The request has waited 15 seconds behind another one
+        llm._get_timestamp = lambda: (115, 0)
+        llm.on_request(request)
+        self.assertAlmostEqual(self.create.call_args.kwargs["timeout"], 5, delta=1)
+
+        self.create.reset_mock()
+        llm._get_timestamp = lambda: (121, 0)
+        self.assertIn("stopped waiting", llm.on_request(request).error)
+        self.create.assert_not_called()
 
 
 if __name__ == "__main__":
