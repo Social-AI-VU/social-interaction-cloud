@@ -12,6 +12,7 @@ from anthropic import (
     APIConnectionError,
     APIError,
     AuthenticationError,
+    BadRequestError,
     InternalServerError,
     OverloadedError,
     RateLimitError,
@@ -29,6 +30,8 @@ FINISH_REASONS = {
 }
 
 CACHE_MARKER = {"type": "ephemeral"}
+
+NO_REASONING = {"type": "disabled"}
 
 
 class AnthropicAdapter(LLMAdapter):
@@ -53,8 +56,11 @@ class AnthropicAdapter(LLMAdapter):
             raise NoAnswerError("Anthropic needs a limit for the answer. Set max_tokens")
 
         system = [{"type": "text", "text": msg["content"]} for msg in messages if msg["role"] == "system"]
+        # Anthropic has a separate setting to turn reasoning off, and not an effort "none" as OpenAI has
+        effort = settings["reasoning_effort"]
+        no_reasoning = effort == "none"
         output_config = {
-            "effort": settings["reasoning_effort"],
+            "effort": None if no_reasoning else effort,
             "format": self._translate_response_format(settings["response_format"]),
         }
         arguments = {
@@ -62,6 +68,7 @@ class AnthropicAdapter(LLMAdapter):
             "messages": [msg for msg in messages if msg["role"] != "system"],
             "max_tokens": settings["max_tokens"],
             "system": system,
+            "thinking": NO_REASONING if no_reasoning else None,
             "output_config": {name: value for name, value in output_config.items() if value is not None},
             "extra_body": settings["extra_body"],
         }
@@ -90,8 +97,19 @@ class AnthropicAdapter(LLMAdapter):
             raise NoAnswerError("The answer did not match the schema in response_format")
         return FINISH_REASONS.get(stop_reason, stop_reason)
 
+    def _send(self, **arguments):
+        try:
+            return self.client.messages.create(**arguments)
+        except BadRequestError as e:
+            if arguments.get("thinking") == NO_REASONING and "thinking" in str(e):
+                # Do not use another effort instead, because in a study you must know what the model did
+                raise NoAnswerError(
+                    "This model cannot turn reasoning off. Use reasoning_effort 'low' or another model ({})".format(e)
+                )
+            raise
+
     def create(self, **arguments):
-        response = self.client.messages.create(**arguments)
+        response = self._send(**arguments)
         if not hasattr(response, "content"):
             # The client gives the plain text of a web page
             raise NoAnswerError(INVALID_ANSWER)
@@ -101,7 +119,7 @@ class AnthropicAdapter(LLMAdapter):
         return LLMAnswer(text, self._translate_stop_reason(response.stop_reason), usage, response)
 
     def open_stream(self, **arguments):
-        return self.client.messages.create(stream=True, **arguments)
+        return self._send(stream=True, **arguments)
 
     def read_stream(self, stream):
         usage = {}

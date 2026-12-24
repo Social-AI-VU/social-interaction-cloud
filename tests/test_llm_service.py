@@ -288,6 +288,13 @@ class AnthropicTests(unittest.TestCase):
         # An application without the package of Anthropic could not read its own classes
         self.assertIs(type(reply.usage_data), dict)
 
+    def test_reasoning_off(self):
+        # Applications use the same value as for OpenAI. Anthropic would reject it as an effort.
+        self.ask(LLMRequest("Hi", reasoning_effort="none"), httpx2.Response(400, json={}))
+
+        self.assertEqual(self.sent["thinking"], {"type": "disabled"})
+        self.assertNotIn("output_config", self.sent)
+
     def test_a_refusal_in_a_stream(self):
         reply = self.ask(LLMRequest("Hi", stream=True), self.stream(
             {"type": "message_start", "message": {"usage": {"input_tokens": 10, "output_tokens": 1}}},

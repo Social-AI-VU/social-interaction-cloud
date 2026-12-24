@@ -73,7 +73,7 @@ For the other providers only the configuration is different:
                    reasoning_effort="none")
 
     conf = LLMConf(provider="anthropic", model="claude-haiku-5-5", api_key=environ["ANTHROPIC_API_KEY"],
-                   reasoning_effort="low", max_tokens=1000)
+                   reasoning_effort="none")
 
     conf = LLMConf(provider="nebula", model="FAST.gemma3:12b", api_key=environ["NEBULA_API_KEY"])
 
@@ -114,8 +114,11 @@ Many current models reason before they answer. You do not see that text, but it 
 - ``finish_reason`` in the response is ``"length"`` if ``max_tokens`` cut the answer off, and usually ``"stop"``
   if the answer is complete.
 - Leave ``temp`` empty for these models, because some reject it. The model then uses its own default.
-- The Claude models do not have ``"none"``. Their lowest value is ``"low"``.
-  Claude Haiku 5.5 can stop reasoning completely with ``extra_body={"thinking": {"type": "disabled"}}``.
+- ``"none"`` turns reasoning off for ``openai`` and ``anthropic``. Not every model allows that. Claude Haiku 5.5 does, but
+  Claude Opus 5.6 and Claude Sonnet 5.6 always reason. The response then has an ``error``, and you can use ``"low"``.
+- The same value does not mean the same amount of reasoning for models of different companies.
+- For the other providers it depends on the model and the server. Some models need an option in ``extra_body``, as in the
+  first example above.
 
 ``reasoning_effort`` in ``LLMConf`` belongs to the model in ``LLMConf``. A request that names another model has to
 give its own.
