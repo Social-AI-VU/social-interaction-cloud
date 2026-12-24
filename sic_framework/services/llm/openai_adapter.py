@@ -1,0 +1,82 @@
+"""
+Adapter for OpenAI and all servers with the same kind of API: OpenAI-compatible chat completions.
+"""
+
+from json import JSONDecodeError
+
+import httpx
+from openai import APIConnectionError, APIError, AuthenticationError, InternalServerError, OpenAI, RateLimitError
+from sic_framework.services.llm.adapter import INVALID_ANSWER, LLMAdapter, LLMAnswer, NoAnswerError
+
+
+class OpenAIAdapter(LLMAdapter):
+    """Sends requests with the OpenAI client."""
+
+    # The client does not turn everything into an APIError: a connection that breaks during a stream gives an httpx
+    # error, and an answer that is not valid JSON a JSONDecodeError.
+    request_errors = (APIError, httpx.HTTPError, JSONDecodeError)
+    # A timeout is an APIConnectionError too
+    retry_errors = (APIConnectionError, InternalServerError, RateLimitError)
+    key_errors = (AuthenticationError,)
+
+    def __init__(self, provider_settings, base_url, api_key, timeout):
+        """
+        :param provider_settings: The entry of the provider in PROVIDERS
+        """
+        self.provider_settings = provider_settings
+        # The service tries again itself, because the client does not know a time limit for all attempts together
+        super().__init__(OpenAI(base_url=base_url, api_key=api_key, timeout=timeout, max_retries=0), api_key)
+
+    def load_client(self):
+        # This takes about half a second. Reading these properties is enough: the first loads the code for chat, the
+        # second looks up the system details that the client sends along with every request.
+        self.client.chat.completions
+        self.client.default_headers
+
+    def build_arguments(self, messages, settings):
+        arguments = {
+            "model": settings["model"],
+            "messages": messages,
+            "temperature": settings["temp"],
+            self.provider_settings.get("token_limit", "max_tokens"): settings["max_tokens"],
+            "reasoning_effort": settings["reasoning_effort"],
+            "response_format": settings["response_format"],
+            "extra_body": settings["extra_body"],
+        }
+        # Leave out what is not set, because a server can reject a setting that is empty
+        return {name: value for name, value in arguments.items() if value is not None}
+
+    def create(self, **arguments):
+        response = self.client.chat.completions.create(**arguments)
+        if not getattr(response, "choices", None):
+            raise NoAnswerError(INVALID_ANSWER)
+        choice = response.choices[0]
+        return LLMAnswer(choice.message.content or "", choice.finish_reason, response.usage, response)
+
+    def open_stream(self, **arguments):
+        if self.provider_settings.get("stream_usage"):
+            arguments["stream_options"] = {"include_usage": True}
+        return self.client.chat.completions.create(stream=True, **arguments)
+
+    def read_stream(self, stream):
+        for chunk in stream:
+            usage = getattr(chunk, "usage", None)
+            if not chunk.choices:
+                # The chunk with the usage at the end of a stream has no text
+                yield LLMAnswer("", usage=usage)
+                continue
+            choice = chunk.choices[0]
+            yield LLMAnswer(getattr(choice.delta, "content", None) or "", choice.finish_reason, usage)
+
+    def get_models(self, **arguments):
+        try:
+            return [model.id for model in self.client.models.list(**arguments).data or []]
+        except AttributeError:
+            # The client itself fails like this if the server sends a web page
+            raise NoAnswerError(INVALID_ANSWER)
+
+    def count_tokens(self, usage):
+        return usage.total_tokens if usage else 0
+
+    def count_cached_tokens(self, usage):
+        return getattr(getattr(usage, "prompt_tokens_details", None), "cached_tokens", None)

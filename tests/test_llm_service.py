@@ -6,6 +6,7 @@ The components are created with SICService.__init__ replaced, as in test_voice_d
 Redis and leaves only the configuration and the logger. The OpenAI client is replaced as well.
 """
 
+import json
 import unittest
 from json import JSONDecodeError
 from types import SimpleNamespace
@@ -21,6 +22,12 @@ try:
     from sic_framework.services.llm.providers import PROVIDERS, resolve_endpoint
 except ImportError as e:  # pragma: no cover
     raise unittest.SkipTest("llm extra not installed: {}".format(e))
+
+try:
+    import httpx2
+    from anthropic import Anthropic
+except ImportError:
+    Anthropic = None
 
 NEBULA_URL = "https://pro.nebula.cs.vu.nl/api/"
 
@@ -57,7 +64,7 @@ class ProviderTests(unittest.TestCase):
 
 class LLMServiceTests(unittest.TestCase):
     def setUp(self):
-        patcher = mock.patch("sic_framework.services.llm.llm_service.OpenAI")
+        patcher = mock.patch("sic_framework.services.llm.openai_adapter.OpenAI")
         self.openai = patcher.start()
         self.addCleanup(patcher.stop)
         self.openai.return_value.api_key = "key"
@@ -220,6 +227,93 @@ class LLMServiceTests(unittest.TestCase):
         llm._get_timestamp = lambda: (121, 0)
         self.assertIn("stopped waiting", llm.on_request(request).error)
         self.create.assert_not_called()
+
+
+@unittest.skipIf(Anthropic is None, "llm-anthropic extra not installed")
+class AnthropicTests(unittest.TestCase):
+    """These use the real client of Anthropic, with a function in the place of the server."""
+
+    make_component = LLMServiceTests.make_component
+
+    def ask(self, request, reply, **conf):
+        """Let the component answer a request. The server gives the reply, and self.sent is what it received."""
+
+        def server(http_request):
+            self.sent = json.loads(http_request.content)
+            return reply
+
+        def make_client(**kwargs):
+            return Anthropic(http_client=httpx2.Client(transport=httpx2.MockTransport(server)), **kwargs)
+
+        with mock.patch("sic_framework.services.llm.anthropic_adapter.Anthropic", make_client):
+            self.llm = self.make_component(
+                LLMComponent, LLMConf("key", "a-model", provider="anthropic", return_usage_data=True, **conf)
+            )
+        return self.llm.on_request(request)
+
+    @staticmethod
+    def stream(*events):
+        text = "".join("event: {}\ndata: {}\n\n".format(event["type"], json.dumps(event)) for event in events)
+        return httpx2.Response(200, text=text, headers={"content-type": "text/event-stream"})
+
+    def test_a_conversation_with_caching(self):
+        usage = {
+            "input_tokens": 1, "cache_creation_input_tokens": 20, "cache_read_input_tokens": 300, "output_tokens": 4000
+        }
+        answer = {
+            "id": "1", "type": "message", "role": "assistant", "model": "a-model", "stop_reason": "end_turn",
+            "content": [{"type": "thinking", "thinking": "", "signature": "x"}, {"type": "text", "text": "Hello"}],
+            "usage": usage,
+        }
+        request = LLMRequest("two", system_message="extra", context_messages=["one", {"role": "assistant", "content": "1"}])
+
+        reply = self.ask(request, httpx2.Response(200, json=answer), system_message="fixed", cache_prompt=True)
+
+        marker = {"type": "ephemeral"}
+        self.assertEqual(self.sent, {
+            "model": "a-model",
+            "max_tokens": 100,
+            # Only the fixed part has a marker. A marker on text that changes costs money and saves nothing.
+            "system": [{"type": "text", "text": "fixed", "cache_control": marker}, {"type": "text", "text": "extra"}],
+            "messages": [
+                {"role": "user", "content": "one"},
+                {"role": "assistant", "content": "1"},
+                {"role": "user", "content": "two"},
+            ],
+            "cache_control": marker,
+        })
+        self.assertEqual((reply.response, reply.finish_reason, reply.error), ("Hello", "stop", None))
+        # Anthropic does not count the cached part of the prompt in input_tokens
+        self.assertEqual((reply.num_tokens, reply.cached_tokens), (4321, 300))
+        # An application without the package of Anthropic could not read its own classes
+        self.assertIs(type(reply.usage_data), dict)
+
+    def test_reasoning_off(self):
+        # Applications use the same value as for OpenAI. Anthropic would reject it as an effort.
+        self.ask(LLMRequest("Hi", reasoning_effort="none"), httpx2.Response(400, json={}))
+
+        self.assertEqual(self.sent["thinking"], {"type": "disabled"})
+        self.assertNotIn("output_config", self.sent)
+
+    def test_a_refusal_in_a_stream(self):
+        reply = self.ask(LLMRequest("Hi", stream=True), self.stream(
+            {"type": "message_start", "message": {"usage": {"input_tokens": 10, "output_tokens": 1}}},
+            {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "Hel"}},
+            {"type": "message_delta", "delta": {"stop_reason": "refusal"}, "usage": {"output_tokens": 5}},
+            {"type": "message_stop"},
+        ))
+
+        # Nothing went wrong, so there is no error. Only finish_reason tells why the answer stops.
+        self.assertEqual((reply.response, reply.finish_reason, reply.error), ("Hel", "refusal", None))
+        self.assertEqual(reply.num_tokens, 15)
+
+    def test_the_time_limit_also_works_while_the_model_reasons(self):
+        # The server then only sends pings, which the client hides
+        with mock.patch.object(LLMComponent, "_get_deadline", return_value=0), \
+                mock.patch.object(LLMComponent, "_get_time_left", return_value=5):
+            reply = self.ask(LLMRequest("Hi", stream=True), self.stream({"type": "ping"}))
+
+        self.assertIn("stopped waiting", reply.error)
 
 
 if __name__ == "__main__":

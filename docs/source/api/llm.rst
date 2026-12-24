@@ -11,6 +11,9 @@ Install and start it with:
     pip install social-interaction-cloud[llm]
     run-llm
 
+For the Claude models of Anthropic, install ``social-interaction-cloud[llm-anthropic]`` instead. It has everything of
+``[llm]`` too. ``run-llm`` then needs some seconds more to start, and the first time after installing up to a few minutes.
+
 Providers
 ---------
 
@@ -27,6 +30,9 @@ Providers
    * - ``openai``
      - OpenAI
      - ``api_key`` in the configuration, or ``OPENAI_API_KEY`` on the machine that runs the service
+   * - ``anthropic``
+     - Anthropic, for the Claude models. Needs the extra ``[llm-anthropic]``.
+     - ``api_key`` in the configuration, or ``ANTHROPIC_API_KEY`` on the machine that runs the service
    * - ``nebula``
      - The Nebula platform of the VU / Network Institute, for a Pro account
      - ``api_key`` in the configuration, or ``NEBULA_API_KEY`` on the machine that runs the service
@@ -64,6 +70,9 @@ For the other providers only the configuration is different:
 .. code-block:: python
 
     conf = LLMConf(provider="openai", model="gpt-6-luna", api_key=environ["OPENAI_API_KEY"],
+                   reasoning_effort="none")
+
+    conf = LLMConf(provider="anthropic", model="claude-haiku-5-5", api_key=environ["ANTHROPIC_API_KEY"],
                    reasoning_effort="none")
 
     conf = LLMConf(provider="nebula", model="FAST.gemma3:12b", api_key=environ["NEBULA_API_KEY"])
@@ -105,6 +114,11 @@ Many current models reason before they answer. You do not see that text, but it 
 - ``finish_reason`` in the response is ``"length"`` if ``max_tokens`` cut the answer off, and usually ``"stop"``
   if the answer is complete.
 - Leave ``temp`` empty for these models, because some reject it. The model then uses its own default.
+- ``"none"`` turns reasoning off for ``openai`` and ``anthropic``. Not every model allows that. Claude Haiku 5.5 does, but
+  Claude Opus 5.6 and Claude Sonnet 5.6 always reason. The response then has an ``error``, and you can use ``"low"``.
+- The same value does not mean the same amount of reasoning for models of different companies.
+- For the other providers it depends on the model and the server. Some models need an option in ``extra_body``, as in the
+  first example above.
 
 ``reasoning_effort`` in ``LLMConf`` belongs to the model in ``LLMConf``. A request that names another model has to
 give its own.
@@ -141,6 +155,8 @@ does not tell, and usually 0 for the first request.
    * - ``openai``
      - Works by itself. With GPT-5.6 or later, the first time costs 1.25 times the normal price for that part, and after
        that a tenth or less. The cache lasts at least 30 minutes.
+   * - ``anthropic``
+     - Only with ``cache_prompt=True`` in ``LLMConf``. See below.
    * - ``local`` and ``custom``
      - A setting of the server. vLLM has it on by default. Start vLLM with ``--enable-prompt-tokens-details`` to get
        ``cached_tokens``.
@@ -152,6 +168,29 @@ prompts for a robot are shorter, caching does nothing. A small model, a low ``re
 ``stream=True`` then help more.
 
 ``GPT`` puts ``role_messages`` before the system message, so use ``context_messages`` for the conversation there.
+
+Anthropic
+---------
+
+The settings and the answers are the same as for the other providers, with these differences:
+
+- ``temp`` is not possible. Anthropic removed it for all its models, so a request with ``temp`` gives an ``error``.
+- ``response_format`` only accepts the type ``json_schema``. Every object in the schema needs
+  ``"additionalProperties": False``.
+- ``cache_prompt=True`` lets Anthropic remember the system message in ``LLMConf`` and the conversation so far, for 5
+  minutes after the last request. The first time, that part of the prompt costs 1.25 times the normal price. After
+  that it costs a tenth or less. Prompts below a minimum length are not remembered. That is 512 tokens for the newest
+  models and up to 4,096 for older ones.
+  Other providers ignore this setting. Use it to save money, not time: in a test with Claude Haiku 5.5 and prompts of
+  2,300 to 16,800 tokens, answers from the cache did not start sooner.
+- ``finish_reason`` is ``"refusal"`` if the model did not want to answer. The text is then empty or stops halfway, and
+  there is no ``error``. The service never switches to another model by itself, so that in a study you always know which
+  model answered.
+
+Check the rules on keeping data before you use these models in a study, certainly in one with children. Anthropic keeps
+the prompts and answers of Claude Opus 5.6 and of the Claude Fable models for 30 days, except for organizations with a
+special agreement. Compare this with your data management plan, and see
+https://platform.claude.com/docs/en/manage-claude/api-and-data-retention.
 
 Errors
 ------

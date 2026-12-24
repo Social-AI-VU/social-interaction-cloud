@@ -62,6 +62,10 @@ else:
         "llm": [
             "openai>=1.58.0",
         ],
+        "llm-anthropic": [
+            "openai>=1.58.0",
+            "anthropic>=2.0.0,<3",  # a new major version can use a new version of the API
+        ],
         "openai-gpt": [
             "openai>=1.58.0",
             "python-dotenv",
