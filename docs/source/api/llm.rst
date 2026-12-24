@@ -109,6 +109,50 @@ Many current models reason before they answer. You do not see that text, but it 
 ``reasoning_effort`` in ``LLMConf`` belongs to the model in ``LLMConf``. A request that names another model has to
 give its own.
 
+Prompt caching
+--------------
+
+A server can remember the start of a prompt that it has read before. It then reads the next prompt faster, and
+OpenAI charges less for that part. This only works for the part at the start that is exactly the same as before.
+
+- Put text that never changes, such as the role of the robot, the rules and background information, in
+  ``system_message`` in ``LLMConf``.
+- Add new turns at the end of ``context_messages`` and leave the earlier ones as they are.
+- Put text that changes, such as the time or what the robot sees, in ``prompt``. In a system message it makes
+  everything after it new to the server.
+
+.. code-block:: python
+
+    conf = LLMConf(provider="openai", model="gpt-6-luna", reasoning_effort="none",
+                   system_message=LONG_BACKGROUND_STORY)
+    llm = LLM(conf=conf)
+    reply = llm.request(LLMRequest(prompt="Who are you?"))
+    print(reply.cached_tokens)
+
+``cached_tokens`` in the response is the number of tokens that came from the cache. It is ``None`` if the server
+does not tell, and usually 0 for the first request.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - **Provider**
+     - **Caching**
+   * - ``openai``
+     - Works by itself. With GPT-5.6 or later, the first time costs 1.25 times the normal price for that part, and after
+       that a tenth or less. The cache lasts at least 30 minutes.
+   * - ``local`` and ``custom``
+     - A setting of the server. vLLM has it on by default. Start vLLM with ``--enable-prompt-tokens-details`` to get
+       ``cached_tokens``.
+   * - ``nebula``, ``nebula-try`` and ``huggingface``
+     - Depends on the server that runs the model.
+
+OpenAI only caches a prompt of at least 1,024 tokens, which is about 700 English words. For a shorter prompt, and most
+prompts for a robot are shorter, caching does nothing. A small model, a low ``reasoning_effort``, short answers and
+``stream=True`` then help more.
+
+``GPT`` puts ``role_messages`` before the system message, so use ``context_messages`` for the conversation there.
+
 Errors
 ------
 

@@ -132,6 +132,20 @@ class LLMServiceTests(unittest.TestCase):
                 messages = self.create.call_args.kwargs["messages"]
                 self.assertEqual([message["content"] for message in messages], expected)
 
+    def test_the_next_turn_starts_with_the_previous_prompt(self):
+        # A server can only use its cache if the start is exactly the same. Otherwise it is only slower.
+        conf = LLMConf("key", "a-model", provider="openai", system_message="fixed")
+        llm = self.make_component(LLMComponent, conf)
+        prompts = []
+        for request in (
+            LLMRequest("one", system_message="extra"),
+            LLMRequest("two", system_message="extra", context_messages=["one", {"role": "assistant", "content": "1"}]),
+        ):
+            llm.on_request(request)
+            prompts.append(self.create.call_args.kwargs["messages"])
+
+        self.assertEqual(prompts[1][:len(prompts[0])], prompts[0])
+
     def test_gpt_streams_gpt_responses_and_then_the_complete_one(self):
         # The last chunk has the usage and no choices
         usage_chunk = SimpleNamespace(choices=[], usage=SimpleNamespace(total_tokens=7))
