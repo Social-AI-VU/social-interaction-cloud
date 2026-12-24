@@ -1,0 +1,422 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM service &mdash; Social Interaction Cloud 2.0.38 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../_static/sic_mini_logo.svg"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=a7c45ed8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="FAQ" href="../faq.html" />
+    <link rel="prev" title="How to use a service" href="how_to_use_a_service.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../api.html#core-framework">Core Framework</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#devices">Devices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#services">Services</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../api.html#how-to-use-a-service">How to use a service</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="how_to_use_a_service.html">How to use a service</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">LLM service</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#providers">Providers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#models-that-reason">Models that reason</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#prompt-caching">Prompt caching</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#anthropic">Anthropic</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#errors">Errors</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#hugging-face">Hugging Face</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#gpt-and-nebula">GPT and Nebula</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../api.html">API Reference</a></li>
+      <li class="breadcrumb-item active">LLM service</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/api/llm.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="llm-service">
+<h1>LLM service<a class="headerlink" href="#llm-service" title="Link to this heading"></a></h1>
+<p>The LLM service sends a prompt to a large language model and returns the answer. The same service works with
+several servers. You choose the server with the <code class="docutils literal notranslate"><span class="pre">provider</span></code> setting in <code class="docutils literal notranslate"><span class="pre">LLMConf</span></code>.</p>
+<p>Install and start it with:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>social-interaction-cloud<span class="o">[</span>llm<span class="o">]</span>
+run-llm
+</pre></div>
+</div>
+<p>For the Claude models of Anthropic, install <code class="docutils literal notranslate"><span class="pre">social-interaction-cloud[llm-anthropic]</span></code> instead. It has everything of
+<code class="docutils literal notranslate"><span class="pre">[llm]</span></code> too. <code class="docutils literal notranslate"><span class="pre">run-llm</span></code> then needs some seconds more to start, and the first time after installing up to a few minutes.</p>
+<section id="providers">
+<h2>Providers<a class="headerlink" href="#providers" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 15.0%" />
+<col style="width: 45.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p><strong>Provider</strong></p></th>
+<th class="head"><p><strong>Where requests go</strong></p></th>
+<th class="head"><p><strong>Key</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">local</span></code></p></td>
+<td><p>The model server that the machine running the service knows, for example a vLLM server in the lab. Its address is in the environment variable <code class="docutils literal notranslate"><span class="pre">LOCAL_LLM_URL</span></code> on that machine.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">LOCAL_MODEL_KEY</span></code> on that machine, if the server needs one. Your application never needs the address or the key.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">openai</span></code></p></td>
+<td><p>OpenAI</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">api_key</span></code> in the configuration, or <code class="docutils literal notranslate"><span class="pre">OPENAI_API_KEY</span></code> on the machine that runs the service</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">anthropic</span></code></p></td>
+<td><p>Anthropic, for the Claude models. Needs the extra <code class="docutils literal notranslate"><span class="pre">[llm-anthropic]</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">api_key</span></code> in the configuration, or <code class="docutils literal notranslate"><span class="pre">ANTHROPIC_API_KEY</span></code> on the machine that runs the service</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nebula</span></code></p></td>
+<td><p>The Nebula platform of the VU / Network Institute, for a Pro account</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">api_key</span></code> in the configuration, or <code class="docutils literal notranslate"><span class="pre">NEBULA_API_KEY</span></code> on the machine that runs the service</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nebula-try</span></code></p></td>
+<td><p>The Nebula server for trial accounts</p></td>
+<td><p>The same as for <code class="docutils literal notranslate"><span class="pre">nebula</span></code>. A key works on the server of its own account.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">huggingface</span></code></p></td>
+<td><p>Hugging Face Inference Providers, which passes the request on to a company that runs the model</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">api_key</span></code> in the configuration, or <code class="docutils literal notranslate"><span class="pre">HF_TOKEN</span></code> on the machine that runs the service</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">custom</span></code></p></td>
+<td><p>The OpenAI-compatible server in <code class="docutils literal notranslate"><span class="pre">base_url</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">api_key</span></code> in the configuration, if the server needs one</p></td>
+</tr>
+</tbody>
+</table>
+<p>A key in the configuration travels to the service over Redis. A key in the environment of the service does not.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>A model on a machine in the lab:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.services.llm</span><span class="w"> </span><span class="kn">import</span> <span class="n">LLM</span><span class="p">,</span> <span class="n">LLMConf</span><span class="p">,</span> <span class="n">LLMRequest</span>
+
+<span class="n">conf</span> <span class="o">=</span> <span class="n">LLMConf</span><span class="p">(</span><span class="n">provider</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"gemma4"</span><span class="p">,</span> <span class="n">max_tokens</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">temp</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span>
+               <span class="n">extra_body</span><span class="o">=</span><span class="p">{</span><span class="s2">"chat_template_kwargs"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"enable_thinking"</span><span class="p">:</span> <span class="kc">False</span><span class="p">}})</span>
+<span class="n">llm</span> <span class="o">=</span> <span class="n">LLM</span><span class="p">(</span><span class="n">ip</span><span class="o">=</span><span class="s2">"gx10-lab"</span><span class="p">,</span> <span class="n">conf</span><span class="o">=</span><span class="n">conf</span><span class="p">)</span>   <span class="c1"># ip= is the SIC_IP of the machine that runs the service</span>
+<span class="n">reply</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">LLMRequest</span><span class="p">(</span><span class="n">prompt</span><span class="o">=</span><span class="s2">"Zeg hallo tegen een kind van acht."</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">reply</span><span class="o">.</span><span class="n">response</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">extra_body</span></code> holds options for one specific model. The service passes them to the server as they are.</p>
+<p>For the other providers only the configuration is different:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">conf</span> <span class="o">=</span> <span class="n">LLMConf</span><span class="p">(</span><span class="n">provider</span><span class="o">=</span><span class="s2">"openai"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"gpt-6-luna"</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENAI_API_KEY"</span><span class="p">],</span>
+               <span class="n">reasoning_effort</span><span class="o">=</span><span class="s2">"none"</span><span class="p">)</span>
+
+<span class="n">conf</span> <span class="o">=</span> <span class="n">LLMConf</span><span class="p">(</span><span class="n">provider</span><span class="o">=</span><span class="s2">"anthropic"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"claude-haiku-5-5"</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="n">environ</span><span class="p">[</span><span class="s2">"ANTHROPIC_API_KEY"</span><span class="p">],</span>
+               <span class="n">reasoning_effort</span><span class="o">=</span><span class="s2">"none"</span><span class="p">)</span>
+
+<span class="n">conf</span> <span class="o">=</span> <span class="n">LLMConf</span><span class="p">(</span><span class="n">provider</span><span class="o">=</span><span class="s2">"nebula"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"FAST.gemma3:12b"</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="n">environ</span><span class="p">[</span><span class="s2">"NEBULA_API_KEY"</span><span class="p">])</span>
+
+<span class="n">conf</span> <span class="o">=</span> <span class="n">LLMConf</span><span class="p">(</span><span class="n">provider</span><span class="o">=</span><span class="s2">"huggingface"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"deepseek-ai/DeepSeek-V4.1-Flash:fastest"</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="n">environ</span><span class="p">[</span><span class="s2">"HF_TOKEN"</span><span class="p">],</span>
+               <span class="n">max_tokens</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+
+<span class="n">conf</span> <span class="o">=</span> <span class="n">LLMConf</span><span class="p">(</span><span class="n">provider</span><span class="o">=</span><span class="s2">"custom"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"my-model"</span><span class="p">,</span> <span class="n">base_url</span><span class="o">=</span><span class="s2">"http://192.168.0.10:8000/v1"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Ask the server which models it has:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.services.llm</span><span class="w"> </span><span class="kn">import</span> <span class="n">AvailableModelsRequest</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">llm</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">AvailableModelsRequest</span><span class="p">())</span><span class="o">.</span><span class="n">models</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>To receive the answer in pieces while it is being written, register a callback and set <code class="docutils literal notranslate"><span class="pre">stream=True</span></code>.
+Pieces have <code class="docutils literal notranslate"><span class="pre">is_stream_chunk</span></code> set to <code class="docutils literal notranslate"><span class="pre">True</span></code>. The last message has the complete answer.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">on_response</span><span class="p">(</span><span class="n">message</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">message</span><span class="o">.</span><span class="n">is_stream_chunk</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">response</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">llm</span><span class="o">.</span><span class="n">register_callback</span><span class="p">(</span><span class="n">on_response</span><span class="p">)</span>
+<span class="n">llm</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">LLMRequest</span><span class="p">(</span><span class="n">prompt</span><span class="o">=</span><span class="s2">"Tell me a story."</span><span class="p">,</span> <span class="n">stream</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="models-that-reason">
+<h2>Models that reason<a class="headerlink" href="#models-that-reason" title="Link to this heading"></a></h2>
+<p>Many current models reason before they answer. You do not see that text, but it takes time and counts towards
+<code class="docutils literal notranslate"><span class="pre">max_tokens</span></code>. With the default of 100 tokens the answer can then be cut off or empty.</p>
+<ul class="simple">
+<li><p>For a spoken conversation, set <code class="docutils literal notranslate"><span class="pre">reasoning_effort</span></code> to the lowest value that the model accepts, such as <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>
+or <code class="docutils literal notranslate"><span class="pre">&quot;low&quot;</span></code>. The values differ per model.</p></li>
+<li><p>If the model has to reason, set a higher <code class="docutils literal notranslate"><span class="pre">max_tokens</span></code>, for example 1000.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">finish_reason</span></code> in the response is <code class="docutils literal notranslate"><span class="pre">&quot;length&quot;</span></code> if <code class="docutils literal notranslate"><span class="pre">max_tokens</span></code> cut the answer off, and usually <code class="docutils literal notranslate"><span class="pre">&quot;stop&quot;</span></code>
+if the answer is complete.</p></li>
+<li><p>Leave <code class="docutils literal notranslate"><span class="pre">temp</span></code> empty for these models, because some reject it. The model then uses its own default.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code> turns reasoning off for <code class="docutils literal notranslate"><span class="pre">openai</span></code> and <code class="docutils literal notranslate"><span class="pre">anthropic</span></code>. Not every model allows that. Claude Haiku 5.5 does, but
+Claude Opus 5.6 and Claude Sonnet 5.6 always reason. The response then has an <code class="docutils literal notranslate"><span class="pre">error</span></code>, and you can use <code class="docutils literal notranslate"><span class="pre">&quot;low&quot;</span></code>.</p></li>
+<li><p>The same value does not mean the same amount of reasoning for models of different companies.</p></li>
+<li><p>For the other providers it depends on the model and the server. Some models need an option in <code class="docutils literal notranslate"><span class="pre">extra_body</span></code>, as in the
+first example above.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">reasoning_effort</span></code> in <code class="docutils literal notranslate"><span class="pre">LLMConf</span></code> belongs to the model in <code class="docutils literal notranslate"><span class="pre">LLMConf</span></code>. A request that names another model has to
+give its own.</p>
+</section>
+<section id="prompt-caching">
+<h2>Prompt caching<a class="headerlink" href="#prompt-caching" title="Link to this heading"></a></h2>
+<p>A server can remember the start of a prompt that it has read before. It then reads the next prompt faster, and
+OpenAI charges less for that part. This only works for the part at the start that is exactly the same as before.</p>
+<ul class="simple">
+<li><p>Put text that never changes, such as the role of the robot, the rules and background information, in
+<code class="docutils literal notranslate"><span class="pre">system_message</span></code> in <code class="docutils literal notranslate"><span class="pre">LLMConf</span></code>.</p></li>
+<li><p>Add new turns at the end of <code class="docutils literal notranslate"><span class="pre">context_messages</span></code> and leave the earlier ones as they are.</p></li>
+<li><p>Put text that changes, such as the time or what the robot sees, in <code class="docutils literal notranslate"><span class="pre">prompt</span></code>. In a system message it makes
+everything after it new to the server.</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">conf</span> <span class="o">=</span> <span class="n">LLMConf</span><span class="p">(</span><span class="n">provider</span><span class="o">=</span><span class="s2">"openai"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"gpt-6-luna"</span><span class="p">,</span> <span class="n">reasoning_effort</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
+               <span class="n">system_message</span><span class="o">=</span><span class="n">LONG_BACKGROUND_STORY</span><span class="p">)</span>
+<span class="n">llm</span> <span class="o">=</span> <span class="n">LLM</span><span class="p">(</span><span class="n">conf</span><span class="o">=</span><span class="n">conf</span><span class="p">)</span>
+<span class="n">reply</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">LLMRequest</span><span class="p">(</span><span class="n">prompt</span><span class="o">=</span><span class="s2">"Who are you?"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">reply</span><span class="o">.</span><span class="n">cached_tokens</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">cached_tokens</span></code> in the response is the number of tokens that came from the cache. It is <code class="docutils literal notranslate"><span class="pre">None</span></code> if the server
+does not tell, and usually 0 for the first request.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 80.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p><strong>Provider</strong></p></th>
+<th class="head"><p><strong>Caching</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">openai</span></code></p></td>
+<td><p>Works by itself. With GPT-5.6 or later, the first time costs 1.25 times the normal price for that part, and after
+that a tenth or less. The cache lasts at least 30 minutes.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">anthropic</span></code></p></td>
+<td><p>Only with <code class="docutils literal notranslate"><span class="pre">cache_prompt=True</span></code> in <code class="docutils literal notranslate"><span class="pre">LLMConf</span></code>. See below.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">local</span></code> and <code class="docutils literal notranslate"><span class="pre">custom</span></code></p></td>
+<td><p>A setting of the server. vLLM has it on by default. Start vLLM with <code class="docutils literal notranslate"><span class="pre">--enable-prompt-tokens-details</span></code> to get
+<code class="docutils literal notranslate"><span class="pre">cached_tokens</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nebula</span></code>, <code class="docutils literal notranslate"><span class="pre">nebula-try</span></code> and <code class="docutils literal notranslate"><span class="pre">huggingface</span></code></p></td>
+<td><p>Depends on the server that runs the model.</p></td>
+</tr>
+</tbody>
+</table>
+<p>OpenAI only caches a prompt of at least 1,024 tokens, which is about 700 English words. For a shorter prompt, and most
+prompts for a robot are shorter, caching does nothing. A small model, a low <code class="docutils literal notranslate"><span class="pre">reasoning_effort</span></code>, short answers and
+<code class="docutils literal notranslate"><span class="pre">stream=True</span></code> then help more.</p>
+<p><code class="docutils literal notranslate"><span class="pre">GPT</span></code> puts <code class="docutils literal notranslate"><span class="pre">role_messages</span></code> before the system message, so use <code class="docutils literal notranslate"><span class="pre">context_messages</span></code> for the conversation there.</p>
+</section>
+<section id="anthropic">
+<h2>Anthropic<a class="headerlink" href="#anthropic" title="Link to this heading"></a></h2>
+<p>The settings and the answers are the same as for the other providers, with these differences:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">temp</span></code> is not possible. Anthropic removed it for all its models, so a request with <code class="docutils literal notranslate"><span class="pre">temp</span></code> gives an <code class="docutils literal notranslate"><span class="pre">error</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">response_format</span></code> only accepts the type <code class="docutils literal notranslate"><span class="pre">json_schema</span></code>. Every object in the schema needs
+<code class="docutils literal notranslate"><span class="pre">&quot;additionalProperties&quot;:</span> <span class="pre">False</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cache_prompt=True</span></code> lets Anthropic remember the system message in <code class="docutils literal notranslate"><span class="pre">LLMConf</span></code> and the conversation so far, for 5
+minutes after the last request. The first time, that part of the prompt costs 1.25 times the normal price. After
+that it costs a tenth or less. Prompts below a minimum length are not remembered. That is 512 tokens for the newest
+models and up to 4,096 for older ones.
+Other providers ignore this setting. Use it to save money, not time: in a test with Claude Haiku 5.5 and prompts of
+2,300 to 16,800 tokens, answers from the cache did not start sooner.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">finish_reason</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;refusal&quot;</span></code> if the model did not want to answer. The text is then empty or stops halfway, and
+there is no <code class="docutils literal notranslate"><span class="pre">error</span></code>. The service never switches to another model by itself, so that in a study you always know which
+model answered.</p></li>
+</ul>
+<p>Check the rules on keeping data before you use these models in a study, certainly in one with children. Anthropic keeps
+the prompts and answers of Claude Opus 5.6 and of the Claude Fable models for 30 days, except for organizations with a
+special agreement. Compare this with your data management plan, and see
+<a class="reference external" href="https://platform.claude.com/docs/en/manage-claude/api-and-data-retention">https://platform.claude.com/docs/en/manage-claude/api-and-data-retention</a>.</p>
+</section>
+<section id="errors">
+<h2>Errors<a class="headerlink" href="#errors" title="Link to this heading"></a></h2>
+<p>A wrong key, an unknown model or a lost connection does not raise an exception in your application. The response
+then has a description in <code class="docutils literal notranslate"><span class="pre">error</span></code>. The text is empty, or the part of a stream that did arrive.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">reply</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">LLMRequest</span><span class="p">(</span><span class="n">prompt</span><span class="o">=</span><span class="s2">"Tell me a story."</span><span class="p">))</span>
+<span class="k">if</span> <span class="n">reply</span><span class="o">.</span><span class="n">error</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"No answer:"</span><span class="p">,</span> <span class="n">reply</span><span class="o">.</span><span class="n">error</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The service waits at most 90 seconds for the server, and tries once more if the connection fails. It also stops when
+your application stops waiting, so that the next request does not have to wait for an old one. Set that time with
+<code class="docutils literal notranslate"><span class="pre">timeout</span></code>, which is 100 seconds by default:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">try</span><span class="p">:</span>
+    <span class="n">reply</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">LLMRequest</span><span class="p">(</span><span class="n">prompt</span><span class="o">=</span><span class="s2">"Tell me a story."</span><span class="p">),</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">TimeoutError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"No answer within 20 seconds"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>A stream stops at that time too. Its last message then has the text so far and an <code class="docutils literal notranslate"><span class="pre">error</span></code>.</p>
+</section>
+<section id="hugging-face">
+<h2>Hugging Face<a class="headerlink" href="#hugging-face" title="Link to this heading"></a></h2>
+<p>Create a fine-grained token on Hugging Face with the permission “Make calls to Inference Providers”.</p>
+<p>Several companies can run the same model. The end of the model name decides which one answers:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">:fastest</span></code> takes the company with the highest speed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">:cheapest</span></code> takes the company with the lowest price.</p></li>
+<li><p>A name, such as <code class="docutils literal notranslate"><span class="pre">:novita</span></code>, takes that company.</p></li>
+<li><p>Without an ending, Hugging Face chooses.</p></li>
+</ul>
+<p>Hugging Face can switch to another company when one is down or busy. Name the company if you need to know who
+answers and who receives the text, for example in a study.</p>
+<p>This provider is for models that run online. To use a Hugging Face model on your own machine, start it with a
+server such as vLLM and use the provider <code class="docutils literal notranslate"><span class="pre">local</span></code> or <code class="docutils literal notranslate"><span class="pre">custom</span></code>.</p>
+</section>
+<section id="gpt-and-nebula">
+<h2>GPT and Nebula<a class="headerlink" href="#gpt-and-nebula" title="Link to this heading"></a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p><code class="docutils literal notranslate"><span class="pre">GPT</span></code>, <code class="docutils literal notranslate"><span class="pre">Nebula</span></code>, <code class="docutils literal notranslate"><span class="pre">run-gpt</span></code> and <code class="docutils literal notranslate"><span class="pre">run-nebula</span></code> are deprecated. They still work, but will be removed in SIC 3.0.
+Use <code class="docutils literal notranslate"><span class="pre">LLM</span></code> and <code class="docutils literal notranslate"><span class="pre">run-llm</span></code> instead.</p>
+</div>
+<p>They are the LLM service with a fixed provider. To move an application to <code class="docutils literal notranslate"><span class="pre">LLM</span></code>:</p>
+<ol class="arabic simple">
+<li><p>Install <code class="docutils literal notranslate"><span class="pre">social-interaction-cloud[llm]</span></code> instead of <code class="docutils literal notranslate"><span class="pre">[openai-gpt]</span></code> or <code class="docutils literal notranslate"><span class="pre">[nebula]</span></code>.</p></li>
+<li><p>Start <code class="docutils literal notranslate"><span class="pre">run-llm</span></code> instead of <code class="docutils literal notranslate"><span class="pre">run-gpt</span></code> or <code class="docutils literal notranslate"><span class="pre">run-nebula</span></code>. In a <code class="docutils literal notranslate"><span class="pre">docker-compose.yml</span></code>, use
+<code class="docutils literal notranslate"><span class="pre">docker/services/llm/Dockerfile</span></code>.</p></li>
+<li><p>Change the code:</p></li>
+</ol>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Before</span>
+<span class="n">gpt</span> <span class="o">=</span> <span class="n">GPT</span><span class="p">(</span><span class="n">conf</span><span class="o">=</span><span class="n">GPTConf</span><span class="p">(</span><span class="n">openai_key</span><span class="o">=</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENAI_API_KEY"</span><span class="p">]))</span>
+<span class="n">reply</span> <span class="o">=</span> <span class="n">gpt</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">GPTRequest</span><span class="p">(</span><span class="s2">"Hello"</span><span class="p">))</span>
+
+<span class="c1"># After</span>
+<span class="n">llm</span> <span class="o">=</span> <span class="n">LLM</span><span class="p">(</span><span class="n">conf</span><span class="o">=</span><span class="n">LLMConf</span><span class="p">(</span><span class="n">provider</span><span class="o">=</span><span class="s2">"openai"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"gpt-6-luna"</span><span class="p">,</span> <span class="n">reasoning_effort</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
+                       <span class="n">api_key</span><span class="o">=</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENAI_API_KEY"</span><span class="p">]))</span>
+<span class="n">reply</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">LLMRequest</span><span class="p">(</span><span class="s2">"Hello"</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Before</span>
+<span class="n">nebula</span> <span class="o">=</span> <span class="n">Nebula</span><span class="p">(</span><span class="n">conf</span><span class="o">=</span><span class="n">LLMConf</span><span class="p">(</span><span class="n">api_key</span><span class="o">=</span><span class="n">environ</span><span class="p">[</span><span class="s2">"NEBULA_API_KEY"</span><span class="p">],</span> <span class="n">model</span><span class="o">=</span><span class="s2">"a-model"</span><span class="p">))</span>
+
+<span class="c1"># After</span>
+<span class="n">llm</span> <span class="o">=</span> <span class="n">LLM</span><span class="p">(</span><span class="n">conf</span><span class="o">=</span><span class="n">LLMConf</span><span class="p">(</span><span class="n">provider</span><span class="o">=</span><span class="s2">"nebula"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"a-model"</span><span class="p">,</span> <span class="n">temp</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="n">environ</span><span class="p">[</span><span class="s2">"NEBULA_API_KEY"</span><span class="p">]))</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">LLM</span></code> leaves a few choices to you that <code class="docutils literal notranslate"><span class="pre">GPT</span></code> and <code class="docutils literal notranslate"><span class="pre">Nebula</span></code> made:</p>
+<ul class="simple">
+<li><p><strong>Model:</strong> <code class="docutils literal notranslate"><span class="pre">LLM</span></code> has no default model. <code class="docutils literal notranslate"><span class="pre">GPT</span></code> uses <code class="docutils literal notranslate"><span class="pre">gpt-6-luna</span></code> without reasoning.</p></li>
+<li><p><strong>Temperature:</strong> <code class="docutils literal notranslate"><span class="pre">LLM</span></code> uses the default of the model. <code class="docutils literal notranslate"><span class="pre">Nebula</span></code> uses 0.7, and so does <code class="docutils literal notranslate"><span class="pre">GPT</span></code> if you name another
+model than <code class="docutils literal notranslate"><span class="pre">gpt-6-luna</span></code>. Set <code class="docutils literal notranslate"><span class="pre">temp=0.7</span></code> to keep that.</p></li>
+<li><p><strong>Order of messages:</strong> <code class="docutils literal notranslate"><span class="pre">LLM</span></code> puts the system message before <code class="docutils literal notranslate"><span class="pre">role_messages</span></code>. <code class="docutils literal notranslate"><span class="pre">GPT</span></code> puts it after.</p></li>
+<li><p><strong>Usage data:</strong> <code class="docutils literal notranslate"><span class="pre">LLM</span></code> only sends <code class="docutils literal notranslate"><span class="pre">usage_data</span></code> with <code class="docutils literal notranslate"><span class="pre">return_usage_data=True</span></code>. <code class="docutils literal notranslate"><span class="pre">GPT</span></code> always sends it, and also
+adds <code class="docutils literal notranslate"><span class="pre">raw_response</span></code> to an answer that is not streamed.</p></li>
+</ul>
+<p>OpenAI shuts down <code class="docutils literal notranslate"><span class="pre">gpt-4o</span></code>, <code class="docutils literal notranslate"><span class="pre">gpt-4o-mini</span></code>, <code class="docutils literal notranslate"><span class="pre">gpt-4.1</span></code> and <code class="docutils literal notranslate"><span class="pre">gpt-4.1-mini</span></code> on 14 January 2027. A <code class="docutils literal notranslate"><span class="pre">GPTConf</span></code>
+without a model now uses <code class="docutils literal notranslate"><span class="pre">gpt-6-luna</span></code> without reasoning. An application that names one of the old models has to
+choose another one.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="how_to_use_a_service.html" class="btn btn-neutral float-left" title="How to use a service" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../faq.html" class="btn btn-neutral float-right" title="FAQ" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, Koen Hindriks.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
