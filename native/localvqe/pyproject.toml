@@ -23,6 +23,7 @@ wheel.py-api = "py3"
 [tool.cibuildwheel]
 build = "cp311-*"
 skip = "*-musllinux_*"
+archs = ["auto64"]  # no 32-bit Windows
 test-command = "python {package}/check_wheel.py"
 
 [tool.cibuildwheel.macos]
