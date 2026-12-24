@@ -115,6 +115,7 @@ Many current models reason before they answer. You do not see that text, but it 
   if the answer is complete.
 - Leave ``temp`` empty for these models, because some reject it. The model then uses its own default.
 - The Claude models do not have ``"none"``. Their lowest value is ``"low"``.
+  Claude Haiku 5.5 can stop reasoning completely with ``extra_body={"thinking": {"type": "disabled"}}``.
 
 ``reasoning_effort`` in ``LLMConf`` belongs to the model in ``LLMConf``. A request that names another model has to
 give its own.
@@ -177,7 +178,8 @@ The settings and the answers are the same as for the other providers, with these
   minutes after the last request. The first time, that part of the prompt costs 1.25 times the normal price. After
   that it costs a tenth or less. Prompts below a minimum length are not remembered. That is 512 tokens for the newest
   models and up to 4,096 for older ones.
-  Other providers ignore this setting.
+  Other providers ignore this setting. Use it to save money, not time: in a test with Claude Haiku 5.5 and prompts of
+  2,300 to 16,800 tokens, answers from the cache did not start sooner.
 - ``finish_reason`` is ``"refusal"`` if the model did not want to answer. The text is then empty or stops halfway, and
   there is no ``error``. The service never switches to another model by itself, so that in a study you always know which
   model answered.
