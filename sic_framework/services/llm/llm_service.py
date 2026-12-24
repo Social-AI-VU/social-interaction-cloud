@@ -74,6 +74,20 @@ class LLMComponent(SICService):
         # What can go wrong with a request
         self.request_errors = self.adapter.request_errors + (NoAnswerError, TimeLimitError)
 
+    @classmethod
+    def preload(cls):
+        """
+        Load whatever is slow once per process, before any application connects.
+
+        The process that runs the service calls this before it starts a component manager. A service that has
+        nothing slow to load does not need this method.
+        """
+        try:
+            # Importing the package of Anthropic can take longer than an application waits for the component to start.
+            cls._load_adapter_class("anthropic")
+        except ImportError:
+            pass  # The extra is not installed. Only an application that needs it gets the error.
+
     @staticmethod
     def get_inputs():
         # AvailableModelsRequest is not listed here, because a service waits for a message of every input
@@ -412,12 +426,7 @@ def main():
     """
     Run a ComponentManager that can start the LLM Component, called by 'run-llm'
     """
-    try:
-        # Importing the package of Anthropic can take longer than an application waits for the component to start.
-        # So do it before the manager is ready.
-        LLMComponent._load_adapter_class("anthropic")
-    except ImportError:
-        pass  # The extra is not installed. Only an application that needs it gets the error.
+    LLMComponent.preload()
     SICComponentManager([LLMComponent], component_group="LLM")
 
 
