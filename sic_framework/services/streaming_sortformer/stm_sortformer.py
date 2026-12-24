@@ -121,7 +121,7 @@ class STMSortformerComponent(SICService):
         - Exposes diarization results via SIC request/response messages
     """
 
-    COMPONENT_STARTUP_TIMEOUT = 10
+    COMPONENT_STARTUP_TIMEOUT = 120  # the first start downloads the model (471 MB)
 
     def __init__(self, *args, **kwargs):
         super(STMSortformerComponent, self).__init__(*args, **kwargs)
