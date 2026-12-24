@@ -13,15 +13,17 @@ from types import SimpleNamespace
 from unittest import mock
 
 try:
-    import httpx
     from openai import APIConnectionError, AuthenticationError
-    from sic_framework.core.service_python2 import SICService
-    from sic_framework.services.llm import LLM, GPTConf, GPTRequest, GPTResponse, LLMComponent, LLMConf, LLMRequest
-    from sic_framework.services.llm.nebula import NebulaComponent
-    from sic_framework.services.llm.openai_gpt import GPTComponent
-    from sic_framework.services.llm.providers import PROVIDERS, resolve_endpoint
 except ImportError as e:  # pragma: no cover
     raise unittest.SkipTest("llm extra not installed: {}".format(e))
+
+# Not in the try above, because a service that cannot be imported must fail these tests and not skip them
+from sic_framework.core.service_python2 import SICService
+from sic_framework.services.llm import LLM, GPTConf, GPTRequest, GPTResponse, LLMComponent, LLMConf, LLMRequest
+from sic_framework.services.llm.nebula import NebulaComponent
+from sic_framework.services.llm.openai_adapter import httpx
+from sic_framework.services.llm.openai_gpt import GPTComponent
+from sic_framework.services.llm.providers import PROVIDERS, resolve_endpoint
 
 try:
     import httpx2

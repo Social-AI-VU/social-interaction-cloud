@@ -4,9 +4,15 @@ Adapter for OpenAI and all servers with the same kind of API: OpenAI-compatible 
 
 from json import JSONDecodeError
 
-import httpx
+import openai
 from openai import APIConnectionError, APIError, AuthenticationError, InternalServerError, OpenAI, RateLimitError
 from sic_framework.services.llm.adapter import INVALID_ANSWER, LLMAdapter, LLMAnswer, NoAnswerError
+
+# Version 3 of the openai package uses httpx2 instead of httpx
+if int(openai.__version__.split(".")[0]) >= 3:
+    import httpx2 as httpx
+else:
+    import httpx
 
 
 class OpenAIAdapter(LLMAdapter):
