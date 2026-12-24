@@ -382,13 +382,14 @@ SIC_CLIENT_LOG = SICClientLog()
 
 def set_log_level(level):
     """
-    Set the log level threshold for SICClientLog.
+    Set the log level threshold for SICClientLog, for both the terminal and the log file.
     This filters which messages are displayed/written, but all messages are still logged.
     
     :param level: The log level threshold (DEBUG, INFO, WARNING, ERROR, CRITICAL)
     :type level: int
     """
     SIC_CLIENT_LOG.threshold = level
+    SIC_CLIENT_LOG.file_log_threshold = level
 
 def set_log_file(path):
     SIC_CLIENT_LOG.write_to_logfile = True

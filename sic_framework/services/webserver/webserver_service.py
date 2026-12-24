@@ -19,6 +19,7 @@ from io import BytesIO
 from flask import Flask, jsonify, render_template, request, send_file, Blueprint
 from flask_socketio import SocketIO, emit
 from typing import Any, Dict, List, Optional, Tuple
+from werkzeug.serving import make_server
 
 from sic_framework import SICComponentManager
 from sic_framework.core.service_python2 import SICService
@@ -192,6 +193,8 @@ class WebserverComponent(SICService):
         self._extensions: List[Any] = []
         self._ready_event = threading.Event()
         self._shutdown_event = threading.Event()
+        self._server = None
+        self._server_lock = threading.Lock()
 
         # 2.5 Load extensions (if any)
         self._load_extensions()
@@ -481,15 +484,21 @@ class WebserverComponent(SICService):
         self.logger.info(f"Starting web server on {self.params.host}:{self.params.port}")
         
         try:
-            # socketio.run handles the server loop and WebSocket upgrade
-            self.socketio.run(
-                self.app,
-                host=self.params.host,
-                port=self.params.port,
-                ssl_context=ssl_context,
-                debug=False,
-                use_reloader=False
-            )
+            # Not socketio.run(): a server started that way can only be stopped from inside a web request.
+            with self._server_lock:
+                if self._shutdown_event.is_set():
+                    return
+                self._server = make_server(
+                    self.params.host,
+                    int(self.params.port),
+                    self.app,
+                    threaded=True,
+                    ssl_context=ssl_context,
+                )
+            self._server.serve_forever()
+        except SystemExit:
+            # Werkzeug prints the reason and exits when it cannot use the port.
+            self.logger.error(f"Web server could not use port {self.params.port}. Is another program using it?")
         except Exception as e:
             self.logger.error(f"Web server failed: {e}")
 
@@ -585,10 +594,14 @@ class WebserverComponent(SICService):
         """Stop the web server."""
         self.logger.info("Stopping web server...")
         self._shutdown_event.set()
-        try:
-            self.socketio.stop()
-        except Exception:
-            pass # Often fails if already stopped or not started
+        with self._server_lock:
+            server = self._server
+        if server is not None:
+            server.shutdown()  # also closes the port
+            # Open pages stay connected to this server until they are disconnected. They then
+            # reconnect to the next server on this port.
+            for client in list(self.socketio.server.eio.sockets.values()):
+                client.close(wait=False)
 
         if self._tunnel_process is not None:
             try:

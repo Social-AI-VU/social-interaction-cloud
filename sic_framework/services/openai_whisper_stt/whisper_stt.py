@@ -16,6 +16,7 @@ from sic_framework import SICComponentManager, SICConfMessage
 from sic_framework.core.service_python2 import SICService
 from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import AudioMessage, SICMessage, SICRequest
+from sic_framework.services.phrase_recognizer import PhraseRecognizer
 
 
 class WhisperConf(SICConfMessage):
@@ -131,7 +132,7 @@ class WhisperComponent(SICService):
         if self.params.openai_key:
             self.client = OpenAI(api_key=self.params.openai_key)
 
-        self.recognizer = sr.Recognizer()
+        self.recognizer = PhraseRecognizer()
 
         self._stream_stop_event = threading.Event()
         self.source = RemoteAudioDevice(stop_event=self._stream_stop_event)
