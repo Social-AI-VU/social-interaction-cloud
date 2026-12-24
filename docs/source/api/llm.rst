@@ -124,7 +124,7 @@ OpenAI charges less for that part. This only works for the part at the start tha
 .. code-block:: python
 
     conf = LLMConf(provider="openai", model="gpt-6-luna", reasoning_effort="none",
-                   system_message=LONG_BACKGROUND_STORY, cache_prompt=True)
+                   system_message=LONG_BACKGROUND_STORY)
     llm = LLM(conf=conf)
     reply = llm.request(LLMRequest(prompt="Who are you?"))
     print(reply.cached_tokens)
@@ -139,15 +139,13 @@ does not tell, and usually 0 for the first request.
    * - **Provider**
      - **Caching**
    * - ``openai``
-     - Works by itself for a conversation with ``context_messages``. Set ``cache_prompt=True`` if requests share a long
-       system message but not the turns before. This needs GPT-5.6 or later, an older model can reject it.
-       The first time, the cached part costs 1.25 times the normal price. After that it costs a tenth or less.
-       The cache lasts at least 30 minutes.
+     - Works by itself. With GPT-5.6 or later, the first time costs 1.25 times the normal price for that part, and after
+       that a tenth or less. The cache lasts at least 30 minutes.
    * - ``local`` and ``custom``
      - A setting of the server. vLLM has it on by default. Start vLLM with ``--enable-prompt-tokens-details`` to get
        ``cached_tokens``.
    * - ``nebula``, ``nebula-try`` and ``huggingface``
-     - Depends on the server that runs the model. ``cache_prompt`` changes nothing.
+     - Depends on the server that runs the model.
 
 OpenAI only caches a prompt of at least 1,024 tokens, which is about 700 English words. For a shorter prompt, and most
 prompts for a robot are shorter, caching does nothing. A small model, a low ``reasoning_effort``, short answers and

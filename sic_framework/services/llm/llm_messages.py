@@ -26,7 +26,6 @@ class LLMConf(SICConfMessage):
         base_url: str | None = None,
         extra_body: dict | None = None,
         reasoning_effort: str | None = None,
-        cache_prompt: bool = False,
     ):
         """
         :param api_key: Your secret API key for authentication. Leave it empty to use the key on the machine
@@ -47,9 +46,6 @@ class LLMConf(SICConfMessage):
                            for example {"chat_template_kwargs": {"enable_thinking": False}}
         :param reasoning_effort: How much a reasoning model reasons before it answers, for example 'none', 'low' or
                                  'medium'. The possible values depend on the model. None uses its default.
-        :param cache_prompt: True asks the server to keep the system message ready for the next request, so that it
-                             reads a long one faster. Only the 'openai' provider needs this, with GPT-5.6 or later.
-                             The other servers decide this themselves and get the same request as without it.
         """
         super().__init__()
         self.api_key = api_key
@@ -63,7 +59,6 @@ class LLMConf(SICConfMessage):
         self.base_url = base_url
         self.extra_body = extra_body
         self.reasoning_effort = reasoning_effort
-        self.cache_prompt = cache_prompt
 
 
 class GPTConf(LLMConf):

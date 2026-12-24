@@ -121,7 +121,7 @@ class LLMComponent(SICService):
             msg for msg in getattr(request, "role_messages", None) or [] if self._is_chat_message(msg)
         ]
         system_messages = [
-            {"role": "system", "content": self._mark_for_cache(text)}
+            {"role": "system", "content": text}
             for text in (self.params.system_message, request.system_message)
             if text
         ]
@@ -141,13 +141,6 @@ class LLMComponent(SICService):
             messages.append({"role": "user", "content": request.prompt})
 
         return messages
-
-    def _mark_for_cache(self, text):
-        """Mark the end of a text as the end of a part to cache, if that is asked for and the server needs it."""
-        marker = self.provider_settings.get("cache_marker")
-        if not marker or not self._get_param("cache_prompt"):
-            return text
-        return [dict(marker, type="text", text=text)]
 
     @staticmethod
     def _is_chat_message(message):
