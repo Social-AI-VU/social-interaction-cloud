@@ -243,7 +243,14 @@ class SICNodeHost:
         for group in unhealthy_groups:
             self._replace_manager(group)
         if not unhealthy_groups:
+            self._report_healthy()
+
+    def _report_healthy(self):
+        """Write the health file. If that fails once, for example because it is being read, the next round follows."""
+        try:
             write_health_file(self.health_file)
+        except OSError as e:
+            self.logger.warning("Cannot write the health file (%s)", e)
 
     def _is_overdue(self, last_answer):
         return self.clock() - last_answer >= self.unhealthy_after

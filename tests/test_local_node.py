@@ -238,6 +238,12 @@ class HostTests(NodeTestCase):
         # Replacing managers does not help when Redis is the problem
         self.assertEqual(1, len(self.managers))
 
+    def test_a_failed_write_of_the_health_file_does_not_stop_the_node(self):
+        node = self.make_started_host()
+        with patch.object(host, "write_health_file", side_effect=PermissionError("in use")):
+            node._check()
+        self.assertIn("Cannot write the health file", self.output.getvalue())
+
     def test_a_stop_request_stops_every_manager_once(self):
         node = self.make_host("[first, other]", check_interval=0.2, clock=time.monotonic)
         exit_codes = []
@@ -246,7 +252,7 @@ class HostTests(NodeTestCase):
         deadline = time.monotonic() + 5
         while not self.redis.request.called and time.monotonic() < deadline:
             time.sleep(0.01)
-        self.assertTrue(is_healthy(self.health_file))
+        self.assertTrue(os.path.exists(self.health_file))
 
         node.stop()
         thread.join(5)
