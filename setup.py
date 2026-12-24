@@ -24,7 +24,7 @@ if sys.version_info[0] == 2:
 else:
     extras_require = {
         "dev": [
-            "black==24.10.0",
+            "black==26.10.1",
             "isort==5.13.2",
             "pre-commit==4.0.1",
             "twine",
@@ -108,9 +108,9 @@ else:
         ],
         "sortformer": [
             "pandas",
-            "torch==2.9.0+cu130",
-            "torchvision==0.24.0+cu130",
-            "nemo_toolkit[asr]==2.5.2",
+            "torch==2.14.1+cu130",
+            "torchvision==0.29.1+cu130",
+            "nemo_toolkit[asr]==2.7.3",
             "huggingface-hub==0.36.0",
         ],  # requires a flag to set the URL, e.g. pip install .[asr] --extra-index-url https://download.pytorch.org/whl/cu130
         "reachy-mini": [
