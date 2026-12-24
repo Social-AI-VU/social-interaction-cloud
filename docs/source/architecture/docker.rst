@@ -57,10 +57,10 @@ project name:
          timeout: 3s
          retries: 15
 
-     gpt:
+     llm:
        build:
          context: ${SIC_BUILD_CONTEXT}
-         dockerfile: ${SIC_DOCKER_ROOT}/docker/services/gpt/Dockerfile
+         dockerfile: ${SIC_DOCKER_ROOT}/docker/services/llm/Dockerfile
          target: ${SIC_BUILD_TARGET}
          args:
            SIC_VERSION: ${SIC_VERSION}
@@ -127,7 +127,7 @@ field:
 
    docker compose -f docker-compose.yml -p sic-my-demo logs
    docker compose -f docker-compose.yml -p sic-my-demo logs -f
-   docker compose -f docker-compose.yml -p sic-my-demo logs -f gpt
+   docker compose -f docker-compose.yml -p sic-my-demo logs -f llm
 
 How containers know the SIC version
 -----------------------------------
@@ -170,7 +170,7 @@ and the service processes yourself, for example:
 .. code-block:: bash
 
    run-redis
-   run-gpt
+   run-llm
    run-elevenlabs-tts
 
 Use manual mode when:

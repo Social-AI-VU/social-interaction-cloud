@@ -1,20 +1,28 @@
 """
 OpenAI GPT service.
 
-Kept for existing applications. New code uses LLM with LLMConf(provider="openai").
+Deprecated: will be removed in SIC 3.0. Use LLM with LLMConf(provider="openai") instead.
 """
+
+import sys
 
 from sic_framework import SICComponentManager
 from sic_framework.core.connector import SICConnector
 from sic_framework.services.llm.llm_messages import GPTConf, GPTRequest, GPTResponse
 from sic_framework.services.llm.llm_service import LLMComponent
 
+DEPRECATED = (
+    "GPT and run-gpt are deprecated and will be removed in SIC 3.0. Use LLM with "
+    'LLMConf(provider="openai", model=...) and start run-llm. '
+    "What to change: https://social-ai-vu.github.io/social-interaction-cloud/api/llm.html#gpt-and-nebula"
+)
+
 
 class GPTComponent(LLMComponent):
     """
     The LLM component with OpenAI as its provider.
 
-    Kept for existing applications. New code uses LLM with LLMConf(provider="openai").
+    Deprecated: will be removed in SIC 3.0. Use LLM with LLMConf(provider="openai") instead.
     """
 
     response_class = GPTResponse
@@ -39,11 +47,17 @@ class GPT(SICConnector):
     component_class = GPTComponent
     component_group = "GPT"
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.logger.warning(DEPRECATED)
+
 
 def main():
     """
     Run a ComponentManager that can start the OpenAI GPT Component, called by 'run-gpt'
     """
+    # The log of a service goes to the application, so print this for who starts the service
+    print(DEPRECATED, file=sys.stderr, flush=True)
     SICComponentManager([GPTComponent], component_group="GPT")
 
 

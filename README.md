@@ -108,8 +108,8 @@ These components are managed behind the scenes by:
 | Text-to-Speech (ElevenLabs) | ElevenLabs API | `pip install .[elevenlabs-tts]` |
 | LLM (local, OpenAI, Nebula, Hugging Face or custom server) | OpenAI-compatible API | `pip install .[llm]` |
 | LLM (Claude models of Anthropic, and all of the above) | Anthropic API | `pip install .[llm-anthropic]` |
-| LLM (OpenAI GPT) | OpenAI API | `pip install .[openai-gpt]` |
-| LLM (Nebula) | OpenAI-compatible API | `pip install .[nebula]` |
+| LLM (OpenAI GPT), deprecated: use `[llm]` | OpenAI API | `pip install .[openai-gpt]` |
+| LLM (Nebula), deprecated: use `[llm]` | OpenAI-compatible API | `pip install .[nebula]` |
 | Face Detection | DNN / Haar Cascade | *(included by default)* |
 | Object Detection | Ultralytics YOLO | `pip install .[object-detection]` |
 | Voice Activity Detection | PyTorch audio | `pip install .[voice-detection]` |
@@ -136,7 +136,7 @@ Or install from source with optional extras:
 git clone https://github.com/Social-AI-VU/social-interaction-cloud.git
 cd social-interaction-cloud
 pip install -e .                    # core only
-pip install -e ".[openai-gpt]"     # with GPT support
+pip install -e ".[llm]"            # with LLM support
 pip install -e ".[dev]"            # with development tools
 ```
 
@@ -212,7 +212,7 @@ social-interaction-cloud/
     │   ├── desktop.py              #   Local machine (camera/mic/speakers)
     │   └── common_*/               #   Platform-specific sensors & actuators
     ├── services/                   # ← AI & processing services
-    │   ├── llm/                    #   LLM, with GPT and Nebula as aliases
+    │   ├── llm/                    #   LLM, with GPT and Nebula as deprecated aliases
     │   ├── google_stt/             #   Google Speech-to-Text
     │   ├── google_tts/             #   Google Text-to-Speech
     │   ├── elevenlabs_tts/         #   ElevenLabs Text-to-Speech
@@ -304,7 +304,7 @@ SIC provides command-line shortcuts to start services:
 ```bash
 run-face-detection          # Start face detection service
 run-llm                     # Start LLM service (local, OpenAI, Anthropic, Nebula, Hugging Face or custom server)
-run-gpt                     # Start OpenAI GPT service
+run-gpt                     # Deprecated, use run-llm. Start OpenAI GPT service
 run-whisper                 # Start Whisper STT service
 run-google-tts              # Start Google TTS service
 run-google-stt              # Start Google STT service
@@ -314,7 +314,7 @@ run-voice-detection         # Start voice activity detection
 run-webserver               # Start Flask web interface
 run-dialogflow              # Start Dialogflow service
 run-dialogflow-cx           # Start Dialogflow CX service
-run-nebula                  # Start Nebula LLM service
+run-nebula                  # Deprecated, use run-llm. Start Nebula LLM service
 run-redis                   # Start Redis datastore service
 run-sortformer              # Start SortFormer diarization
 run-local-whisper           # Start local Whisper STT
