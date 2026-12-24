@@ -1,8 +1,8 @@
 """
 The places where the LLM service can send its requests, called providers.
 
-All providers offer the same kind of API: OpenAI-compatible chat completions. They differ in the
-address of the server and in the key that belongs to it.
+Most providers offer the same kind of API: OpenAI-compatible chat completions. They differ in the
+address of the server and in the key that belongs to it. Anthropic has its own kind of API.
 """
 
 import os
@@ -11,7 +11,8 @@ import os
 NO_KEY = "EMPTY"
 
 # To add a provider, add an entry here. The rules that use these fields are in resolve_endpoint().
-#   base_url:      fixed address of the server. None means the default of the OpenAI client.
+#   adapter:       "anthropic" for the API of Anthropic. All others are OpenAI-compatible.
+#   base_url:      fixed address of the server. None means the default of the client.
 #   base_url_env:  environment variable of the service that holds the address.
 #   base_url_conf: True if the application gives the address in its configuration.
 #   api_key_env:   environment variable of the service that holds the key.
@@ -33,6 +34,13 @@ PROVIDERS = {
         # Reasoning models of OpenAI can reject max_tokens
         "token_limit": "max_completion_tokens",
         "stream_usage": True,
+    },
+    "anthropic": {
+        "adapter": "anthropic",
+        "base_url": None,
+        "api_key_env": "ANTHROPIC_API_KEY",
+        "api_key_conf": True,
+        "key_required": True,
     },
     "nebula": {
         "base_url": "https://pro.nebula.cs.vu.nl/api/",
@@ -63,7 +71,7 @@ PROVIDERS = {
 
 def resolve_endpoint(provider, base_url=None, api_key=None, environ=None):
     """
-    Find the address and the key for the OpenAI client.
+    Find the address and the key for the client of the provider.
 
     A key from the environment of the service only ever goes to the server of its own provider.
 

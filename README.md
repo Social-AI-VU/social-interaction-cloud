@@ -107,6 +107,7 @@ These components are managed behind the scenes by:
 | Text-to-Speech (Google) | Google Cloud TTS | `pip install .[google-tts]` |
 | Text-to-Speech (ElevenLabs) | ElevenLabs API | `pip install .[elevenlabs-tts]` |
 | LLM (local, OpenAI, Nebula, Hugging Face or custom server) | OpenAI-compatible API | `pip install .[llm]` |
+| LLM (Claude models of Anthropic, and all of the above) | Anthropic API | `pip install .[llm-anthropic]` |
 | LLM (OpenAI GPT) | OpenAI API | `pip install .[openai-gpt]` |
 | LLM (Nebula) | OpenAI-compatible API | `pip install .[nebula]` |
 | Face Detection | DNN / Haar Cascade | *(included by default)* |
@@ -302,7 +303,7 @@ SIC provides command-line shortcuts to start services:
 
 ```bash
 run-face-detection          # Start face detection service
-run-llm                     # Start LLM service (local, OpenAI, Nebula, Hugging Face or custom server)
+run-llm                     # Start LLM service (local, OpenAI, Anthropic, Nebula, Hugging Face or custom server)
 run-gpt                     # Start OpenAI GPT service
 run-whisper                 # Start Whisper STT service
 run-google-tts              # Start Google TTS service

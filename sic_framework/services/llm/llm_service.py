@@ -69,7 +69,8 @@ class LLMComponent(SICService):
             base_url=self._get_param("base_url"),
             api_key=self.params.api_key,
         )
-        self.adapter = OpenAIAdapter(PROVIDERS[provider], base_url, api_key, timeout=SERVER_TIMEOUT)
+        adapter_class = self._load_adapter_class(provider)
+        self.adapter = adapter_class(PROVIDERS[provider], base_url, api_key, timeout=SERVER_TIMEOUT)
         # What can go wrong with a request
         self.request_errors = self.adapter.request_errors + (NoAnswerError, TimeLimitError)
 
@@ -105,6 +106,20 @@ class LLMComponent(SICService):
                 self.get_component_name(), self.default_provider, provider,
             )
         return self.default_provider
+
+    @staticmethod
+    def _load_adapter_class(provider):
+        """Import the adapter of Anthropic only when it is used, because its package is an optional extra."""
+        if PROVIDERS[provider].get("adapter") != "anthropic":
+            return OpenAIAdapter
+        try:
+            from sic_framework.services.llm.anthropic_adapter import AnthropicAdapter
+        except ImportError as e:
+            raise ImportError(
+                "provider '{}' needs an extra package on the machine that runs the service. Install it with: "
+                "pip install social-interaction-cloud[llm-anthropic] ({})".format(provider, e)
+            )
+        return AnthropicAdapter
 
     def _build_messages(self, request):
         """
@@ -169,6 +184,7 @@ class LLMComponent(SICService):
             "reasoning_effort": reasoning_effort,
             "response_format": setting("response_format"),
             "extra_body": self._get_param("extra_body"),
+            "cache_prompt": self._get_param("cache_prompt"),
         })
 
     def _get_deadline(self, request):
@@ -331,7 +347,9 @@ class LLMComponent(SICService):
         return text
 
     def _warn_if_no_answer(self, text, finish_reason):
-        """Explain an empty answer that a reasoning model gives when it runs out of tokens."""
+        """Explain a refusal, and an empty answer that a reasoning model gives when it runs out of tokens."""
+        if finish_reason == "refusal":
+            self.logger.warning("The model refused to answer, or to finish its answer.")
         if not text and finish_reason == "length":
             self.logger.warning(
                 "The model reached max_tokens before it answered. Raise max_tokens or lower reasoning_effort."
@@ -394,6 +412,12 @@ def main():
     """
     Run a ComponentManager that can start the LLM Component, called by 'run-llm'
     """
+    try:
+        # Importing the package of Anthropic can take longer than an application waits for the component to start.
+        # So do it before the manager is ready.
+        LLMComponent._load_adapter_class("anthropic")
+    except ImportError:
+        pass  # The extra is not installed. Only an application that needs it gets the error.
     SICComponentManager([LLMComponent], component_group="LLM")
 
 

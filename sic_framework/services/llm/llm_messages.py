@@ -26,26 +26,30 @@ class LLMConf(SICConfMessage):
         base_url: str | None = None,
         extra_body: dict | None = None,
         reasoning_effort: str | None = None,
+        cache_prompt: bool = False,
     ):
         """
         :param api_key: Your secret API key for authentication. Leave it empty to use the key on the machine
                         that runs the service. The 'local' provider does not accept a key here.
         :param model: LLM model to use (availability depends on exact LLM service)
         :param temp: Temperature parameter controlling randomness (0.0 = deterministic, 1.0 = very random).
-                     None uses the default of the model. Some reasoning models reject any other value.
+                     None uses the default of the model. Some reasoning models reject any other value, and
+                     the 'anthropic' provider accepts none at all.
         :param max_tokens: Maximum number of tokens in the model's response. For a reasoning model this includes
                            the tokens it uses to reason, so a low limit can give an empty answer.
         :param system_message: System message that sets the behavior/context for the LLM
         :param return_usage_data: Boolean flag to output usage data
         :param response_format: Optional OpenAI response_format dict used as a default
         :param provider: Where requests go: 'local' (a server that the machine running the service knows),
-                         'openai', 'nebula', 'nebula-try' (for a trial account), 'huggingface' or
+                         'openai', 'anthropic', 'nebula', 'nebula-try' (for a trial account), 'huggingface' or
                          'custom' (the server in base_url)
         :param base_url: Address of an OpenAI-compatible server. Only for the 'custom' provider.
         :param extra_body: Model-specific options passed to the server as-is,
                            for example {"chat_template_kwargs": {"enable_thinking": False}}
         :param reasoning_effort: How much a reasoning model reasons before it answers, for example 'none', 'low' or
                                  'medium'. The possible values depend on the model. None uses its default.
+        :param cache_prompt: True lets Anthropic remember the start of the prompt for the next request. Only the
+                             'anthropic' provider uses this. Other servers decide themselves what they remember.
         """
         super().__init__()
         self.api_key = api_key
@@ -59,6 +63,7 @@ class LLMConf(SICConfMessage):
         self.base_url = base_url
         self.extra_body = extra_body
         self.reasoning_effort = reasoning_effort
+        self.cache_prompt = cache_prompt
 
 
 class GPTConf(LLMConf):
@@ -142,7 +147,7 @@ class LLMResponse(SICMessage):
         :param num_tokens: Total number of tokens used in the request (prompt + response)
         :param usage_data: Additional information about the usage of the model
         :param finish_reason: Why the model stopped, for example 'stop' at the end of its answer, or 'length' if
-                              max_tokens cut it off
+                              max_tokens cut it off, or 'refusal' if a Claude model did not want to answer
         :param error: Why there is no complete answer, or None if nothing went wrong. The response text is then empty,
                       or the part of a stream that did arrive.
         :param cached_tokens: How many tokens of the prompt came from the cache of the server, or None if the server
