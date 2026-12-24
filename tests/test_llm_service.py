@@ -132,6 +132,30 @@ class LLMServiceTests(unittest.TestCase):
                 messages = self.create.call_args.kwargs["messages"]
                 self.assertEqual([message["content"] for message in messages], expected)
 
+    def test_the_next_turn_starts_with_the_previous_prompt(self):
+        # A server can only use its cache if the start is exactly the same. Otherwise it is only slower.
+        conf = LLMConf("key", "a-model", provider="openai", system_message="fixed", cache_prompt=True)
+        llm = self.make_component(LLMComponent, conf)
+        prompts = []
+        for request in (
+            LLMRequest("one", system_message="extra"),
+            LLMRequest("two", system_message="extra", context_messages=["one", {"role": "assistant", "content": "1"}]),
+        ):
+            llm.on_request(request)
+            prompts.append(self.create.call_args.kwargs["messages"])
+
+        self.assertEqual(prompts[1][:len(prompts[0])], prompts[0])
+
+    def test_only_openai_gets_a_cache_marker(self):
+        # Another server can reject it, and the model of OpenAI does not cache the system message without it
+        marked = [{"type": "text", "text": "fixed", "prompt_cache_breakpoint": {"mode": "explicit"}}]
+        for provider, base_url, expected in (("openai", None, marked), ("custom", "http://x/v1", "fixed")):
+            with self.subTest(provider=provider):
+                conf = LLMConf("key", "a-model", provider=provider, base_url=base_url, system_message="fixed",
+                               cache_prompt=True)
+                self.make_component(LLMComponent, conf).on_request(LLMRequest("Hi"))
+                self.assertEqual(self.create.call_args.kwargs["messages"][0]["content"], expected)
+
     def test_gpt_streams_gpt_responses_and_then_the_complete_one(self):
         # The last chunk has the usage and no choices
         usage_chunk = SimpleNamespace(choices=[], usage=SimpleNamespace(total_tokens=7))

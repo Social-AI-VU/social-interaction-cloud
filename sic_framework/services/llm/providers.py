@@ -19,6 +19,8 @@ NO_KEY = "EMPTY"
 #   key_required:  True if the service must not start without a key.
 #   token_limit:   name of the setting that limits the length of an answer, "max_tokens" by default.
 #   stream_usage:  True if the server can send the number of tokens at the end of a stream.
+#   cache_marker:  what to add to a text to mark the end of a part that the server must cache, for a server that
+#                  does not find that part by itself.
 PROVIDERS = {
     "local": {
         "base_url_env": "LOCAL_LLM_URL",
@@ -33,6 +35,9 @@ PROVIDERS = {
         # Reasoning models of OpenAI can reject max_tokens
         "token_limit": "max_completion_tokens",
         "stream_usage": True,
+        # GPT-5.6 and later only cache up to the end of the last user message. The next request can then only use
+        # the cache if it repeats that message, and not if it only has the same system message.
+        "cache_marker": {"prompt_cache_breakpoint": {"mode": "explicit"}},
     },
     "nebula": {
         "base_url": "https://pro.nebula.cs.vu.nl/api/",

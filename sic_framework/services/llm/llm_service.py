@@ -113,12 +113,15 @@ class LLMComponent(SICService):
     def _build_messages(self, request):
         """
         Construct the chat messages list from a request and the system message in the configuration.
+
+        A server can only use its cache for the part at the start that is the same as in an earlier request. So
+        what changes with every request comes last, and nothing that changes, such as the time, is added here.
         """
         role_messages = [
             msg for msg in getattr(request, "role_messages", None) or [] if self._is_chat_message(msg)
         ]
         system_messages = [
-            {"role": "system", "content": text}
+            {"role": "system", "content": self._mark_for_cache(text)}
             for text in (self.params.system_message, request.system_message)
             if text
         ]
@@ -138,6 +141,13 @@ class LLMComponent(SICService):
             messages.append({"role": "user", "content": request.prompt})
 
         return messages
+
+    def _mark_for_cache(self, text):
+        """Mark the end of a text as the end of a part to cache, if that is asked for and the server needs it."""
+        marker = self.provider_settings.get("cache_marker")
+        if not marker or not self._get_param("cache_prompt"):
+            return text
+        return [dict(marker, type="text", text=text)]
 
     @staticmethod
     def _is_chat_message(message):
@@ -194,7 +204,9 @@ class LLMComponent(SICService):
         choice = response.choices[0]
         text = choice.message.content or ""
         self._warn_if_no_answer(text, choice.finish_reason)
-        output = self.response_class(text, num_tokens, finish_reason=choice.finish_reason)
+        output = self.response_class(
+            text, num_tokens, finish_reason=choice.finish_reason, cached_tokens=self._count_cached_tokens(response.usage)
+        )
         if self.send_raw_response:
             output.raw_response = response
         if self._send_usage_data():
@@ -243,6 +255,7 @@ class LLMComponent(SICService):
             full_content, full_content, usage, is_chunk=False, finish_reason=finish_reason
         )
         final_response.error = error
+        final_response.cached_tokens = self._count_cached_tokens(usage)
         # Also send the final response over the output channel, so that subscribers know the stream has ended
         self.output_message(final_response)
         return final_response
@@ -295,6 +308,11 @@ class LLMComponent(SICService):
             self.logger.warning(
                 "The model reached max_tokens before it answered. Raise max_tokens or lower reasoning_effort."
             )
+
+    @staticmethod
+    def _count_cached_tokens(usage):
+        """Read how much of the prompt came from the cache. None if the server does not tell, which is not 0."""
+        return getattr(getattr(usage, "prompt_tokens_details", None), "cached_tokens", None)
 
     def _send_usage_data(self):
         return self.send_raw_response or self.params.return_usage_data
