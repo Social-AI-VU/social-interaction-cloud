@@ -57,7 +57,7 @@ class ProviderTests(unittest.TestCase):
 
 class LLMServiceTests(unittest.TestCase):
     def setUp(self):
-        patcher = mock.patch("sic_framework.services.llm.llm_service.OpenAI")
+        patcher = mock.patch("sic_framework.services.llm.openai_adapter.OpenAI")
         self.openai = patcher.start()
         self.addCleanup(patcher.stop)
         self.openai.return_value.api_key = "key"

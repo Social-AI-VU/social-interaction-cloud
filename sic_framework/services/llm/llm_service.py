@@ -6,15 +6,13 @@ requests go is a setting in the configuration, the provider. See providers.py fo
 """
 
 import time
-from json import JSONDecodeError
 
-import httpx
-from openai import APIConnectionError, APIError, AuthenticationError, InternalServerError, OpenAI, RateLimitError
 from sic_framework import SICComponentManager
 from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import SICFailureMessage
 from sic_framework.core.service_python2 import SICService
 from sic_framework.core.utils import is_sic_instance
+from sic_framework.services.llm.adapter import INVALID_ANSWER, NoAnswerError
 from sic_framework.services.llm.llm_messages import (
     AvailableModels,
     AvailableModelsRequest,
@@ -22,6 +20,7 @@ from sic_framework.services.llm.llm_messages import (
     LLMRequest,
     LLMResponse,
 )
+from sic_framework.services.llm.openai_adapter import OpenAIAdapter
 from sic_framework.services.llm.providers import PROVIDERS, resolve_endpoint
 
 # An application waits 100 seconds for a reply by default. The client would wait 10 minutes, and the service cannot
@@ -30,25 +29,12 @@ SERVER_TIMEOUT = 90  # seconds
 MAX_RETRIES = 1
 RETRY_DELAY = 0.5  # seconds
 
-# Errors that can be gone at the next attempt. A timeout is an APIConnectionError too.
-RETRY_ERRORS = (APIConnectionError, InternalServerError, RateLimitError)
-
-
-class NoAnswerError(Exception):
-    """There is no answer, but the client of the server does not see that as an error."""
-
 
 class TimeLimitError(Exception):
     """The application does not wait for the answer anymore."""
 
 
-INVALID_ANSWER = "The server gave no valid answer. Check the address of the server and the name of the model"
-
 TIME_LIMIT_PASSED = "The application stopped waiting before the answer was complete"
-
-# What can go wrong with a request. The client does not turn everything into an APIError: a connection that breaks
-# during a stream gives an httpx error, and an answer that is not valid JSON a JSONDecodeError.
-REQUEST_ERRORS = (APIError, httpx.HTTPError, JSONDecodeError, NoAnswerError, TimeLimitError)
 
 
 class LLMComponent(SICService):
@@ -83,21 +69,9 @@ class LLMComponent(SICService):
             base_url=self._get_param("base_url"),
             api_key=self.params.api_key,
         )
-        self.provider_settings = PROVIDERS[provider]
-        # _call_server tries again itself, because the client does not know a time limit for all attempts together
-        self.client = OpenAI(base_url=base_url, api_key=api_key, timeout=SERVER_TIMEOUT, max_retries=0)
-        self._load_client()
-
-    def _load_client(self):
-        """
-        Let the client load now what it otherwise loads at the first request, so that the first answer is not slower.
-
-        This takes about half a second and sends nothing to the server.
-        """
-        # Reading these properties is enough: the first loads the code for chat, the second looks up the system details
-        # that the client sends along with every request.
-        self.client.chat.completions
-        self.client.default_headers
+        self.adapter = OpenAIAdapter(PROVIDERS[provider], base_url, api_key, timeout=SERVER_TIMEOUT)
+        # What can go wrong with a request
+        self.request_errors = self.adapter.request_errors + (NoAnswerError, TimeLimitError)
 
     @staticmethod
     def get_inputs():
@@ -169,7 +143,7 @@ class LLMComponent(SICService):
         """True for a dict in the format of the API, such as {"role": "user", "content": "Hello"}."""
         return isinstance(message, dict) and "role" in message and "content" in message
 
-    def _build_completion_kwargs(self, request):
+    def _build_arguments(self, request):
         """
         Construct the arguments of the API call. Settings in the request go before those in the configuration.
         """
@@ -188,17 +162,14 @@ class LLMComponent(SICService):
             # The effort in the configuration was chosen for its own model. Another model may reject it.
             reasoning_effort = getattr(request, "reasoning_effort", None)
 
-        kwargs = {
+        return self.adapter.build_arguments(self._build_messages(request), {
             "model": setting("model"),
-            "messages": self._build_messages(request),
-            "temperature": temp if temp is not None else self.default_temp,
-            self.provider_settings.get("token_limit", "max_tokens"): setting("max_tokens"),
+            "temp": temp if temp is not None else self.default_temp,
+            "max_tokens": setting("max_tokens"),
             "reasoning_effort": reasoning_effort,
             "response_format": setting("response_format"),
             "extra_body": self._get_param("extra_body"),
-        }
-        # Leave out what is not set, because a server can reject a setting that is empty
-        return {name: value for name, value in kwargs.items() if value is not None}
+        })
 
     def _get_deadline(self, request):
         """
@@ -229,9 +200,9 @@ class LLMComponent(SICService):
 
     def _call_server(self, function, deadline, **kwargs):
         """
-        Call a function of the client, and try again after an error that can be temporary.
+        Call a function of the adapter, and try again after an error that can be temporary.
 
-        :param function: The function to call, such as self.client.models.list
+        :param function: The function to call, such as self.adapter.create
         :param deadline: When all attempts together must be finished, or None
         :param kwargs: The arguments of the function
         """
@@ -240,7 +211,7 @@ class LLMComponent(SICService):
                 kwargs["timeout"] = min(SERVER_TIMEOUT, self._get_time_left(deadline))
             try:
                 return function(**kwargs)
-            except RETRY_ERRORS:
+            except self.adapter.retry_errors:
                 if not retries_left:
                     raise
             time.sleep(RETRY_DELAY)
@@ -254,25 +225,23 @@ class LLMComponent(SICService):
         :return: The complete response
         """
         try:
-            response = self._call_server(
-                self.client.chat.completions.create, self._get_deadline(request), **self._build_completion_kwargs(request)
+            answer = self._call_server(
+                self.adapter.create, self._get_deadline(request), **self._build_arguments(request)
             )
-            if not getattr(response, "choices", None):
-                raise NoAnswerError(INVALID_ANSWER)
-        except REQUEST_ERRORS as e:
+        except self.request_errors as e:
             return self.response_class("", 0, error=self._report_error(e))
 
-        num_tokens = response.usage.total_tokens if response.usage else 0
-        choice = response.choices[0]
-        text = choice.message.content or ""
-        self._warn_if_no_answer(text, choice.finish_reason)
+        self._warn_if_no_answer(answer.text, answer.finish_reason)
         output = self.response_class(
-            text, num_tokens, finish_reason=choice.finish_reason, cached_tokens=self._count_cached_tokens(response.usage)
+            answer.text,
+            self.adapter.count_tokens(answer.usage),
+            finish_reason=answer.finish_reason,
+            cached_tokens=self.adapter.count_cached_tokens(answer.usage),
         )
         if self.send_raw_response:
-            output.raw_response = response
+            output.raw_response = answer.raw_response
         if self._send_usage_data():
-            output.usage_data = response.usage
+            output.usage_data = answer.usage
         return output
 
     def _stream_response(self, request):
@@ -288,34 +257,27 @@ class LLMComponent(SICService):
         finish_reason = None
         error = None
         try:
-            kwargs = self._build_completion_kwargs(request)
-            if self.provider_settings.get("stream_usage"):
-                kwargs["stream_options"] = {"include_usage": True}
-            chunk = None
+            arguments = self._build_arguments(request)
+            piece = None
             deadline = self._get_deadline(request)
-            stream = self._call_server(self.client.chat.completions.create, deadline, stream=True, **kwargs)
-            for chunk in stream:
+            stream = self._call_server(self.adapter.open_stream, deadline, **arguments)
+            for piece in self.adapter.read_stream(stream):
                 if deadline is not None and time.monotonic() >= deadline:
                     # Without this the server keeps writing
                     stream.close()
                     raise TimeLimitError(TIME_LIMIT_PASSED)
-                usage = getattr(chunk, "usage", None) or usage
-                if not chunk.choices:
-                    # The chunk with the usage at the end of a stream has no text
-                    continue
-                choice = chunk.choices[0]
-                finish_reason = choice.finish_reason or finish_reason
-                content = getattr(choice.delta, "content", None)
-                if content:
-                    full_content += content
+                usage = piece.usage or usage
+                finish_reason = piece.finish_reason or finish_reason
+                if piece.text:
+                    full_content += piece.text
                     self.output_message(
                         self._make_stream_message(
-                            content, full_content, usage, is_chunk=True, finish_reason=choice.finish_reason
+                            piece.text, full_content, usage, is_chunk=True, finish_reason=piece.finish_reason
                         )
                     )
-            if chunk is None:
+            if piece is None:
                 raise NoAnswerError(INVALID_ANSWER)
-        except REQUEST_ERRORS as e:
+        except self.request_errors as e:
             error = self._report_error(e)
 
         self._warn_if_no_answer(full_content, finish_reason)
@@ -323,14 +285,14 @@ class LLMComponent(SICService):
             full_content, full_content, usage, is_chunk=False, finish_reason=finish_reason
         )
         final_response.error = error
-        final_response.cached_tokens = self._count_cached_tokens(usage)
+        final_response.cached_tokens = self.adapter.count_cached_tokens(usage)
         # Also send the final response over the output channel, so that subscribers know the stream has ended
         self.output_message(final_response)
         return final_response
 
     def _make_stream_message(self, content, full_content, usage, is_chunk, finish_reason=None):
         """Create the message for one piece of a streamed response, or for the complete response at the end."""
-        num_tokens = usage.total_tokens if usage and not is_chunk else 0
+        num_tokens = 0 if is_chunk else self.adapter.count_tokens(usage)
         message = self.response_class(content, num_tokens, finish_reason=finish_reason)
         message.is_stream_chunk = is_chunk
         message.full_response = full_content
@@ -347,14 +309,9 @@ class LLMComponent(SICService):
         :return: AvailableModels, with an empty list and an error if the server gives none
         """
         try:
-            models = self._call_server(self.client.models.list, self._get_deadline(request))
-            return AvailableModels([model.id for model in models.data or []])
-        except AttributeError:
-            # The client itself fails like this if the server sends a web page
-            error = NoAnswerError(INVALID_ANSWER)
-        except REQUEST_ERRORS as e:
-            error = e
-        return AvailableModels([], error=self._report_error(error))
+            return AvailableModels(self._call_server(self.adapter.get_models, self._get_deadline(request)))
+        except self.request_errors as e:
+            return AvailableModels([], error=self._report_error(e))
 
     def _report_error(self, error):
         """
@@ -362,13 +319,13 @@ class LLMComponent(SICService):
 
         The error does not leave the service as an exception, because that would stop the thread that answers requests.
         """
-        if isinstance(error, AuthenticationError):
+        if isinstance(error, self.adapter.key_errors):
             # The text of the server can have a part of the key in it
             reason = "The server does not accept the key"
         else:
             # An error page can be long
             reason = " ".join(str(error).split())[:300]
-            reason = reason.replace(self.client.api_key, "<key>")
+            reason = reason.replace(self.adapter.api_key, "<key>")
         text = "{}: {}".format(type(error).__name__, reason)
         self.logger.error("The language model gave no complete answer. {}".format(text))
         return text
@@ -379,11 +336,6 @@ class LLMComponent(SICService):
             self.logger.warning(
                 "The model reached max_tokens before it answered. Raise max_tokens or lower reasoning_effort."
             )
-
-    @staticmethod
-    def _count_cached_tokens(usage):
-        """Read how much of the prompt came from the cache. None if the server does not tell, which is not 0."""
-        return getattr(getattr(usage, "prompt_tokens_details", None), "cached_tokens", None)
 
     def _send_usage_data(self):
         return self.send_raw_response or self.params.return_usage_data
@@ -423,9 +375,9 @@ class LLMComponent(SICService):
 
     def _cleanup(self):
         try:
-            client = getattr(self, "client", None)
-            if client is not None and hasattr(client, "close"):
-                client.close()
+            adapter = getattr(self, "adapter", None)
+            if adapter is not None:
+                adapter.close()
         except Exception:
             pass
 
