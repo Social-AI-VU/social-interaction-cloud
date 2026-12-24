@@ -165,7 +165,18 @@ then has a description in ``error``. The text is empty, or the part of a stream 
     if reply.error:
         print("No answer:", reply.error)
 
-The service waits at most 90 seconds for the server, and tries once more if the connection fails.
+The service waits at most 90 seconds for the server, and tries once more if the connection fails. It also stops when
+your application stops waiting, so that the next request does not have to wait for an old one. Set that time with
+``timeout``, which is 100 seconds by default:
+
+.. code-block:: python
+
+    try:
+        reply = llm.request(LLMRequest(prompt="Tell me a story."), timeout=20)
+    except TimeoutError:
+        print("No answer within 20 seconds")
+
+A stream stops at that time too. Its last message then has the text so far and an ``error``.
 
 Hugging Face
 ------------
