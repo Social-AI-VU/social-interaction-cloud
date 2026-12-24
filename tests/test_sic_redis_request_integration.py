@@ -35,7 +35,8 @@ class RequestLifecycleIntegrationTests(unittest.TestCase):
         executable = os.environ.get("SIC_TEST_REDIS_EXECUTABLE") or shutil.which("redis-server")
         if not executable:
             raise unittest.SkipTest("Set SIC_TEST_REDIS_EXECUTABLE or install redis-server to run integration tests")
-        executable = str(Path(executable).resolve())
+        # The server picks its role from the name it was started with, so do not follow the symlink.
+        executable = str(Path(executable).absolute())
         if not Path(executable).is_file():
             raise RuntimeError("Redis executable does not exist: " + executable)
 
