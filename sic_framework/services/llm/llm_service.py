@@ -86,6 +86,18 @@ class LLMComponent(SICService):
         self.provider_settings = PROVIDERS[provider]
         # _call_server tries again itself, because the client does not know a time limit for all attempts together
         self.client = OpenAI(base_url=base_url, api_key=api_key, timeout=SERVER_TIMEOUT, max_retries=0)
+        self._load_client()
+
+    def _load_client(self):
+        """
+        Let the client load now what it otherwise loads at the first request, so that the first answer is not slower.
+
+        This takes about half a second and sends nothing to the server.
+        """
+        # Reading these properties is enough: the first loads the code for chat, the second looks up the system details
+        # that the client sends along with every request.
+        self.client.chat.completions
+        self.client.default_headers
 
     @staticmethod
     def get_inputs():
