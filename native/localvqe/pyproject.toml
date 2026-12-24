@@ -1,0 +1,29 @@
+[build-system]
+requires = ["scikit-build-core>=0.11"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "sic-localvqe-native"
+version = "0.1.0"
+description = "Ready-to-use LocalVQE echo cancellation library for the Social Interaction Cloud"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [{ name = "Social AI VU" }]
+urls = { Source = "https://github.com/Social-AI-VU/social-interaction-cloud", LocalVQE = "https://github.com/localai-org/LocalVQE" }
+
+[tool.scikit-build]
+cmake.build-type = "Release"
+build.targets = ["localvqe_shared"]
+install.components = ["python"]
+wheel.packages = ["src/sic_localvqe_native"]
+# The library has a C API and is loaded with ctypes, so one wheel works for every version of Python 3
+wheel.py-api = "py3"
+
+[tool.cibuildwheel]
+build = "cp311-*"
+skip = "*-musllinux_*"
+test-command = "python {package}/check_wheel.py"
+
+[tool.cibuildwheel.macos]
+environment = { MACOSX_DEPLOYMENT_TARGET = "11.0" }

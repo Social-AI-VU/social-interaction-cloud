@@ -1,7 +1,5 @@
 """
-localvqe_messages.py
-
-Message and configuration types for the LocalVQE service.
+Messages and configuration of the LocalVQE service.
 """
 
 from sic_framework.core.message_python2 import (
@@ -13,43 +11,35 @@ from sic_framework.core.message_python2 import (
 
 class RefAudioMessage(AudioMessage):
     """
-    Far-end reference audio (int16 PCM, 16 kHz mono): a distinct type so both
-    streams can share one connector without colliding in the input buffers.
+    The audio that the speakers play (the reference), as 16 kHz mono 16-bit PCM.
+
+    Send it just before the same audio goes to the speakers. Send nothing while the speakers are silent.
     """
 
 
 class LocalVQEResetRequest(SICRequest):
-    """Reset the LocalVQE streaming state and drop buffered samples."""
+    """
+    Forget all audio so far, including reference audio that was sent but not played yet.
+
+    Send this when playback stops halfway, for example because the user interrupts the robot.
+    """
 
 
 class LocalVQEConf(SICConfMessage):
     """
-    LocalVQE service configuration. model_path None resolves $LOCALVQE_MODEL,
-    then ~/.cache/sic/models/localvqe-v1.3-4.8M-f32.gguf. use_ref=True adds
-    the RefAudioMessage far-end stream for echo cancellation (both streams
-    must then keep flowing; a reference lagging max_ref_lag_seconds is
-    zero-filled). frontend_path is for the GTCRN model line only.
+    Configuration of the LocalVQE service.
+
+    :param model: "v1.2", "v1.3" or the path of a .gguf file. Default: $LOCALVQE_MODEL, or else "v1.2"
+    :type model: str
+    :param threads: Number of CPU threads. Default: at most 4
+    :type threads: int
+    :param noise_gate_dbfs: Replace output below this level by silence. Without it, voice detection can hear speech
+                            in the very soft echo that is left. None turns it off.
+    :type noise_gate_dbfs: float
     """
 
-    def __init__(
-        self,
-        model_path=None,
-        use_ref=False,
-        threads=None,
-        backend=None,
-        device=None,
-        frontend_path=None,
-        noise_gate_dbfs=None,
-        max_ref_lag_seconds=1.0,
-        lib_path=None,
-    ):
+    def __init__(self, model=None, threads=None, noise_gate_dbfs=-60.0):
         SICConfMessage.__init__(self)
-        self.model_path = model_path
-        self.use_ref = use_ref
+        self.model = model
         self.threads = threads
-        self.backend = backend
-        self.device = device
-        self.frontend_path = frontend_path
         self.noise_gate_dbfs = noise_gate_dbfs
-        self.max_ref_lag_seconds = max_ref_lag_seconds
-        self.lib_path = lib_path
