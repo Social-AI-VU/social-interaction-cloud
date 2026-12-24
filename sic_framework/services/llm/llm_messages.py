@@ -75,7 +75,7 @@ class GPTConf(LLMConf):
     the OpenAI GPT service. It includes authentication credentials, model selection,
     and various parameters that control the behavior of the language model.
 
-    Kept for existing applications. New code uses LLMConf(provider="openai").
+    Deprecated: will be removed in SIC 3.0. Use LLMConf(provider="openai") instead.
 
     Available models can be found at: https://platform.openai.com/docs/models
     For API key setup, see: https://platform.openai.com/docs/quickstart

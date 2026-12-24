@@ -238,8 +238,45 @@ server such as vLLM and use the provider ``local`` or ``custom``.
 GPT and Nebula
 --------------
 
-``GPT`` and ``Nebula`` remain available for existing applications, with ``run-gpt`` and ``run-nebula``.
-They are the LLM service with a fixed provider. New applications use ``LLM``.
+.. warning::
+
+   ``GPT``, ``Nebula``, ``run-gpt`` and ``run-nebula`` are deprecated. They still work, but will be removed in SIC 3.0.
+   Use ``LLM`` and ``run-llm`` instead.
+
+They are the LLM service with a fixed provider. To move an application to ``LLM``:
+
+1. Install ``social-interaction-cloud[llm]`` instead of ``[openai-gpt]`` or ``[nebula]``.
+2. Start ``run-llm`` instead of ``run-gpt`` or ``run-nebula``. In a ``docker-compose.yml``, use
+   ``docker/services/llm/Dockerfile``.
+3. Change the code:
+
+.. code-block:: python
+
+    # Before
+    gpt = GPT(conf=GPTConf(openai_key=environ["OPENAI_API_KEY"]))
+    reply = gpt.request(GPTRequest("Hello"))
+
+    # After
+    llm = LLM(conf=LLMConf(provider="openai", model="gpt-6-luna", reasoning_effort="none",
+                           api_key=environ["OPENAI_API_KEY"]))
+    reply = llm.request(LLMRequest("Hello"))
+
+.. code-block:: python
+
+    # Before
+    nebula = Nebula(conf=LLMConf(api_key=environ["NEBULA_API_KEY"], model="a-model"))
+
+    # After
+    llm = LLM(conf=LLMConf(provider="nebula", model="a-model", temp=0.7, api_key=environ["NEBULA_API_KEY"]))
+
+``LLM`` leaves a few choices to you that ``GPT`` and ``Nebula`` made:
+
+- **Model:** ``LLM`` has no default model. ``GPT`` uses ``gpt-6-luna`` without reasoning.
+- **Temperature:** ``LLM`` uses the default of the model. ``Nebula`` uses 0.7, and so does ``GPT`` if you name another
+  model than ``gpt-6-luna``. Set ``temp=0.7`` to keep that.
+- **Order of messages:** ``LLM`` puts the system message before ``role_messages``. ``GPT`` puts it after.
+- **Usage data:** ``LLM`` only sends ``usage_data`` with ``return_usage_data=True``. ``GPT`` always sends it, and also
+  adds ``raw_response`` to an answer that is not streamed.
 
 OpenAI shuts down ``gpt-4o``, ``gpt-4o-mini``, ``gpt-4.1`` and ``gpt-4.1-mini`` on 14 January 2027. A ``GPTConf``
 without a model now uses ``gpt-6-luna`` without reasoning. An application that names one of the old models has to
