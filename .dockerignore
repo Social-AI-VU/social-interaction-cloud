@@ -11,3 +11,13 @@ build
 .coverage
 htmlcov
 docs/_build
+
+# Local files of a checkout. An image keeps them, even when a later step deletes them.
+.claude
+.idea
+.vscode
+.venv*
+venv
+logs
+**/*.log
+**/.env
