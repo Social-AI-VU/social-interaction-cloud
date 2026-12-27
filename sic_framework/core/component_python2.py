@@ -138,7 +138,8 @@ class SICComponent:
 
         # register a request handler to handle requests
         self.request_handler_thread = self._redis.register_request_handler(
-            self.request_reply_channel, self._handle_request, name="{}_request_handler".format(self.component_endpoint)
+            self.request_reply_channel, self._handle_request, name="{}_request_handler".format(self.component_endpoint),
+            logger=self.logger
         )
 
         self.logger.debug("Request handler registered")

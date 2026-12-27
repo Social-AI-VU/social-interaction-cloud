@@ -45,6 +45,7 @@ The real-Redis checks cover:
 - matching successful replies with no remaining client reply listeners;
 - 20 consecutive timeouts with no accumulated callback entries or live threads;
 - a successful request on the same connection after a timeout;
+- a failure reply when the request handler raises, and a successful request after it;
 - cleanup of a real listener when sending raises;
 - no reply listener for `block=False`.
 
