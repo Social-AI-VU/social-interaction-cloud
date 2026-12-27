@@ -115,8 +115,9 @@ class LocalVQEComponent(SICService):
         self._convert_timestamp(message)
         samples = self._get_samples(message, "reference")
         if samples is not None:
+            position = self._to_position(message._timestamp + self.params.reference_delay)
             with self._lock:
-                self._reference.add(self._to_position(message._timestamp), samples, self._to_position(self.JITTER))
+                self._reference.add(position, samples, self._to_position(self.JITTER))
 
     def on_request(self, request):
         if is_sic_instance(request, LocalVQEResetRequest):
