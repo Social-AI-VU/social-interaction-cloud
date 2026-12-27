@@ -23,6 +23,10 @@ from sic_framework.services.localvqe.localvqe_messages import (
 )
 
 
+def get_reference_channel(component_channel):
+    return component_channel + ":reference"
+
+
 class ReferenceTrack:
     """
     What the speakers play, on a timeline in samples.
@@ -83,7 +87,7 @@ class LocalVQEComponent(SICService):
 
     @staticmethod
     def get_inputs():
-        # RefAudioMessage is a kind of AudioMessage. It is not listed as a second input, because then the service would
+        # The reference comes in on its own channel. It is not listed as a second input, because then the service would
         # wait for a reference before it processes the microphone.
         return [AudioMessage]
 
@@ -95,12 +99,20 @@ class LocalVQEComponent(SICService):
     def get_conf():
         return LocalVQEConf()
 
+    def start(self):
+        self._reference_thread = self._redis.register_message_handler(
+            get_reference_channel(self.component_channel),
+            self.on_reference,
+            name="{}_reference_handler".format(self.component_endpoint),
+        )
+        super(LocalVQEComponent, self).start()
+
     def on_message(self, message):
-        if isinstance(message._timestamp, (tuple, list)):  # Redis gives (seconds, microseconds)
-            message._timestamp = message._timestamp[0] + message._timestamp[1] / 1e6
-        if not is_sic_instance(message, RefAudioMessage):
-            super(LocalVQEComponent, self).on_message(message)
-            return
+        self._convert_timestamp(message)
+        super(LocalVQEComponent, self).on_message(message)
+
+    def on_reference(self, message):
+        self._convert_timestamp(message)
         samples = self._get_samples(message, "reference")
         if samples is not None:
             with self._lock:
@@ -141,6 +153,11 @@ class LocalVQEComponent(SICService):
         pcm = np.round(np.clip(out, -1.0, 1.0) * 32767).astype("<i2").tobytes()
         return AudioMessage(pcm, sample_rate=self.vqe.sample_rate, is_stream=True)
 
+    @staticmethod
+    def _convert_timestamp(message):
+        if isinstance(message._timestamp, (tuple, list)):  # Redis gives (seconds, microseconds)
+            message._timestamp = message._timestamp[0] + message._timestamp[1] / 1e6
+
     def _to_position(self, seconds):
         return int(round(seconds * self.vqe.sample_rate))
 
@@ -161,7 +178,9 @@ class LocalVQEComponent(SICService):
         return np.frombuffer(message.waveform, dtype="<i2").astype(np.float32) / 32768
 
     def _cleanup(self):
-        self.vqe.close()
+        self._redis.unregister_callback(self._reference_thread)
+        with self._lock:
+            self.vqe.close()
 
 
 class SICLocalVQE(SICConnector):
@@ -169,6 +188,17 @@ class SICLocalVQE(SICConnector):
 
     component_class = LocalVQEComponent
     component_group = "LocalVQE"
+
+    def send_message(self, message):
+        """
+        Send a message to the service. A RefAudioMessage goes over a channel of its own: the input channel is the
+        output of the microphone, so other services that use the microphone would take the reference for its audio.
+        """
+        if not is_sic_instance(message, RefAudioMessage):
+            super(SICLocalVQE, self).send_message(message)
+            return
+        message._timestamp = self._get_timestamp()
+        self._redis.send_message(get_reference_channel(self.component_channel), message)
 
 
 def main():

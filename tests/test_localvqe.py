@@ -54,7 +54,7 @@ class TestLocalVQEService(unittest.TestCase):
     def send_reference(self, samples, seconds):
         message = RefAudioMessage(samples.tobytes(), RATE)
         message._timestamp = (int(seconds), int(round(seconds % 1 * 1e6)))  # as Redis gives it
-        self.service.on_message(message)
+        self.service.on_reference(message)
 
     def hear(self, samples, start):
         """Send microphone audio that was recorded from start on, and return the output."""
@@ -100,6 +100,19 @@ class TestLocalVQEService(unittest.TestCase):
         out = self.hear(self.speech, start=100.0)
 
         self.assertLessEqual(np.abs(out - self.speech[: len(out)]).max(), 1)
+
+    def test_reference_is_not_sent_on_the_channel_of_the_microphone(self):
+        # Other services that listen to the microphone would take it for microphone audio
+        connector = object.__new__(localvqe_service.SICLocalVQE)
+        connector.input_channel = "microphone"
+        connector.component_channel = "localvqe"
+        connector._redis = mock.Mock()
+
+        connector.send_message(RefAudioMessage(self.speech.tobytes(), RATE))
+
+        channel = connector._redis.send_message.call_args[0][0]
+        self.assertEqual(channel, localvqe_service.get_reference_channel("localvqe"))
+        self.assertNotEqual(channel, "microphone")
 
 
 if __name__ == "__main__":
