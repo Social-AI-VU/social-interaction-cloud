@@ -93,6 +93,15 @@ class TestLocalVQEService(unittest.TestCase):
 
         self.assertLessEqual(np.abs(out).max(), 1)
 
+    def test_reference_delay_lines_up_speakers_that_play_late(self):
+        self.service.params.reference_delay = 0.5
+        self.send_reference(self.speech, 100.0)
+
+        silence = np.zeros(CHUNK * 2, dtype="<i2")
+        out = self.hear(np.concatenate([silence, self.speech]), start=100.0)
+
+        self.assertLessEqual(np.abs(out).max(), 1)
+
     def test_reset_forgets_reference_that_was_not_played(self):
         self.send_reference(self.speech, 100.0)
         self.service.on_request(LocalVQEResetRequest())
