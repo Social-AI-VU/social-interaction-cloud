@@ -125,6 +125,10 @@ else:
             "requests",
             "websockets==13.1",
         ],
+        "localvqe": [
+            "numpy",
+            "sic-localvqe-native>=0.1.0,<0.2",  # compiled library, built by native/localvqe
+        ],
         "mcp": [
             "langchain-mcp-adapters>=0.1.0",
             "langchain>=0.3",
@@ -182,6 +186,7 @@ setup(
             "run-google-stt=sic_framework.services.google_stt.google_stt:main",
             "run-object-detection=sic_framework.services.object_detection:main",
             "run-voice-detection=sic_framework.services.voice_detection:main",
+            "run-localvqe=sic_framework.services.localvqe.localvqe_service:main",
             "run-nebula=sic_framework.services.llm.nebula:main",
             "run-redis=sic_framework.services.datastore.redis_datastore:main",
             "run-sortformer=sic_framework.services.streaming_sortformer.stm_sortformer:main",

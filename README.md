@@ -113,6 +113,7 @@ These components are managed behind the scenes by:
 | Face Detection | DNN / Haar Cascade | *(included by default)* |
 | Object Detection | Ultralytics YOLO | `pip install .[object-detection]` |
 | Voice Activity Detection | PyTorch audio | `pip install .[voice-detection]` |
+| Echo Cancellation | LocalVQE | `pip install .[localvqe]` |
 | Dialogflow | Google Cloud Dialogflow | `pip install .[dialogflow]` |
 | Dialogflow CX | Google Cloud Dialogflow CX | `pip install .[dialogflow-cx]` |
 | Speaker Diarization | NVIDIA NeMo SortFormer | `pip install .[sortformer]` |
@@ -311,6 +312,7 @@ run-google-stt              # Start Google STT service
 run-elevenlabs-tts          # Start ElevenLabs TTS service
 run-object-detection        # Start YOLO object detection service
 run-voice-detection         # Start voice activity detection
+run-localvqe                # Start echo cancellation, so that a robot does not hear itself
 run-webserver               # Start Flask web interface
 run-dialogflow              # Start Dialogflow service
 run-dialogflow-cx           # Start Dialogflow CX service
