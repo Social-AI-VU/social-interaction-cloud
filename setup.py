@@ -151,7 +151,7 @@ else:
 
 setup(
     name="social-interaction-cloud",
-    version="2.5.3",
+    version="2.5.4",
     author="Mike Ligthart",
     author_email="m.e.u.ligthart@vu.nl",
     long_description=io.open("README.md", encoding="utf-8").read(),
