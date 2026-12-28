@@ -28,6 +28,7 @@ class Nao(Naoqi):
         :param dev_test: Whether to use the device in development/testing mode. Default is False.
         :type dev_test: bool, optional
         :param test_repo: Path to the test repository that you want zipped and installed on the Nao. Default is None.
+                          Only the files that are needed to install SIC are copied, so no keys in conf/.
         :type test_repo: str or None, optional
         """
         super(Nao, self).__init__(
@@ -139,7 +140,7 @@ class Nao(Naoqi):
         - if test_venv exists but a new repo has been passed in:
         
           1. uninstall old version of social-interaction-cloud on Nao
-          2. zip the provided repo
+          2. zip the parts of the provided repo that are needed to install it
           3. scp zip file over to nao, to 'sic_to_test' folder
           4. unzip repo and install
           
@@ -195,7 +196,7 @@ class Nao(Naoqi):
             Install the new repo on Nao
             """
             self.logger.info("Zipping up dev repo")
-            zipped_path = utils.zip_directory(self.test_repo)
+            zipped_path = utils.zip_sic_repository(self.test_repo)
 
             # get the basename of the repo
             repo_name = os.path.basename(self.test_repo)

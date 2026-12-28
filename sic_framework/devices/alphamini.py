@@ -90,6 +90,7 @@ class Alphamini(SICDeviceManager):
         :param speaker_conf: Configuration for the speaker
         :param dev_test: If True, use the test environment (default: False)
         :param test_repo: Path to the test repository (default: None)
+                          Only the files that are needed to install SIC are copied, so no keys in conf/.
         :param bypass_install: If True, skip the installation of SIC (default: False)
         :param sic_version: Version of SIC to install on the Alphamini (default: None,which uses the same version as your local environment.
 
@@ -705,7 +706,7 @@ EOF
         - if test_venv exists but a new repo has been passed in:
         
           1. uninstall old version of social-interaction-cloud on Alphamini
-          2. zip the provided repo
+          2. zip the parts of the provided repo that are needed to install it
           3. scp zip file over to alphamini, to 'sic_to_test' folder
           4. unzip repo and install
           
@@ -761,7 +762,7 @@ EOF
             Install the new repo on Alphamini
             """
             self.logger.info("Zipping up dev repo")
-            zipped_path = utils.zip_directory(self.test_repo)
+            zipped_path = utils.zip_sic_repository(self.test_repo)
 
             # get the basename of the repo
             repo_name = os.path.basename(self.test_repo)
