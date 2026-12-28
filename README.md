@@ -349,7 +349,7 @@ If you use SIC in your research, please cite:
   title   = {Social Interaction Cloud},
   author  = {Ligthart, Mike E.U. and Brown, Landon and Schwarzenbach, Lilly and Hindriks, Koen V.},
   url     = {https://github.com/Social-AI-VU/social-interaction-cloud},
-  license = {MIT}
+  license = {Apache-2.0}
 }
 ```
 
@@ -370,7 +370,9 @@ pre-commit install
 
 ## License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the **Apache License 2.0**. See [LICENSE](LICENSE), and [NOTICE](NOTICE) for included work of others.
+
+Object detection uses [Ultralytics](https://github.com/ultralytics/ultralytics), which has the AGPL-3.0 license. Check what that means for your project before you share an application with it.
 
 ---
 
