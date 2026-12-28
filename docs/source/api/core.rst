@@ -3,6 +3,14 @@ Core Framework
 
 The core framework provides the fundamental components for building social interaction applications.
 
+Application
+-----------
+
+.. automodule:: sic_framework.core.sic_application
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 Core Components
 ---------------
 

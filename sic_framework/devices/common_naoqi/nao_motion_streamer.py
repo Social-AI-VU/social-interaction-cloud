@@ -73,8 +73,8 @@ class NaoMotionStreamerConf(SICConfMessage):
         :param float stiffness: Control how much power the robot should use to reach the given joint angles
         :param float speed: Set the fraction of the maximum speed used to reach the target position.
         :param float stream_stiffness: Control the stiffness of the robot when streaming its joint positions.
-        Note: Use stiffness, not stream_stiffness,  to control the stiffness of the robot when consuming a stream of
-        joint postions.
+            Note: Use stiffness, not stream_stiffness,  to control the stiffness of the robot when consuming a stream of
+            joint postions.
         :param bool use_sensors: If true, sensor angles will be returned, otherwise command angles are used.
         :param int samples_per_second: How many times per second the joint positions are sampled.
         """

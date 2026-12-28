@@ -20,6 +20,7 @@ class MiniMicrophoneSensor(SICSensor):
     If performance limitations or lag become more significant in the future, consider running it locally.
 
     This component:
+
     - Listens on a specified TCP port for incoming stereo audio data.
     - Buffers the incoming audio data and converts it from stereo to mono.
     - Sends mono audio data encapsulated in an `AudioMessage`.

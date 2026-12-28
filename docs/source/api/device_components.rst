@@ -159,7 +159,7 @@ Pepper Top Tactile Sensor
    :show-inheritance:
 
 Pepper Back Bumper Sensor
-""""""""""""""""""""""""
+"""""""""""""""""""""""""
 
 .. automodule:: sic_framework.devices.common_pepper.pepper_back_bumper_sensor
    :members:
@@ -167,7 +167,7 @@ Pepper Back Bumper Sensor
    :show-inheritance:
 
 Pepper Right Bumper Sensor
-""""""""""""""""""""""""
+""""""""""""""""""""""""""
 
 .. automodule:: sic_framework.devices.common_pepper.pepper_right_bumper_sensor
    :members:
@@ -175,7 +175,7 @@ Pepper Right Bumper Sensor
    :show-inheritance:
 
 Pepper Left Bumper Sensor
-""""""""""""""""""""""""
+"""""""""""""""""""""""""
 
 .. automodule:: sic_framework.devices.common_pepper.pepper_left_bumper_sensor
    :members:
@@ -256,10 +256,10 @@ Speaker
    :undoc-members:
    :show-inheritance:
 
-Animation
-~~~~~~~~~
+Camera
+~~~~~~
 
-.. automodule:: sic_framework.devices.common_mini.mini_animation
+.. automodule:: sic_framework.devices.common_mini.mini_camera
    :members:
    :undoc-members:
    :show-inheritance:
@@ -285,15 +285,71 @@ Motion Recorder
    :undoc-members:
    :show-inheritance:
 
+Reachy Mini Components
+----------------------
+
+Components for the Reachy Mini robot.
+
+Camera
+~~~~~~
+
+.. automodule:: sic_framework.devices.common_reachy_mini.reachy_mini_camera
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Microphone
+~~~~~~~~~~
+
+.. automodule:: sic_framework.devices.common_reachy_mini.reachy_mini_microphone
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Speakers
+~~~~~~~~
+
+.. automodule:: sic_framework.devices.common_reachy_mini.reachy_mini_speakers
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Motion
+~~~~~~
+
+.. automodule:: sic_framework.devices.common_reachy_mini.reachy_mini_motion
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Autonomous
+~~~~~~~~~~
+
+.. automodule:: sic_framework.devices.common_reachy_mini.reachy_mini_autonomous
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Eyes
+~~~~
+
+.. automodule:: sic_framework.devices.common_reachy_mini.reachy_mini_eyes
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+IMU
+~~~
+
+.. automodule:: sic_framework.devices.common_reachy_mini.reachy_mini_imu
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 NAO Stub Components
 -------------------
 
 Stub components for NAO robot testing and simulation.
-
-.. automodule:: sic_framework.devices.common_nao_stub
-   :members:
-   :undoc-members:
-   :show-inheritance:
 
 Autonomous
 ~~~~~~~~~~

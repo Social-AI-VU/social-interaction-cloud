@@ -29,7 +29,7 @@ Tutorial 2: Using a Service
    tutorials/2_service
 
 Tutorial 3: Application with a Service Requiring an API key
---------------------------------------
+-----------------------------------------------------------
 
 🧐 This tutorial covers the basics of building an application with a service that requires using an API key (Dialogflow).
 

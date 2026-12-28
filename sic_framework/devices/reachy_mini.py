@@ -60,7 +60,7 @@ class ReachyMiniDevice(SICDeviceManager):
     :param wake_up_on_start: Wake up the robot when the daemon starts.
     :type wake_up_on_start: bool
     :param robot_ip: IP or hostname of the robot (wireless only). If None,
-    the SDK falls back to ``reachy-mini.local``.
+        the SDK falls back to ``reachy-mini.local``.
     :type robot_ip: str or None
     :param camera_conf: Configuration for the camera sensor.
     :param mic_conf: Configuration for the microphone sensor.

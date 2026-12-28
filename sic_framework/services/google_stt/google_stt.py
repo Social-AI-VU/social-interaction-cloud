@@ -26,21 +26,21 @@ class GoogleSpeechToTextConf(SICConfMessage):
     """
     Configuration for the Google Speech-to-Text API.
 
-    :param keyfile_json         Dict of google service account json key file, which has access to your google
+    :param keyfile_json: Dict of google service account json key file, which has access to your google
                                 project. Example `keyfile_json = json.load(open("my-google-project.json"))`
     :type keyfile_json: dict
-    :param sample_rate_hertz    44100Hz by default. Use 16000 for a Nao/Pepper robot.
+    :param sample_rate_hertz: 44100Hz by default. Use 16000 for a Nao/Pepper robot.
     :type sample_rate_hertz: int
-    :param audio_encoding       encoding for the audio
+    :param audio_encoding: encoding for the audio
     :type audio_encoding: cloud_speech_types.ExplicitDecodingConfig.AudioEncoding
-    :param language             the language of the Google project
+    :param language: the language of the Google project
     :type language: str
-    :param timeout              the maximum time in seconds to wait for a response from Google. Default is None, which means no timeout,
+    :param timeout: the maximum time in seconds to wait for a response from Google. Default is None, which means no timeout,
                                 and it will listen indefinitely until it thinks the user is done talking.
     :type timeout: float | None
-    :param interim_results      whether to return interim results (when the user is still speaking). Default is True.
+    :param interim_results: whether to return interim results (when the user is still speaking). Default is True.
     :type interim_results: bool
-    :param model                the model to use for the speech recognition. Default is "long".
+    :param model: the model to use for the speech recognition. Default is "long".
     :type model: str
     """
     def __init__(

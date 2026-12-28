@@ -98,6 +98,9 @@ else:
             "sphinx-togglebutton",
             "sphinx-rtd-theme",
             "sphinx-copybutton",
+            # The API pages need these two for real. The other optional packages are mocked in docs/source/conf.py
+            "mcp>=1.0,<2",  # FastMCP is gone in version 2
+            "openai>=1.58.0",
         ],
         "voice-detection": [
             "silero-vad>=6.3,<7",
