@@ -32,6 +32,10 @@ class ElevenLabsTTSConf(SICConfMessage):
     """
     Configuration for ElevenLabs TTS.
 
+    A setting that is not given is read from its environment variable, and otherwise gets its default.
+    This happens where the configuration is created, so usually in the application and not in the service.
+    The API key is the exception: without one here, the service uses its own ELEVENLABS_API_KEY.
+
     Env var fallback supported:
       - ELEVENLABS_API_KEY
       - ELEVENLABS_VOICE_ID
@@ -50,21 +54,21 @@ class ElevenLabsTTSConf(SICConfMessage):
     def __init__(
         self,
         api_key: Optional[str] = None,
-        voice_id: str = "yO6w2xlECAQRFP6pX7Hw",
-        model_id: str = "eleven_flash_v2_5",
-        sample_rate: int = 22050,
+        voice_id: Optional[str] = None,
+        model_id: Optional[str] = None,
+        sample_rate: Optional[int] = None,
         speaking_rate: Optional[float] = None,
         stability: float = 0.5,
-        default_mode: str = "ws",
+        default_mode: Optional[str] = None,
     ):
         super(ElevenLabsTTSConf, self).__init__()
         self.api_key = api_key
-        self.voice_id = voice_id
-        self.model_id = model_id
-        self.sample_rate = sample_rate
+        self.voice_id = voice_id or os.getenv("ELEVENLABS_VOICE_ID") or "yO6w2xlECAQRFP6pX7Hw"
+        self.model_id = model_id or os.getenv("ELEVENLABS_MODEL_ID") or "eleven_flash_v2_5"
+        self.sample_rate = int(sample_rate or os.getenv("ELEVENLABS_SAMPLE_RATE") or 22050)
         self.speaking_rate = speaking_rate
         self.stability = stability
-        self.default_mode = default_mode
+        self.default_mode = default_mode or os.getenv("ELEVENLABS_DEFAULT_MODE") or "ws"
 
 
 class GetElevenLabsSpeechRequest(SICRequest):
@@ -170,7 +174,8 @@ class ElevenLabsWSClient:
             f"&inactivity_timeout={self.inactivity_timeout}"
             f"&auto_mode=false"
         )
-        self.websocket = await asyncio.wait_for(websockets.connect(uri), timeout=15.0)
+        # The audio is only returned after closing, so do not wait long for a server that is slow to close
+        self.websocket = await asyncio.wait_for(websockets.connect(uri, close_timeout=1), timeout=15.0)
 
         voice_settings = {
             "stability": self.stability,
@@ -199,24 +204,33 @@ class ElevenLabsWSClient:
         if not self.websocket or self.websocket.closed:
             await self.connect()
 
-        await self.websocket.send(dumps({"text": text}))
-        await self.websocket.send(dumps({"text": ""}))
-        ws = self.websocket
-        self.websocket = None  # stream is closed, force reconnect next call
-
         chunks = []
-        while True:
-            msg = await asyncio.wait_for(
-                ws.recv(),
-                timeout=recv_timeout_s,
-            )
-            data = loads(msg)
+        try:
+            await self.websocket.send(dumps({"text": text}))
+            await self.websocket.send(dumps({"text": ""}))
 
-            if data.get("audio"):
-                chunks.append(base64.b64decode(data["audio"]))
+            while True:
+                msg = await asyncio.wait_for(
+                    self.websocket.recv(),
+                    timeout=recv_timeout_s,
+                )
+                data = loads(msg)
 
-            if data.get("isFinal"):
-                break
+                if data.get("error"):
+                    raise RuntimeError(
+                        "ElevenLabs WebSocket API returned an error: {} ({})".format(
+                            data["error"], data.get("message")
+                        )
+                    )
+
+                if data.get("audio"):
+                    chunks.append(base64.b64decode(data["audio"]))
+
+                if data.get("isFinal"):
+                    break
+        finally:
+            # The empty text ended this stream, so the next call needs a new connection
+            await self.close()
 
         pcm_audio = b"".join(chunks)
         if not pcm_audio:
@@ -389,6 +403,12 @@ class ElevenLabsTTSService(SICService):
 
         if mode not in ("ws", "batch"):
             raise ValueError("Invalid mode '{}'. Use 'ws' or 'batch'.".format(mode))
+
+        if mode == "ws" and model_id.startswith(("eleven_v3", "eleven_v4")):
+            raise ValueError(
+                "Model '{}' does not work in 'ws' mode, because the ElevenLabs WebSocket endpoint does not "
+                "support it. Use a model such as 'eleven_flash_v2_5', or mode 'batch' for 'eleven_v3'.".format(model_id)
+            )
 
         self.logger.info(
             "Synthesizing speech with mode={}, voice_id={}, model_id={}, sample_rate={}".format(

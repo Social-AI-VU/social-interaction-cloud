@@ -9,12 +9,12 @@ import sys
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import uuid
 
 import redis
 
-from sic_framework.core.message_python2 import SICMessage, SICRequest
+from sic_framework.core.message_python2 import SICFailureMessage, SICMessage, SICRequest
 from sic_framework.core.sic_redis import SICRedisConnection
 
 
@@ -148,6 +148,25 @@ class RequestLifecycleIntegrationTests(unittest.TestCase):
 
         self.assertEqual(b"second", reply.payload)
         self.assert_no_reply_listeners()
+
+    def test_handler_exception_gives_a_failure_reply_and_the_next_request_succeeds(self):
+        def handler(request):
+            if request.payload == b"fail":
+                raise ValueError("429 Too Many Requests")
+            return EchoReply(request.payload)
+
+        logger = Mock()
+        listener = self.server.register_request_handler(self.channel, handler, logger=logger)
+        self.addCleanup(listener.pubsub.close)
+        self.addCleanup(self.server.unregister_callback, listener)
+
+        reply = self.client.request(self.channel, EchoRequest(b"fail"), timeout=5)
+        self.assertIsInstance(reply, SICFailureMessage)
+        self.assertEqual("ValueError: 429 Too Many Requests", reply.message)
+        logger.exception.assert_called_once()
+
+        reply = self.client.request(self.channel, EchoRequest(b"hello"), timeout=5)
+        self.assertEqual(b"hello", reply.payload)
 
     def test_send_exception_cleans_up_a_real_listener(self):
         with patch.object(self.client, "send_message", side_effect=RuntimeError("publish failed")):
