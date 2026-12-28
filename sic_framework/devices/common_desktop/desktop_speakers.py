@@ -28,6 +28,7 @@ class DesktopSpeakersActuator(SICActuator):
             channels=self.params.channels,
             dtype="int16",
             device=self.params.device_index,
+            latency="low",  # the default of sounddevice doubles the delay
         )
         self.stream.start()
 
@@ -43,13 +44,28 @@ class DesktopSpeakersActuator(SICActuator):
     def get_output():
         return SICMessage
 
+    def _play(self, waveform):
+        """
+        Write audio to the speakers, without an incomplete frame at the end.
+
+        A frame has one 16-bit sample per channel. sounddevice raises a ValueError for audio
+        that ends halfway a frame, which can happen when a stream is cut into chunks.
+
+        :param waveform: 16-bit audio, with interleaved channels
+        :type waveform: bytes
+        """
+        incomplete = len(waveform) % (2 * self.params.channels)
+        if incomplete:
+            waveform = waveform[:-incomplete]
+        self.stream.write(waveform)
+
     def on_request(self, request):
-        self.stream.write(request.waveform)
+        self._play(request.waveform)
         return SICMessage()
 
     def on_message(self, message):
         if hasattr(message, 'waveform'):
-            self.stream.write(message.waveform)
+            self._play(message.waveform)
         else:
             self.logger.warning("Expecting a message with a waveform attribute but received none")
 

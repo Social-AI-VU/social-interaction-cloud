@@ -5,7 +5,7 @@ RUN apt-get update \
         procps \
         gcc \
         python3-dev \
-        portaudio19-dev \
+        libportaudio2 \
         libturbojpeg0 \
     && rm -rf /var/lib/apt/lists/*
 

@@ -27,6 +27,7 @@ class DesktopMicrophoneSensor(SICSensor):
             dtype="int16",
             device=self.params.device_index,
             blocksize=int(self.params.sample_rate // 4),  # 250ms chunks
+            latency="low",  # what PyAudio used, can matter for smaller blocks
         )
         self.stream.start()
 
