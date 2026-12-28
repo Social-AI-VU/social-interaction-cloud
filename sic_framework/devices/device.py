@@ -170,21 +170,20 @@ class SICDeviceManager(object):
         if self.device_ip == "localhost" or self.device_ip == "127.0.0.1":
             return True
         
-        existing_reservation = self._redis.get_reservation(self.device_ip)
-        if existing_reservation is not None:
+        # the client ID who has reserved the device, or None
+        other_client_id = self._redis.get_reservation(self.device_ip)
+        if other_client_id == self._client_id:
+            # no need to reserve the device again
+            self.logger.info("Device {} is already reserved by this client".format(self.device_ip))
+            return True
+
+        if other_client_id is not None:
             self.logger.warning("Device {} is already reserved by another client".format(self.device_ip))
             self.logger.info("Checking if the other client is still connected...")
-
-            # get the client ID who has reserved the device
-            other_client_id = existing_reservation
             self.logger.debug("Other client ID: {}".format(other_client_id))
 
             # check if the other client is still connected
-            if other_client_id == self._client_id:
-                # no need to reserve the device again
-                self.logger.info("Device {} is already reserved by this client".format(self.device_ip))
-                return True
-            elif self._redis.ping_client(other_client_id) is False:
+            if self._redis.ping_client(other_client_id) is False:
                 self.logger.info("The other client is not connected to SIC, releasing the device")
                 self._redis.remove_client(other_client_id)
             else:

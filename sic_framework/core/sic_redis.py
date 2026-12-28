@@ -565,9 +565,11 @@ class SICRedisConnection:
         """
         Get a specific reservation from redis.
 
-        Returns the client id that has reserved the device.
+        Returns the client id that has reserved the device, or None if nobody has.
         """
-        return utils.str_if_bytes(self._redis.hget(self.reservation_map, key=device_id))
+        client_id = self._redis.hget(self.reservation_map, key=device_id)
+        # str_if_bytes would turn None into the text "None", which looks like a client
+        return None if client_id is None else utils.str_if_bytes(client_id)
     
     def set_data_stream(self, data_stream_id, data_stream_info):
         """
@@ -642,13 +644,14 @@ class SICRedisConnection:
         :param client_id: The id of the client
         :return: True if the client is connected, False otherwise
         """
-        keyphrase="sic:logging:{}".format(client_id)
+        # every connected client listens to its own logging channel
+        logging_channel = "sic:logging:{}".format(client_id)
         # get list of all clients connected to the SIC server
         all_channels = self._redis.execute_command("PUBSUB", "CHANNELS")
 
         for channel in all_channels:
-            channel_name = utils.str_if_bytes(channel)
-            if keyphrase in channel_name:
+            # compare the whole name, because 192.168.0.1 is also a part of 192.168.0.10
+            if utils.str_if_bytes(channel) == logging_channel:
                 return True
         return False
 
