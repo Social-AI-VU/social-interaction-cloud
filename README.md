@@ -138,7 +138,9 @@ These components are managed behind the scenes by:
 
 ## Installation
 
-> **Requirements:** Python 3.10–3.12, [Redis](https://redis.io/docs/latest/get-started/)
+> **Requirements:** Python 3.10–3.14 (3.12 recommended), [Redis](https://redis.io/docs/latest/get-started/)
+>
+> Some extras do not support every version: `reachy-mini` needs 3.11–3.13, `franka` and `sortformer` need 3.12 or older.
 
 ### 1. Install SIC
 

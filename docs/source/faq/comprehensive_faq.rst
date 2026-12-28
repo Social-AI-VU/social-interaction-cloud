@@ -219,6 +219,8 @@ Personal Apple device sensors being used
    On your iPhone, go to Settings > General > AirPlay & Handoff. Turn off Continuity Camera
 
 
+.. _faq-desktop-microphone:
+
 Microphone not capturing audio on Desktop
 -----------------------------------------
 
