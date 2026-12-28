@@ -18,7 +18,7 @@ jobs:
     - name: Install system packages
       run: |
         sudo apt-get update
-        sudo apt-get install -y portaudio19-dev redis-server
+        sudo apt-get install -y libportaudio2 redis-server
     - name: Install SIC with the packages that the tests need
       run: |
         pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
