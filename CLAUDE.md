@@ -84,7 +84,7 @@ A new sensor or actuator goes in the folder of its device in `devices/`. Add it 
 - Test as much as needed, but only commit tests that are worth keeping: they protect key functionality, or behavior whose failure would go unnoticed. Say in the pull request what else was checked.
 - GitHub runs all tests on every push and fails if one is skipped. If new tests need another extra, add it to the `test` extra in `setup.py` and to the table in `tests/README.md`.
 - Changes for a microphone, camera, robot or service with keys also need a live test. Give the user short steps: what to start, what to run, what to do and what a good result looks like. The demos in sic_applications are a good start.
-- To try unreleased code on a robot, use `Nao(ip, dev_test=True, test_repo=PATH_TO_THIS_REPOSITORY)`. `Pepper` has the same options. Without them, the robot installs a released version. This copies the whole folder to the robot, also untracked files such as `conf/.env`. Warn the user and use a copy without keys, in a folder that is also called `social-interaction-cloud`.
+- To try unreleased code on a robot, use `Nao(ip, dev_test=True, test_repo=PATH_TO_THIS_REPOSITORY)`. `Pepper` has the same options. Without them, the robot installs a released version. The folder must be called `social-interaction-cloud`. Only the files in `REPOSITORY_INSTALL_FILES` (`core/utils.py`) are copied, so that keys stay on the computer. If the installation needs another file, add it there.
 
 ## The application template
 

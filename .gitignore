@@ -25,3 +25,8 @@ social_interaction_cloud.egg-info/
 
 # Ignore build folder
 build/
+
+# Ignore keys
+.env
+conf/google/
+conf/dialogflow/

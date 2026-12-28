@@ -230,7 +230,7 @@ class Pepper(Naoqi):
         If you do not pass in a repo, it will assume the repo to test is already installed in a test environment on the Pepper.
 
         Instead of creating a virtual environment, we will just copy the repo over to the test directory
-        and install from there.
+        and install from there. Only the files that are needed to install SIC are copied, so no keys in conf/.
         """
 
         def uninstall_old_repo():
@@ -250,7 +250,7 @@ class Pepper(Naoqi):
 
             # zip up dev repo and scp over
             self.logger.info("Zipping up dev repo")
-            zipped_path = utils.zip_directory(self.test_repo)
+            zipped_path = utils.zip_sic_repository(self.test_repo)
             zipped_path = self.test_repo + ".zip"
             self.logger.info("Zipped path: {}".format(zipped_path))
 

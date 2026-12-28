@@ -9,9 +9,9 @@ import getpass
 import os
 import socket
 import sys
-import shutil
 import hashlib
 import base64
+import zipfile
 import six
 
 PYTHON_VERSION_IS_2 = sys.version_info[0] < 3
@@ -201,35 +201,47 @@ def type_equal_sic(a, b):
     return type(a).__name__ == type(b).__name__
 
 
-def zip_directory(path):
+# What pip needs to install SIC from a copy of the repository
+REPOSITORY_INSTALL_FILES = ("setup.py", "README.md", "sic_framework", "lib")
+
+
+def zip_sic_repository(path):
     """
-    Create a compressed zip file from the given directory path.
-    
-    :param path: The path to the directory to be zipped.
+    Create a zip file with the parts of a SIC repository that are needed to install it on a robot.
+
+    Everything else stays on this computer, because a repository can also hold keys (for example in conf/.env),
+    a virtual environment and the git history. Hidden files and Python cache files are left out as well.
+
+    :param path: The path to the repository. The zip file is made next to it.
     :type path: str
     :return: The path to the created zip file.
     :rtype: str
-    :raises: FileNotFoundError: If the path doesn't exist
+    :raises ValueError: If the path is not a SIC repository.
     """
+    for required in ("setup.py", "sic_framework"):
+        if not os.path.exists(os.path.join(path, required)):
+            raise ValueError(
+                "{} is not a SIC repository, because it has no {}".format(path, required)
+            )
 
-    # check if the path exists
-    if not os.path.exists(path):
-        raise FileNotFoundError("Path {path} does not exist".format(path=path))
-    
-    # Get the directory and name
-    directory = os.path.dirname(path)
     name = os.path.basename(path)
-    
-    # Create base name for the zip (without .zip extension)
-    base_name = os.path.join(directory, name)
-    
-    try:
-        # make_archive automatically adds .zip extension
-        zip_filepath = shutil.make_archive(base_name, 'zip', directory, name)
-        return zip_filepath
-            
-    except Exception as e:
-        raise IOError("Error while zipping: {}".format(str(e)))
+    zip_path = path + ".zip"
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
+        for entry in REPOSITORY_INSTALL_FILES:
+            source = os.path.join(path, entry)
+            if os.path.isfile(source):
+                archive.write(source, "/".join([name, entry]))
+            for folder, subfolders, files in os.walk(source):
+                # Changing the list in place keeps os.walk out of these folders
+                subfolders[:] = [
+                    sub for sub in subfolders if not sub.startswith(".") and sub != "__pycache__"
+                ]
+                for filename in files:
+                    if filename.startswith(".") or filename.endswith(".pyc"):
+                        continue
+                    file_path = os.path.join(folder, filename)
+                    archive.write(file_path, os.path.join(name, os.path.relpath(file_path, path)))
+    return zip_path
 
 
 def flatten_exception_group(exc):
