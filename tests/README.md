@@ -1,7 +1,41 @@
-# SIC request lifecycle regression tests
+# SIC tests
+
+The tests need no cloud services, keys or robots. They use Python's standard-library
+`unittest` runner. Run all of them from the repository root:
+
+```sh
+python -m unittest discover -s tests -p 'test_*.py' -v
+```
+
+Some tests need an optional part of SIC or a Redis server. They are skipped when it is
+missing, so check the number of skipped tests. To run everything, install the `test` extra:
+
+```sh
+pip install -e ".[test]"
+```
+
+| Test files | What they check | Needs |
+| --- | --- | --- |
+| `test_component_*.py`, `test_sic_application_shared_state.py` | Starting, stopping and shared state of components and applications | |
+| `test_service_*.py` | How services process messages and what they log | `voice-detection` for one test |
+| `test_sic_redis_request*.py` | Requests over Redis | Redis for the integration tests |
+| `test_local_node*.py` | The local node | `local-node`, and Redis for the integration tests |
+| `test_llm_service.py` | The LLM service and its providers | `llm`, and `llm-anthropic` for the Anthropic tests |
+| `test_dialogflow_errors.py` | Errors of the Dialogflow service | `dialogflow` |
+| `test_voice_detection.py` | The voice detection service | `voice-detection` |
+| `test_localvqe.py` | Timing of the echo cancellation service | |
+
+GitHub Actions runs all tests on every push. The job fails if a test is skipped. A new
+version is only published to PyPI if the tests pass. If you add tests that need another
+extra, add that extra to the `test` extra in `setup.py`.
+
+The integration tests start their own Redis server. They use `redis-server` from PATH, or
+the program in `SIC_TEST_REDIS_EXECUTABLE`. The next section shows how to set it.
+
+# Request lifecycle tests
 
 These tests exercise `SICRedisConnection.request()` cleanup without cloud APIs
-or robot hardware. They use Python's standard-library `unittest` runner.
+or robot hardware.
 
 ## Unit tests
 
