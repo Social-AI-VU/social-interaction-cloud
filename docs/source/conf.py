@@ -6,12 +6,17 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
+import datetime
+from importlib.metadata import metadata
+
+# These come from setup.py, through the installed package. Run "pip install -e ." again after a version change.
+package = metadata('social-interaction-cloud')
 
 project = 'Social Interaction Cloud'
-copyright = '2025, Koen Hindriks'
-author = 'Koen Hindriks'
-version = '2.0.38'
-release = '2.0.38'
+author = package['Author']
+copyright = '{}, {}'.format(datetime.date.today().year, author)
+version = package['Version']
+release = version
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
@@ -65,15 +70,35 @@ autodoc_default_options = {
     'exclude-members': '__weakref__'
 }
 
-# Mock imports for optional dependencies that may not be installed
+# Optional packages that the build replaces by empty stand-ins, so that they do not have to be installed.
+# If a new service imports another package at the top of its file, add that package here. Otherwise the build fails.
+# "mcp" and "openai" are not in this list, because their stand-ins break the pages. The extra [docs] installs them.
 autodoc_mock_imports = [
-    'panda_py',  # Franka robot library
-    'motpy',     # Object tracking library
-    'cv2.ximgproc',  # OpenCV contrib module
+    'anthropic',
+    'faster_whisper',
+    'flask',
+    'flask_socketio',
+    'google',
+    'huggingface_hub',
+    'matplotlib',
+    'mini',  # AlphaMini
+    'mlx_whisper',
+    'nemo',  # Sortformer
+    'panda_py',  # Franka
+    'pandas',
+    'pyspacemouse',
+    'reachy_mini',
+    'requests',
+    'scipy',
+    'silero_vad',
+    'speech_recognition',
+    'torch',
+    'torchaudio',
+    'ultralytics',  # Object detection
+    'websockets',
+    'werkzeug',
+    'yaml',
 ]
-
-# Suppress warnings for modules that cannot be imported
-suppress_warnings = ['autodoc']
 
 # -- Napoleon configuration --------------------------------------------------
 napoleon_google_docstring = True

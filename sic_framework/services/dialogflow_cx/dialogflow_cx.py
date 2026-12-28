@@ -71,12 +71,14 @@ class RecognitionResult(SICMessage):
         This is streamed during the execution of the request to provide interim results
         as the user is speaking.
         
-        Python code example:
+        Python code example::
+
             message = RecognitionResult()
             text = message.response.recognition_result.transcript
             is_final = message.response.recognition_result.is_final
             
-        Example structure:
+        Example structure::
+
             recognition_result {
               message_type: TRANSCRIPT
               transcript: "hello how are you"
@@ -93,13 +95,15 @@ class QueryResult(SICMessage):
         """
         The Dialogflow CX agent's final response.
         
-        Python code example:
+        Python code example::
+
             message = QueryResult()
             text = message.response.query_result.transcript
             intent_name = message.intent
             fulfillment = message.fulfillment_message
             
-        Example data:
+        Example data::
+
             response_id: "abc-123-def-456"
             query_result {
               text: "hello how are you"
@@ -187,7 +191,7 @@ class DialogflowCXConf(SICConfMessage):
             timeout: Maximum time in seconds to wait for a response. None means no timeout
             api_endpoint: Regional API endpoint (optional). If None, will be auto-determined from location.
                          Examples: "us-central1-dialogflow.googleapis.com" for us-central1,
-                                  "dialogflow.googleapis.com" for global
+                         "dialogflow.googleapis.com" for global
         """
         SICConfMessage.__init__(self)
 

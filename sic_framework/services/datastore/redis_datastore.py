@@ -7,27 +7,31 @@ vector-based retrieval-augmented generation (RAG), backed by **Redis Stack**.
 
 All functionality is accessed via SIC service requests through RedisDatastoreComponent.
 
-=== ORGANIZATIONAL STRUCTURE ===
+**Organizational structure**
 
 1. Configuration:
+
    - RedisDatastoreConf: Redis connection and keyspace namespacing
 
 2. Request Classes:
+
    - Scoped key-value storage: SetScopedKeyValuesRequest, GetScopedKeyValuesRequest,
      DeleteScopedKeyValuesRequest, GetScopedKeysRequest, GetScopedRecordRequest
    - Datastore Management: DeleteDeveloperSegmentRequest, DeleteVersionSegmentRequest, DeleteNamespaceRequest
    - Vector RAG: IngestVectorDocsRequest, QueryVectorDBRequest
 
 3. Response Messages:
+
    - ScopedKeyValuesMessage, ScopedKeysMessage, VectorDBResultsMessage, SICSuccessMessage
 
 4. Service Component:
+
    - RedisDatastoreComponent: Handles all requests via on_request()
    - RedisDatastore: SIC connector for client usage
 
-=== USAGE ===
+**Usage**
 
-**Single command (Docker + datastore service)** - requires Docker installed:
+**Single command (Docker + datastore service)** - requires Docker installed::
 
     run-redis --data-dir /path/to/persist/redis-data
 
@@ -36,7 +40,7 @@ Optional: ``--skip-docker`` if Redis Stack is already running; tune Redis with
 container). Default password matches ``DB_PASS`` / ``changemeplease`` used by SIC Redis.
 
 
-Send requests from your application:
+Send requests from your application::
 
     from sic_framework.services.datastore import (
         RedisDatastore,
@@ -343,21 +347,23 @@ class IngestVectorDocsRequest(SICRequest):
         Two modes are supported:
         
         1. Single Index Mode (auto_index_from_folders=False):
+
            - Requires explicit index_name
            - All documents from input_path go into one index
            
         2. Auto-Index Mode (auto_index_from_folders=True):
+
            - Recursively finds all directories containing matching files
            - Creates one index per directory using its path components
-           - Example: docs/legal/contracts/*.pdf -> index "legal__contracts"
-           - Use index_prefix to namespace your indices (e.g., "myapp_legal__contracts")
+           - Example: ``docs/legal/contracts/*.pdf`` -> index ``legal__contracts``
+           - Use index_prefix to namespace your indices (e.g., ``myapp_legal__contracts``)
         
         Args:
             input_path: Path to file or directory containing documents
             openai_api_key: OpenAI API key for generating embeddings
             index_name: Explicit index name (required if auto_index_from_folders=False)
             partition: Logical partition for isolation/filtering within an index
-            glob: File glob pattern to match documents (default: "**/*")
+            glob: File glob pattern to match documents (default: ``"**/*"``)
             chunk_chars: Max characters per chunk (default: 1200)
             chunk_overlap: Character overlap between consecutive chunks (default: 150)
             batch_size: Redis pipeline flush size (default: 256)
@@ -842,7 +848,7 @@ def compose_index_name_from_path(folder_names: list[str], index_prefix: str = ""
     Utility: Compose index name from a list of folder names.
     
     This constructs an index name by joining folder names with double underscores.
-    Format: <prefix><folder1>__<folder2>__<folder3>
+    Format: ``<prefix><folder1>__<folder2>__<folder3>``
     
     Args:
         folder_names: List of folder names to join (e.g., ["episode1", "character1"])
@@ -851,7 +857,8 @@ def compose_index_name_from_path(folder_names: list[str], index_prefix: str = ""
     Returns:
         Sanitized index name
     
-    Example:
+    Example::
+
         compose_index_name_from_path(["docs", "legal"], "myapp_")
         # Returns: "myapp_docs__legal"
     """
@@ -1147,6 +1154,7 @@ def _default_redis_args_for_datastore(persist_data: bool) -> str:
     Build default Redis server args used when creating a new Redis Stack container.
 
     Notes:
+
     - Always sets ``--requirepass changemeplease`` to match SIC defaults (``DB_PASS``).
     - Adds ``--appendonly yes`` only when ``persist_data`` is True (i.e. a ``--data-dir``
       host bind mount is requested), so writes are durably appended to AOF files in ``/data``.
@@ -1350,12 +1358,14 @@ def ensure_redis_stack_container(
     Ensure a Redis Stack container is running with the requested runtime configuration.
 
     Behavior:
+
     1. If the container does not exist, create it.
     2. If it exists and matches the requested spec, start it if needed.
     3. If it exists but differs (ports/mounts/image/args/conf), recreate it so the
        runtime actually reflects current CLI arguments.
 
     Persistence semantics with ``data_dir``:
+
     - ``data_dir`` is bind-mounted to container ``/data``.
     - Redis loads existing AOF/RDB files from that directory on startup when present.
     - Redis does not blindly wipe the directory; data loss requires explicit destructive

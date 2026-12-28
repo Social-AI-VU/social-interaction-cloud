@@ -33,20 +33,20 @@ The social interaction cloud has many components available for you to speed up c
      - See :doc:`llm`. It replaces ``run-gpt`` and ``run-nebula``, which are deprecated.
    * - **OpenAI Whisper** a powerful speech to text model, capable of running both local and in the cloud. Cloud usage requires a credit card. Start and end recognition is performed using python's `SpeechRecognition <https://pypi.org/project/SpeechRecognition/>`_ 
      - ``run-whisper``
-     - `whisper_speech_to_text <https://github.com/Social-AI-VU/social-interaction-cloud/blob/main/sic_framework/services/openai_whisper_speech_to_text/whisper_speech_to_text.py>`_ 
+     - `openai_whisper_stt <https://github.com/Social-AI-VU/social-interaction-cloud/blob/main/sic_framework/services/openai_whisper_stt/whisper_stt.py>`_ 
      - `demo_desktop_microphone_whisper.py <https://github.com/Social-AI-VU/sic_applications/blob/main/demos/desktop/demo_desktop_microphone_whisper.py>`_ 
      - ``pip install social-interaction-cloud[whisper-speech-to-text]``
      - An openai api key can be created here: https://platform.openai.com/api-keys 
    * - **Google Text to speech** using google cloud API. Requires a credit card. 
      - ``run-google-tts``
-     - `text2speech <https://github.com/Social-AI-VU/social-interaction-cloud/blob/main/sic_framework/services/text2speech/text2speech_service.py>`_ 
+     - `google_tts <https://github.com/Social-AI-VU/social-interaction-cloud/blob/main/sic_framework/services/google_tts/google_tts.py>`_ 
      - `demo_desktop_google_tts.py <https://github.com/Social-AI-VU/sic_applications/blob/main/demos/desktop/demo_desktop_google_tts.py>`_ 
      - ``pip install social-interaction-cloud[google-tts]``
      - A credential keyfile has to be configured\: See https://console.cloud.google.com/apis/api/texttospeech.googleapis.com/. A credit card is required.
    * - Natural language understanding (**NLU**), a joint learning model of intent and slot classification with BERT.
      -  
      - `nlu <https://github.com/Social-AI-VU/social-interaction-cloud/tree/nlu_component/sic_framework/services/nlu>`_ 
-     - a simple demo with ASR+NLU pipeline `demo_desktop_asr_nlu.py <https://github.com/Social-AI-VU/sic_applications/blob/main/demos/desktop/demo_desktop_asr_nlu.py>`_.
+     - a simple demo with ASR+NLU pipeline `demo_desktop_asr_nlu.py <https://github.com/Social-AI-VU/sic_applications/blob/project_conversational_agents/demos/desktop/demo_desktop_asr_nlu.py>`_.
      - git clone & checkout the development branch **nlu_component** ``pip install ."[whisper-speech-to-text,nlu]"``
      -  
    * - **Templates** for creating your own components

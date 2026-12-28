@@ -26,10 +26,12 @@ Services
 .. toctree::
    :maxdepth: 2
 
-   api/services 
+   api/services
+   api/local_node
+   api/mcp
 
 How to use a service
---------
+--------------------
 
 .. toctree::
    :maxdepth: 2
