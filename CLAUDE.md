@@ -76,7 +76,8 @@ A new sensor or actuator goes in the folder of its device in `devices/`. Add it 
 - Write reST docstrings, as described in `docs/source/contributions/writing_docstrings_in_reST.rst`.
 - Explain new features in the Sphinx pages in `docs/source`. Add a new page to the `toctree` of its section, and a new service to `docs/source/api/services.rst`.
 - Add new services to the tables of services and commands in `README.md`.
-- GitHub builds the documentation for every pull request that changes `docs/`, `sic_framework/` or `setup.py`.
+- GitHub builds the documentation for every pull request that changes `docs/`, `sic_framework/` or `setup.py`. A warning fails the build. Check with `make html SPHINXOPTS="-W --keep-going"`.
+- If a documented module imports an optional package at the top of its file, add that package to `autodoc_mock_imports` in `docs/source/conf.py`.
 
 ## Testing
 
