@@ -1,5 +1,3 @@
-import sounddevice as sd
-
 from sic_framework import SICActuator, SICComponentManager
 from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import AudioMessage, SICConfMessage, SICMessage
@@ -20,6 +18,10 @@ class DesktopSpeakersActuator(SICActuator):
 
     def __init__(self, *args, **kwargs):
         super(DesktopSpeakersActuator, self).__init__(*args, **kwargs)
+
+        # Importing sounddevice starts the audio system, and fails on a computer without audio.
+        # So import it here: then the rest of the desktop, such as the camera, still works there.
+        import sounddevice as sd
 
         # device_index is a PortAudio device index (same numbering as PyAudio);
         # None selects the default output device.
