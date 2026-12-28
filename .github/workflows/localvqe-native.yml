@@ -1,0 +1,62 @@
+# Builds the wheels of native/localvqe, the compiled library of the echo cancellation service.
+name: LocalVQE native library
+
+on:
+  pull_request:
+    paths:
+      - native/localvqe/**
+      - .github/workflows/localvqe-native.yml
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the wheels to PyPI
+        type: boolean
+        default: false
+
+jobs:
+  wheels:
+    name: Wheel for ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # In this order: Windows, Linux x86, Linux ARM, macOS Apple silicon, macOS Intel
+        os: [windows-latest, ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pypa/cibuildwheel@v4.4.0
+        with:
+          package-dir: native/localvqe
+      - uses: actions/upload-artifact@v6
+        with:
+          name: localvqe-wheel-${{ matrix.os }}
+          path: wheelhouse/*.whl
+
+  source:
+    name: Source distribution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: pipx run build --sdist native/localvqe
+      - uses: actions/upload-artifact@v6
+        with:
+          name: localvqe-wheel-source
+          path: native/localvqe/dist/*.tar.gz
+
+  publish:
+    name: Publish to PyPI
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: [wheels, source]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/sic-localvqe-native
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: localvqe-wheel-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@release/v1

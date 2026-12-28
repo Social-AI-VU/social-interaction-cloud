@@ -35,6 +35,7 @@ import os
 import threading
 import time
 import sys
+import traceback
 
 import redis
 import six
@@ -42,7 +43,7 @@ import json
 from six.moves import queue
 
 from sic_framework.core import utils
-from sic_framework.core.message_python2 import SICMessage, SICRequest
+from sic_framework.core.message_python2 import SICFailureMessage, SICMessage, SICRequest
 from sic_framework.core.utils import is_sic_instance
 
 class CallbackThread:
@@ -391,12 +392,11 @@ class SICRedisConnection:
         if block:
             callback_thread = self.register_message_handler(channel, await_reply, name="SICRedisConnection_request_await_reply")
 
-        self.send_message(channel, request)
+        try:
+            self.send_message(channel, request)
 
-        if not block:
-            return None
-
-        else:
+            if not block:
+                return None
 
             done.wait(timeout)
 
@@ -407,34 +407,50 @@ class SICRedisConnection:
                     )
                 )
 
-            # cleanup by unsubscribing and stopping the subscriber thread
-            self.unregister_callback(callback_thread)
-
             return q.get()
+        finally:
+            # Release the temporary listener on success, timeout, or an error
+            # while sending/waiting. Non-blocking calls do not own a listener.
+            if block:
+                self.unregister_callback(callback_thread)
 
-    def register_request_handler(self, channel, callback, name=""):
+    def register_request_handler(self, channel, callback, name="", logger=None):
         """
         Register a function to listen to SICRequest's (and ignore SICMessages). Handler must return a SICMessage as a reply.
         Will block receiving new messages until the callback is finished.
+
+        If the callback raises an exception, the error is logged and the reply is a SICFailureMessage with the type
+        and text of the error. The handler then continues with the next request.
 
         :param channel: The Redis pubsub channel to communicate on.
         :type channel: str
         :param callback: function to run upon receiving a SICRequest. Must return a SICMessage reply
         :type callback: function
+        :param logger: logs the errors of the callback. By default the parent_logger of this connection. A component
+                       gives its own, because only that one reaches the application that uses the component.
+        :type logger: logging.Logger
         """
 
         def wrapped_callback(request):
             if is_sic_instance(request, SICRequest):
-                reply = callback(request)
-                # None means "no reply" (e.g. another manager will handle it when multiple managers share a channel).
-                if reply is None:
-                    return
-                assert not is_sic_instance(reply, SICRequest) and is_sic_instance(
-                    reply, SICMessage
-                ), (
-                    "Request handler callback must return a SICMessage but not SICRequest, "
-                    "received: {}".format(type(reply))
-                )
+                try:
+                    reply = callback(request)
+                    # None means "no reply" (e.g. another manager will handle it when multiple managers share a channel).
+                    if reply is None:
+                        return
+                    assert not is_sic_instance(reply, SICRequest) and is_sic_instance(
+                        reply, SICMessage
+                    ), (
+                        "Request handler callback must return a SICMessage but not SICRequest, "
+                        "received: {}".format(type(reply))
+                    )
+                except Exception as e:
+                    # An exception that leaves this function ends the thread, and then no request is answered anymore.
+                    error_logger = logger or self.parent_logger
+                    if error_logger:
+                        error_logger.exception(e)
+                    # Unlike str(e), this also works in Python 2 when the text has special characters
+                    reply = SICFailureMessage("".join(traceback.format_exception_only(type(e), e)).strip())
                 self._reply(channel, request, reply)
 
         return self.register_message_handler(

@@ -11,6 +11,13 @@ import time
 import numpy as np
 import torch
 import torchaudio
+from silero_vad import (
+    collect_chunks,
+    get_speech_timestamps,
+    load_silero_vad,
+    read_audio,
+    save_audio,
+)
 
 from sic_framework import SICComponentManager, SICConfMessage
 from sic_framework.core.service_python2 import SICService
@@ -76,6 +83,8 @@ class VoiceDetectionComponent(SICService):
     """
 
     COMPONENT_STARTUP_TIMEOUT = 10
+    # Audio must be analysed in order and without gaps, also when it arrives in bursts.
+    PROCESS_ALL_MESSAGES = True
 
     def __init__(self, *args, **kwargs):
         super(VoiceDetectionComponent, self).__init__(*args, **kwargs)
@@ -88,21 +97,16 @@ class VoiceDetectionComponent(SICService):
         self.speech_pad_ms = self.params.speech_pad_ms
         self.message_frequency = self.params.message_frequency
 
-        # Load Silero VAD model
+        # Load the Silero VAD ONNX model bundled with the silero-vad package. The TorchScript model
+        # needs torch.jit.load, which newer torch versions no longer provide.
         self.logger.info("Loading Silero VAD model...")
-        self.model, self.utils = torch.hub.load(
-            repo_or_dir="snakers4/silero-vad",
-            model="silero_vad",
-            force_reload=False,
-            onnx=False,
-        )
-        self.model.eval()  # Set to evaluation mode
+        self.model = load_silero_vad(onnx=True)
 
         # Get VAD functions
-        self.get_speech_timestamps = self.utils[0]
-        self.save_audio = self.utils[1]
-        self.read_audio = self.utils[2]
-        self.collect_chunks = self.utils[3]
+        self.get_speech_timestamps = get_speech_timestamps
+        self.save_audio = save_audio
+        self.read_audio = read_audio
+        self.collect_chunks = collect_chunks
 
         # Initialize audio buffer for processing (rolling window)
         # Keep a buffer of recent audio for better detection
@@ -136,6 +140,18 @@ class VoiceDetectionComponent(SICService):
     @staticmethod
     def get_conf():
         return VoiceDetectionConf()
+
+    def _handle_message(self, message):
+        """
+        Quietly skip Dialogflow's StopListeningMessage.
+
+        It is sent on the microphone channel this component also listens to, so it arrives every turn.
+        It is expected here, so it is not worth the generic "not in expected inputs" warning.
+        """
+        if type(message).__name__ == "StopListeningMessage":
+            self.logger.debug("Ignoring StopListeningMessage")
+            return None
+        return super(VoiceDetectionComponent, self)._handle_message(message)
 
     def on_message(self, message):
         """

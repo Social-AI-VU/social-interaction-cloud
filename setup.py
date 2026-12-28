@@ -1,4 +1,5 @@
 from setuptools import find_packages, setup
+import io
 import sys
 
 # Basic (bare minimum) requirements for local machine
@@ -13,7 +14,6 @@ requirements = [
     "scp",
     "six",
     "dotenv",
-    "pathlib",
 ]
 
 # Dependencies specific to each component or server.
@@ -24,7 +24,7 @@ if sys.version_info[0] == 2:
 else:
     extras_require = {
         "dev": [
-            "black==24.10.0",
+            "black==26.10.1",
             "isort==5.13.2",
             "pre-commit==4.0.1",
             "twine",
@@ -59,8 +59,15 @@ else:
         "object-detection": [
             "ultralytics",
         ],
+        "llm": [
+            "openai>=1.58.0",
+        ],
+        "llm-anthropic": [
+            "openai>=1.58.0",
+            "anthropic>=2.0.0,<3",  # a new major version can use a new version of the API
+        ],
         "openai-gpt": [
-            "openai>=1.52.2",
+            "openai>=1.58.0",
             "python-dotenv",
         ],
         "webserver": [
@@ -93,27 +100,34 @@ else:
             "sphinx-copybutton",
         ],
         "voice-detection": [
-            "torch",
-            "torchaudio",
+            "silero-vad>=6.3,<7",
+            "onnxruntime",
+            "torch",  # needed by silero-vad
+            "torchaudio",  # used for resampling
             "numpy",
         ],
         "nebula": [
-            "openai>=1.52.2",
+            "openai>=1.58.0",
             "python-dotenv",
         ],
         "sortformer": [
             "pandas",
-            "torch==2.9.0+cu130",
-            "torchvision==0.24.0+cu130",
-            "nemo_toolkit[asr]==2.5.2",
+            "torch==2.14.1+cu130",
+            "torchvision==0.29.1+cu130",
+            "nemo_toolkit[asr]==2.7.3",
             "huggingface-hub==0.36.0",
         ],  # requires a flag to set the URL, e.g. pip install .[asr] --extra-index-url https://download.pytorch.org/whl/cu130
         "reachy-mini": [
-            "reachy-mini[mujoco]>=1.9.0",
+            "reachy-mini[mujoco]>=1.14.0",
+            "scipy",  # used by the speakers component; reachy-mini no longer installs it since 1.11.0
         ],
         "elevenlabs-tts": [
             "requests",
             "websockets==13.1",
+        ],
+        "localvqe": [
+            "numpy",
+            "sic-localvqe-native>=0.1.0,<0.2",  # compiled library, built by native/localvqe
         ],
         "mcp": [
             "langchain-mcp-adapters>=0.1.0",
@@ -132,13 +146,15 @@ else:
             "SpeechRecognition>=3.11.0",
         ],
     }
+    # The local node needs the packages of every service that it can host
+    extras_require["local-node"] = ["pyyaml"] + extras_require["llm"]
 
 setup(
     name="social-interaction-cloud",
-    version="2.3.1",
+    version="2.5.4",
     author="Mike Ligthart",
     author_email="m.e.u.ligthart@vu.nl",
-    long_description=open("README.md").read(),
+    long_description=io.open("README.md", encoding="utf-8").read(),
     long_description_content_type="text/markdown",
     packages=find_packages(),
     package_data={
@@ -161,6 +177,7 @@ setup(
             "run-dialogflow=sic_framework.services.dialogflow:main",
             "run-dialogflow-cx=sic_framework.services.dialogflow_cx:main",
             "run-face-detection=sic_framework.services.face_detection:main",
+            "run-llm=sic_framework.services.llm.llm_service:main",
             "run-gpt=sic_framework.services.llm.openai_gpt:main",
             "run-whisper=sic_framework.services.openai_whisper_stt:main",
             "run-webserver=sic_framework.services.webserver.webserver_service:main",
@@ -169,11 +186,13 @@ setup(
             "run-google-stt=sic_framework.services.google_stt.google_stt:main",
             "run-object-detection=sic_framework.services.object_detection:main",
             "run-voice-detection=sic_framework.services.voice_detection:main",
+            "run-localvqe=sic_framework.services.localvqe.localvqe_service:main",
             "run-nebula=sic_framework.services.llm.nebula:main",
             "run-redis=sic_framework.services.datastore.redis_datastore:main",
             "run-sortformer=sic_framework.services.streaming_sortformer.stm_sortformer:main",
             "run-nao-mcp=sic_framework.mcp.nao.nao_mcp_server:main",
             "run-local-whisper=sic_framework.services.local_whisper_stt.local_whisper:main",
+            "run-local-node=sic_framework.node.host:main",
         ],
     },
 )

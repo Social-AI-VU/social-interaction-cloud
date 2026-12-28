@@ -183,6 +183,8 @@ class SICConnector(object):
 
         # Update the timestamp, as it is not yet set (normally be set by the device of origin, e.g a camera)
         request._timestamp = self._get_timestamp()
+        # Tell the component how long we wait, so that it does not have to finish a request that we gave up on
+        request._timeout = timeout if block else None
 
         return self._redis.request(
             self.request_reply_channel, request, timeout=timeout, block=block
@@ -300,6 +302,10 @@ class SICConnector(object):
                 ),
                 None,
             )
+
+        except ComponentNotStartedError:
+            # The component manager told us why it could not start the component, so let the application see it.
+            raise
 
         except Exception as e:
             logging.error("Unknown exception occured while trying to start {name} component: {e}".format(name=self.component_class.get_component_name(), e=e))

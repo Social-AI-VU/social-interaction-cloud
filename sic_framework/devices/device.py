@@ -337,6 +337,8 @@ class SICDeviceManager(object):
                         if stdout.channel.recv_ready():
                             line = stdout.channel.recv(1024).decode("utf-8")
                             # self.logger.debug(line)
+                        else:
+                            time.sleep(0.1)  # without a pause this loop slows down the whole program
                     else:
                         # get exit status of the command
                         status = stdout.channel.recv_exit_status()

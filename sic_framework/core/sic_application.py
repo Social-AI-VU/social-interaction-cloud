@@ -56,7 +56,10 @@ else:
 
 class SICApplication(object):
     """
-    Process-wide singleton for SIC app infrastructure.
+    Process-wide SIC app infrastructure.
+
+    All instances in a process share one state, also instances of subclasses. A device or connector that
+    calls ``SICApplication()`` therefore registers with the running app, such as a ``NaoMotionDemo``.
 
     Responsibilities:
     - Expose a shared Redis connection and app logger
@@ -65,17 +68,18 @@ class SICApplication(object):
     - Auto-register a SIGINT/SIGTERM/atexit handler on first creation
     """
 
-    _instance = None
-    _instance_lock = threading.Lock()
+    _shared_state = {}
 
     def __new__(cls, *args, **kwargs):
-        """Return the single instance (thread-safe lazy init)."""
-        if cls._instance is not None:
-            return cls._instance
-        with cls._instance_lock:
-            if cls._instance is None:
-                cls._instance = super(SICApplication, cls).__new__(cls)
-        return cls._instance
+        """
+        Create an instance that uses the shared state.
+
+        Do not return an existing subclass instance here. Python would then run the ``__init__`` of that
+        subclass again, which usually creates the devices that called ``SICApplication()`` in the first place.
+        """
+        instance = super(SICApplication, cls).__new__(cls)
+        instance.__dict__ = SICApplication._shared_state
+        return instance
 
     def __init__(self, services_compose=None):
         """
@@ -85,7 +89,7 @@ class SICApplication(object):
             caller's source file). When set, the stack is started before Redis connects
             and stopped during cleanup.
         """
-        # Only initialize once (singleton pattern)
+        # Only initialize the shared state once
         if getattr(self, "_initialized", False):
             if services_compose and not self._services_compose_path:
                 frame = inspect.currentframe()

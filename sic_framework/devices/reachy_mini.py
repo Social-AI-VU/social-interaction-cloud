@@ -31,6 +31,11 @@ from sic_framework.devices.common_reachy_mini.reachy_mini_autonomous import (
     ReachyMiniAutonomous,
     ReachyMiniAutonomousActuator,
 )
+from sic_framework.devices.common_reachy_mini.reachy_mini_eyes import (
+    ReachyMiniEyes,
+    ReachyMiniEyesActuator,
+    ReachyMiniEyesConf,
+)
 from sic_framework.devices.device import SICDeviceManager
 
 reachy_mini_active = False
@@ -67,6 +72,9 @@ class ReachyMiniDevice(SICDeviceManager):
         tracking (disabled by default). Pass
         ``ReachyMiniAutonomousConf(speaking_movement=False, breathing=False)``
         to start without them.
+    :param eyes_conf: Configuration for the LED eyes (wireless only). The
+        eyes are controlled through ``eyes_server.py`` running on the robot;
+        by default the server is expected on ``robot_ip``.
     """
 
     _MODE_TO_CONNECTION = {
@@ -84,7 +92,8 @@ class ReachyMiniDevice(SICDeviceManager):
     def __init__(self, mode="sim", headless=False, wake_up_on_start=True,
                  robot_ip=None,
                  camera_conf=None, mic_conf=None, speakers_conf=None,
-                 motion_conf=None, imu_conf=None, autonomous_conf=None):
+                 motion_conf=None, imu_conf=None, autonomous_conf=None,
+                 eyes_conf=None):
         super(ReachyMiniDevice, self).__init__(ip="127.0.0.1")
 
         self.mode = mode
@@ -97,6 +106,12 @@ class ReachyMiniDevice(SICDeviceManager):
         self.configs[ReachyMiniMotion] = motion_conf
         self.configs[ReachyMiniIMU] = imu_conf
         self.configs[ReachyMiniAutonomous] = autonomous_conf
+
+        if eyes_conf is None:
+            eyes_conf = ReachyMiniEyesConf()
+        if eyes_conf.host is None:
+            eyes_conf.host = robot_ip
+        self.configs[ReachyMiniEyes] = eyes_conf
 
         global reachy_mini_active
 
@@ -114,7 +129,7 @@ class ReachyMiniDevice(SICDeviceManager):
             if self.mode == "wireless" and wake_up_on_start:
                 self.wake_up()
 
-            # Build component list; IMU only for wireless
+            # Build component list; IMU and eyes only for wireless
             components = [
                 ReachyMiniCameraSensor,
                 ReachyMiniMicrophoneSensor,
@@ -124,6 +139,7 @@ class ReachyMiniDevice(SICDeviceManager):
             ]
             if self.mode == "wireless":
                 components.append(ReachyMiniIMUSensor)
+                components.append(ReachyMiniEyesActuator)
 
             self.manager = SICComponentManager(
                 components,
@@ -410,6 +426,12 @@ class ReachyMiniDevice(SICDeviceManager):
     def autonomous(self):
         return self._get_connector(ReachyMiniAutonomous)
 
+    @property
+    def eyes(self):
+        if self.mode != "wireless":
+            raise RuntimeError("The LED eyes are only available in wireless mode")
+        return self._get_connector(ReachyMiniEyes)
+
 
 reachy_mini_component_list = [
     ReachyMiniCameraSensor,
@@ -418,6 +440,7 @@ reachy_mini_component_list = [
     ReachyMiniMotionActuator,
     ReachyMiniIMUSensor,
     ReachyMiniAutonomousActuator,
+    ReachyMiniEyesActuator,
 ]
 
 

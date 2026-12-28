@@ -6,7 +6,17 @@ The services module provides various AI and interaction services that can be int
 AI Services
 -----------
 
-.. automodule:: sic_framework.services.openai_gpt
+.. automodule:: sic_framework.services.llm.llm_service
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: sic_framework.services.llm.llm_messages
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: sic_framework.services.llm.openai_gpt
    :members:
    :undoc-members:
    :show-inheritance:

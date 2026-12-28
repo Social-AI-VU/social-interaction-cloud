@@ -358,6 +358,9 @@ class SICRequest(SICMessage):
     """
 
     _request_id = None
+    # How many seconds the application waits for the reply, counted from _timestamp. None if it does not wait, or if
+    # an older SIC version sent the request. A component can use it to stop work that nobody waits for anymore.
+    _timeout = None
 
     def __init__(self, request_id=None):
         if request_id:
