@@ -89,8 +89,7 @@ class Alphamini(SICDeviceManager):
         :param mic_conf: Configuration for the microphone
         :param speaker_conf: Configuration for the speaker
         :param dev_test: If True, use the test environment (default: False)
-        :param test_repo: Path to the test repository (default: None)
-                          Only the files that are needed to install SIC are copied, so no keys in conf/.
+        :param test_repo: Path to the test repository (default: None). Only the files that are needed to install SIC are copied, so no keys in conf/.
         :param bypass_install: If True, skip the installation of SIC (default: False)
         :param sic_version: Version of SIC to install on the Alphamini (default: None,which uses the same version as your local environment.
 
