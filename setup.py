@@ -164,6 +164,7 @@ setup(
     version="2.5.4",
     author="Mike Ligthart",
     author_email="m.e.u.ligthart@vu.nl",
+    license="Apache-2.0",
     long_description=io.open("README.md", encoding="utf-8").read(),
     long_description_content_type="text/markdown",
     packages=find_packages(),

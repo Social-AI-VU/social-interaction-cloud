@@ -1,0 +1,12 @@
+Social Interaction Cloud
+Copyright 2023-2026 Social AI at Vrije Universiteit Amsterdam and contributors
+
+Versions up to and including 2.5.4 were released under the MIT license.
+
+This repository includes work of others, with its own license:
+
+- sic_framework/services/face_detection/haarcascade_frontalface_default.xml:
+  Intel License Agreement For Open Source Computer Vision Library, see the top of the file
+- lib/libturbojpeg/PyTurboJPEG-master: PyTurboJPEG, see the LICENSE file in that folder
+- lib/libturbojpeg/lib32: libjpeg-turbo, IJG and Modified (3-clause) BSD licenses
+- lib/redis: redis-py, MIT license, see the license in the wheel
