@@ -148,6 +148,13 @@ else:
     }
     # The local node needs the packages of every service that it can host
     extras_require["local-node"] = ["pyyaml"] + extras_require["llm"]
+    # Everything that the tests need. Without these packages, tests are skipped
+    extras_require["test"] = (
+        extras_require["dialogflow"]
+        + extras_require["llm-anthropic"]
+        + extras_require["local-node"]
+        + extras_require["voice-detection"]
+    )
 
 setup(
     name="social-interaction-cloud",

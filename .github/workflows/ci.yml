@@ -19,17 +19,17 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install -y portaudio19-dev redis-server
-    - name: Install SIC with the extras that the tests need
+    - name: Install SIC with the packages that the tests need
       run: |
         pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-        pip install -e ".[dialogflow,llm-anthropic,local-node,voice-detection]"
+        pip install -e ".[test]"
     - name: Run the tests
       shell: bash  # stops on a failing test, also when the output goes through tee
       run: |
         python -m unittest discover -s tests -p 'test_*.py' -v 2>&1 | tee test.log
-        # A test is skipped when its extra or Redis is missing. Here everything must be installed.
+        # A test is skipped when a package or Redis is missing. Here everything must be installed.
         if grep -q "skipped=" test.log; then
-          echo "::error::Some tests were skipped. Add the missing extra to this job."
+          echo "::error::Some tests were skipped. Add the missing package to the test extra in setup.py."
           exit 1
         fi
 
