@@ -8,7 +8,7 @@ requirements = [
     "opencv-python",
     "paramiko",
     "Pillow",
-    "pyaudio",
+    "sounddevice",
     "PyTurboJPEG",
     "redis",
     "scp",
@@ -98,6 +98,9 @@ else:
             "sphinx-togglebutton",
             "sphinx-rtd-theme",
             "sphinx-copybutton",
+            # The API pages need these two for real. The other optional packages are mocked in docs/source/conf.py
+            "mcp>=1.0,<2",  # FastMCP is gone in version 2
+            "openai>=1.58.0",
         ],
         "voice-detection": [
             "silero-vad>=6.3,<7",
@@ -158,9 +161,10 @@ else:
 
 setup(
     name="social-interaction-cloud",
-    version="2.5.4",
+    version="2.6.0",
     author="Mike Ligthart",
     author_email="m.e.u.ligthart@vu.nl",
+    license="Apache-2.0",
     long_description=io.open("README.md", encoding="utf-8").read(),
     long_description_content_type="text/markdown",
     packages=find_packages(),

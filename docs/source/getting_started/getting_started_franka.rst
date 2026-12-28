@@ -40,13 +40,13 @@ Set up the connection between the Control and the workstation:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 If you run voice-based applications from the Linux workstation (the one mostly used with the Franka arm), be careful to select the correct audio input device. The default microphone/source can change between sessions or after reconnecting peripherals, which may cause apps to receive no audio.
 
-Use this utility to list available input devices before running demos:
+List the available audio devices before running demos:
 
 .. code-block:: bash
 
-    python sic_applications/utils/available_audio.py
+    python -c "import sounddevice as sd; print(sd.query_devices())"
 
-You can use this information to pass into your DesktopMicrophoneConf. You will need to change the device index to the one you want to use, as well as the sample rate.
+Then pass the device index and the sample rate of the right microphone to ``MicrophoneConf``. See :ref:`the FAQ <faq-desktop-microphone>` for the steps.
 
 **MacBook Ethernet setup (example)**
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

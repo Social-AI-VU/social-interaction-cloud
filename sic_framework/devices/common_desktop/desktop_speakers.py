@@ -1,5 +1,3 @@
-import pyaudio
-
 from sic_framework import SICActuator, SICComponentManager
 from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import AudioMessage, SICConfMessage, SICMessage
@@ -21,17 +19,20 @@ class DesktopSpeakersActuator(SICActuator):
     def __init__(self, *args, **kwargs):
         super(DesktopSpeakersActuator, self).__init__(*args, **kwargs)
 
-        self.device = pyaudio.PyAudio()
+        # Importing sounddevice starts the audio system, and fails on a computer without audio.
+        # So import it here: then the rest of the desktop, such as the camera, still works there.
+        import sounddevice as sd
 
-        # open stream using callback (3)
-        self.stream = self.device.open(
-            format=pyaudio.paInt16,
+        # device_index is a PortAudio device index (same numbering as PyAudio);
+        # None selects the default output device.
+        self.stream = sd.RawOutputStream(
+            samplerate=self.params.sample_rate,
             channels=self.params.channels,
-            rate=self.params.sample_rate,
-            input=False,
-            output=True,
-            output_device_index=self.params.device_index,
+            dtype="int16",
+            device=self.params.device_index,
+            latency="low",  # the default of sounddevice doubles the delay
         )
+        self.stream.start()
 
     @staticmethod
     def get_conf():
@@ -45,24 +46,36 @@ class DesktopSpeakersActuator(SICActuator):
     def get_output():
         return SICMessage
 
+    def _play(self, waveform):
+        """
+        Write audio to the speakers, without an incomplete frame at the end.
+
+        A frame has one 16-bit sample per channel. sounddevice raises a ValueError for audio
+        that ends halfway a frame, which can happen when a stream is cut into chunks.
+
+        :param waveform: 16-bit audio, with interleaved channels
+        :type waveform: bytes
+        """
+        incomplete = len(waveform) % (2 * self.params.channels)
+        if incomplete:
+            waveform = waveform[:-incomplete]
+        self.stream.write(waveform)
+
     def on_request(self, request):
-        self.stream.write(request.waveform)
+        self._play(request.waveform)
         return SICMessage()
 
     def on_message(self, message):
         if hasattr(message, 'waveform'):
-            self.stream.write(message.waveform)
+            self._play(message.waveform)
         else:
             self.logger.warning("Expecting a message with a waveform attribute but received none")
 
     def _cleanup(self):
         self.logger.info("Stopped speakers")
         try:
+            self.stream.stop()
             self.stream.close()
-        except Exception:
-            pass
-        try:
-            self.device.terminate()
         except Exception:
             pass
 

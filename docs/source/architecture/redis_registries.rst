@@ -81,4 +81,4 @@ Operational expectations
 * **Solo + local Redis:** Typical getting-started flows use a single ``DB_IP`` and one client; registries may contain only one client’s keys. Reservation conflicts are uncommon unless you run multiple scripts against the same remote device IP.
 * **Shared Redis:** Point multiple machines at the same ``DB_IP`` / ``DB_PORT`` / ``DB_PASS``. Reservations and data stream entries then matter for **correct routing and exclusivity**; misconfiguration can look like reservation errors or confusing stream ownership.
 
-For Redis connectivity and passwords, see :doc:`../faq/comprehensive_faq` (Redis sections). For the pub/sub side of Redis, see :doc:`architecture/message_system`.
+For Redis connectivity and passwords, see :doc:`../faq/comprehensive_faq` (Redis sections). For the pub/sub side of Redis, see :doc:`message_system`.

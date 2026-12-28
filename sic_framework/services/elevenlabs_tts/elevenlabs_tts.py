@@ -2,12 +2,15 @@
 ElevenLabs Text-to-Speech service (SIC).
 
 This SIC service supports TWO modes:
+
 1) WebSocket streaming endpoint (low latency): mode="ws"
    - Collects all audio chunks until isFinal, then returns one final AudioMessage.
+
 2) HTTP batch endpoint (python-client style): mode="batch"
    - Good for pre-generation / full-text synthesis.
 
 Output format:
+
 - We request PCM output (pcm_<sample_rate>) so the service returns raw PCM bytes.
 - We wrap raw PCM bytes into SIC AudioMessage(waveform=..., sample_rate=...).
 """

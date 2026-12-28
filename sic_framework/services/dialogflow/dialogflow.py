@@ -57,27 +57,25 @@ class RecognitionResult(SICMessage):
         """
         Dialogflow's understanding of the conversation up to that point. Is streamed during the execution of the request
         to provide interim results.
-        Python code example:
 
-        message = RecognitionResult()
-        text = message.response.recognition_result.transcript
+        Python code example::
 
+            message = RecognitionResult()
+            text = message.response.recognition_result.transcript
 
-        Example:
+        Example data::
 
-        recognition_result {
-          message_type: TRANSCRIPT
-          transcript: "hey how are you"
-          is_final: true
-          confidence: 0.948654055595398
-          speech_end_offset {
-            seconds: 1
-            nanos: 770000000
-          }
-          language_code: "en-us"
-        }
-
-
+            recognition_result {
+              message_type: TRANSCRIPT
+              transcript: "hey how are you"
+              is_final: true
+              confidence: 0.948654055595398
+              speech_end_offset {
+                seconds: 1
+                nanos: 770000000
+              }
+              language_code: "en-us"
+            }
         """
         self.response = response
 
@@ -86,38 +84,37 @@ class QueryResult(SICMessage):
     def __init__(self, response):
         """
         The Dialogflow agent's response.
-        Python code example:
 
-        message = QueryResult()
-        text = message.response.query_result.fulfillment_text
-        intent_name = message.response.query_result.intent.display_name
+        Python code example::
 
+            message = QueryResult()
+            text = message.response.query_result.fulfillment_text
+            intent_name = message.response.query_result.intent.display_name
 
-        Example data:
+        Example data::
 
-        response_id: "3bd4cd13-78a0-411c-afaf-6facf23a4649-18dedd3b"
-        query_result {
-          query_text: "hey how are you"
-          action: "input.welcome"
-          parameters {
-          }
-          all_required_params_present: true
-          fulfillment_text: "Greetings! How can I assist?"
-          fulfillment_messages {
-            text {
-              text: "Greetings! How can I assist?"
+            response_id: "3bd4cd13-78a0-411c-afaf-6facf23a4649-18dedd3b"
+            query_result {
+              query_text: "hey how are you"
+              action: "input.welcome"
+              parameters {
+              }
+              all_required_params_present: true
+              fulfillment_text: "Greetings! How can I assist?"
+              fulfillment_messages {
+                text {
+                  text: "Greetings! How can I assist?"
+                }
+              }
+              intent {
+                name: "projects/dialogflow-test-project-376814/agent/intents/6f3dc378-8b67-4e85-86c0-4c02f818abef"
+                display_name: "Default Welcome Intent"
+              }
+              intent_detection_confidence: 0.4754425585269928
+              language_code: "en"
             }
-          }
-          intent {
-            name: "projects/dialogflow-test-project-376814/agent/intents/6f3dc378-8b67-4e85-86c0-4c02f818abef"
-            display_name: "Default Welcome Intent"
-          }
-          intent_detection_confidence: 0.4754425585269928
-          language_code: "en"
-        }
-        webhook_status {
-        }
-
+            webhook_status {
+            }
         """
         # the raw dialogflow response
         self.response = response
@@ -146,12 +143,12 @@ class DialogflowConf(SICConfMessage):
         timeout: float | None = None,
     ):
         """
-        :param keyfile_json         Dict of google service account json key file, which has access to your dialogflow
+        :param keyfile_json: Dict of google service account json key file, which has access to your dialogflow
                                     agent. Example `keyfile_json = json.load(open("my-dialogflow-project.json"))`
-        :param sample_rate_hertz    44100Hz by default. Use 16000 for a Nao/Pepper robot.
-        :param audio_encoding       encoding for the audio
-        :param language             the language of the Dialogflow agent
-        :param timeout              the maximum time in seconds to wait for a response from Dialogflow. Default is None, which means no timeout,
+        :param sample_rate_hertz: 44100Hz by default. Use 16000 for a Nao/Pepper robot.
+        :param audio_encoding: encoding for the audio
+        :param language: the language of the Dialogflow agent
+        :param timeout: the maximum time in seconds to wait for a response from Dialogflow. Default is None, which means no timeout,
                                     and it will listen indefinitely until it thinks the user is done talking.
         """
         SICConfMessage.__init__(self)

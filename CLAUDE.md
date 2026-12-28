@@ -76,7 +76,8 @@ A new sensor or actuator goes in the folder of its device in `devices/`. Add it 
 - Write reST docstrings, as described in `docs/source/contributions/writing_docstrings_in_reST.rst`.
 - Explain new features in the Sphinx pages in `docs/source`. Add a new page to the `toctree` of its section, and a new service to `docs/source/api/services.rst`.
 - Add new services to the tables of services and commands in `README.md`.
-- GitHub builds the documentation for every pull request that changes `docs/`, `sic_framework/` or `setup.py`.
+- GitHub builds the documentation for every pull request that changes `docs/`, `sic_framework/` or `setup.py`. A warning fails the build. Check with `make html SPHINXOPTS="-W --keep-going"`.
+- If a documented module imports an optional package at the top of its file, add that package to `autodoc_mock_imports` in `docs/source/conf.py`.
 
 ## Testing
 
@@ -85,6 +86,10 @@ A new sensor or actuator goes in the folder of its device in `devices/`. Add it 
 - Changes for a microphone, camera, robot or service with keys also need a live test. Give the user short steps: what to start, what to run, what to do and what a good result looks like. The demos in sic_applications are a good start.
 - To try unreleased code on a robot, use `Nao(ip, dev_test=True, test_repo=PATH_TO_THIS_REPOSITORY)`. `Pepper` has the same options. Without them, the robot installs a released version. The folder must be called `social-interaction-cloud`. Only the files in `REPOSITORY_INSTALL_FILES` (`core/utils.py`) are copied, so that keys stay on the computer. If the installation needs another file, add it there.
 
+## The application template
+
+New projects start from [sic-app-template](https://github.com/Social-AI-VU/sic-app-template). Update it too when a change affects how an application starts, stops or loads its settings, the settings in `conf/.example_env`, the settings or version of Redis, the installation steps, or the minimum version of SIC.
+
 ## Releases
 
-Raise `version` in `setup.py` in a separate commit. Pushing a tag publishes to PyPI after the tests pass. Release SIC before NarDialPy and sic_applications. If they need the new version, raise their minimum version.
+Raise `version` in `setup.py` in a separate commit. Pushing a tag publishes to PyPI after the tests pass. Release SIC before NarDialPy, sic-app-template and sic_applications. If they need the new version, raise their minimum version.

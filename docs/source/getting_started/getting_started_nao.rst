@@ -29,7 +29,7 @@ The main available functionalities are:
 4. Recording and playing custom motions.
 5. LED control.
 
-For a full overview of the available functionalities read the API references :doc:`api/device_components` (NAOqi Components)
+For a full overview of the available functionalities read the API references :doc:`../api/device_components` (NAOqi Components)
 and the documentation from the Nao manufacturer: http://doc.aldebaran.com/2-8/naoqi/index.html.
 
 📹: Video
@@ -41,5 +41,5 @@ and the documentation from the Nao manufacturer: http://doc.aldebaran.com/2-8/na
         
 Relevant Tutorials
 ----------------------------
-For information on how to get started with the Nao, please consult the tutorials section: :doc:`tutorials/4_motion`
+For information on how to get started with the Nao, please consult the tutorials section: :doc:`../tutorials/4_motion`
 

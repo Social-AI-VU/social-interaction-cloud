@@ -18,17 +18,32 @@ Imagine you want a robot to:
 Normally, you'd need to integrate each SDK, manage network communication between devices, and synchronize everything yourself. **SIC handles all of that.** You write a short Python script; SIC takes care of the rest.
 
 ```python
+import time
+
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.devices import Nao
-from sic_framework.services import FaceDetection
+from sic_framework.services.face_detection.face_detection import FaceDetection
+
+
+def on_faces(message):
+    print("Number of faces:", len(message.bboxes))
+
+
+app = SICApplication()
 
 # Connect to the robot
-nao = Nao("192.168.1.100")
-camera = nao.camera()
+nao = Nao(ip="192.168.1.100")
 
-# Start an AI service and receive results
-face_detector = FaceDetection()
-camera.register_callback(on_new_image)
+# Send the camera images to the face detection service, and receive the results
+face_detector = FaceDetection(input_source=nao.top_camera)
+face_detector.register_callback(on_faces)
+
+# Keep running until Ctrl+C
+while not app.shutdown_event.is_set():
+    time.sleep(0.1)
 ```
+
+Start the service first, with `run-face-detection` in another terminal.
 
 ---
 
@@ -123,7 +138,9 @@ These components are managed behind the scenes by:
 
 ## Installation
 
-> **Requirements:** Python 3.10–3.12, [Redis](https://redis.io/docs/latest/get-started/)
+> **Requirements:** Python 3.10–3.14 (3.12 recommended), [Redis](https://redis.io/docs/latest/get-started/)
+>
+> Some extras do not support every version: `reachy-mini` needs 3.11–3.13, `franka` and `sortformer` need 3.12 or older.
 
 ### 1. Install SIC
 
@@ -334,7 +351,7 @@ If you use SIC in your research, please cite:
   title   = {Social Interaction Cloud},
   author  = {Ligthart, Mike E.U. and Brown, Landon and Schwarzenbach, Lilly and Hindriks, Koen V.},
   url     = {https://github.com/Social-AI-VU/social-interaction-cloud},
-  license = {MIT}
+  license = {Apache-2.0}
 }
 ```
 
@@ -355,7 +372,9 @@ pre-commit install
 
 ## License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the **Apache License 2.0**. See [LICENSE](LICENSE), and [NOTICE](NOTICE) for included work of others.
+
+Object detection uses [Ultralytics](https://github.com/ultralytics/ultralytics), which has the AGPL-3.0 license. Check what that means for your project before you share an application with it.
 
 ---
 

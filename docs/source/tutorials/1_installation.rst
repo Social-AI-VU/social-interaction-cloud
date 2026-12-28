@@ -6,7 +6,12 @@
 
 The Social Interaction Cloud (SIC) is a native python framework. It can be used via the ``social-interaction-cloud`` `python package <https://pypi.org/project/social-interaction-cloud/>`_. The framework uses `Redis <https://redis.io/docs/latest/get-started/>`_ for message brokering. To help you get started you can clone the ``sic_applications`` `repository <https://github.com/Social-AI-VU/sic_applications/tree/main>`_. Below you will find the basic instructions for cloning the repository and setting up the Social Interaction Cloud. 
 
-SIC requires :math:`3.10 \leq` python version :math:`\leq 3.12`.
+SIC requires :math:`3.10 \leq` python version :math:`\leq 3.14`. We recommend Python 3.12, because all extras support it.
+
+These extras do not support every Python version:
+
+- ``reachy-mini`` needs Python 3.11, 3.12 or 3.13.
+- ``franka`` and ``sortformer`` need Python 3.12 or older.
 
 Below you can find the installation instructions for Linux, MacOS, and Windows. 
 
@@ -22,9 +27,9 @@ In these instructions we will perform Git operations through a basic terminal an
 
    .. code-block:: bash
 
-      # Install git/redis/system dependencies for pyaudio
+      # Install git/redis and PortAudio (for sounddevice)
       sudo apt update
-      sudo apt install git redis portaudio19-dev python3-pyaudio
+      sudo apt install git redis libportaudio2
 
       # Clone the sic_applications repo
       git clone https://github.com/Social-AI-VU/sic_applications.git
@@ -52,8 +57,8 @@ In these instructions we will perform Git operations through a basic terminal an
 
    .. code-block:: bash
 
-      # Install git/redis/system dependencies for pyaudio
-      brew install git redis portaudio
+      # Install git/redis
+      brew install git redis
 
       # Clone the sic_applications repo
       git clone https://github.com/Social-AI-VU/sic_applications.git
