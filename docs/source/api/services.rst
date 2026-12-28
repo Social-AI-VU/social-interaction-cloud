@@ -3,8 +3,13 @@ Services
 
 The services module provides various AI and interaction services that can be integrated into social interaction applications.
 
-AI Services
------------
+Language and Dialog Services
+----------------------------
+
+LLM
+~~~
+
+See :doc:`llm` for how to use this service.
 
 .. automodule:: sic_framework.services.llm.llm_service
    :members:
@@ -16,17 +21,109 @@ AI Services
    :undoc-members:
    :show-inheritance:
 
+GPT and Nebula (deprecated)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 .. automodule:: sic_framework.services.llm.openai_gpt
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: sic_framework.services.openai_whisper_speech_to_text
+.. automodule:: sic_framework.services.llm.nebula
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: sic_framework.services.dialogflow
+Dialogflow
+~~~~~~~~~~
+
+.. automodule:: sic_framework.services.dialogflow.dialogflow
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Dialogflow CX
+~~~~~~~~~~~~~
+
+.. automodule:: sic_framework.services.dialogflow_cx.dialogflow_cx
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Speech-to-Text Services
+-----------------------
+
+Google Speech-to-Text
+~~~~~~~~~~~~~~~~~~~~~
+
+.. automodule:: sic_framework.services.google_stt.google_stt
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+OpenAI Whisper
+~~~~~~~~~~~~~~
+
+.. automodule:: sic_framework.services.openai_whisper_stt.whisper_stt
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Local Whisper
+~~~~~~~~~~~~~
+
+.. automodule:: sic_framework.services.local_whisper_stt.local_whisper
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Text-to-Speech Services
+-----------------------
+
+Google Text-to-Speech
+~~~~~~~~~~~~~~~~~~~~~
+
+.. automodule:: sic_framework.services.google_tts.google_tts
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+ElevenLabs
+~~~~~~~~~~
+
+.. automodule:: sic_framework.services.elevenlabs_tts.elevenlabs_tts
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Audio Services
+--------------
+
+Voice Detection
+~~~~~~~~~~~~~~~
+
+.. automodule:: sic_framework.services.voice_detection.voice_detection
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Echo Cancellation (LocalVQE)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. automodule:: sic_framework.services.localvqe.localvqe_service
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: sic_framework.services.localvqe.localvqe_messages
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Speaker Diarization (Sortformer)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. automodule:: sic_framework.services.streaming_sortformer.stm_sortformer
    :members:
    :undoc-members:
    :show-inheritance:
@@ -34,36 +131,40 @@ AI Services
 Computer Vision Services
 ------------------------
 
-.. automodule:: sic_framework.services.face_detection
+Face Detection
+~~~~~~~~~~~~~~
+
+.. automodule:: sic_framework.services.face_detection.face_detection
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: sic_framework.services.depth_estimation
+Object Detection
+~~~~~~~~~~~~~~~~
+
+.. automodule:: sic_framework.services.object_detection.object_detection
    :members:
    :undoc-members:
-   :show-inheritance:
-
-Speech Services
----------------
-
-.. automodule:: sic_framework.services.google_tts.google_tts
-   :members:
-   :undoc-members: 
    :show-inheritance:
 
 Web Services
 ------------
+
+Webserver
+~~~~~~~~~
 
 .. automodule:: sic_framework.services.webserver.webserver_service
    :members:
    :undoc-members:
    :show-inheritance:
 
-Utility Services
-----------------
+Data Services
+-------------
 
-.. automodule:: sic_framework.services.eis
+Redis Datastore
+~~~~~~~~~~~~~~~
+
+.. automodule:: sic_framework.services.datastore.redis_datastore
    :members:
    :undoc-members:
-   :show-inheritance: 
+   :show-inheritance:

@@ -98,10 +98,11 @@ class NaoqiIdlePostureRequest(SICRequest):
         """
         Control idle behaviour. This is the robot behaviour when no user commands are sent.
         There are three idle control modes:
-          No idle control: in this mode, when no user command is sent to the robot, it does not move.
-          Idle posture control: in this mode, the robot automatically comes back to a reference posture, then stays at
-                                that posture until a user command is sent.
-          Breathing control: in this mode, the robot plays a breathing animation in loop.
+
+        - No idle control: in this mode, when no user command is sent to the robot, it does not move.
+        - Idle posture control: in this mode, the robot automatically comes back to a reference posture, then stays at
+          that posture until a user command is sent.
+        - Breathing control: in this mode, the robot plays a breathing animation in loop.
 
         See also NaoqiBreathingRequest.
 
@@ -121,10 +122,11 @@ class NaoqiBreathingRequest(SICRequest):
         """
         Control Breathing behaviour. This is the robot behaviour when no user commands are sent.
         There are three idle control modes:
-          No idle control: in this mode, when no user command is sent to the robot, it does not move.
-          Idle posture control: in this mode, the robot automatically comes back to a reference posture, then stays at
-                                that posture until a user command is sent.
-          Breathing control: in this mode, the robot plays a breathing animation in loop.
+
+        - No idle control: in this mode, when no user command is sent to the robot, it does not move.
+        - Idle posture control: in this mode, the robot automatically comes back to a reference posture, then stays at
+          that posture until a user command is sent.
+        - Breathing control: in this mode, the robot plays a breathing animation in loop.
 
         See also NaoqiIdlePostureRequest.
 

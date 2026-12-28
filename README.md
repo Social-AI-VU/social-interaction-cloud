@@ -18,17 +18,32 @@ Imagine you want a robot to:
 Normally, you'd need to integrate each SDK, manage network communication between devices, and synchronize everything yourself. **SIC handles all of that.** You write a short Python script; SIC takes care of the rest.
 
 ```python
+import time
+
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.devices import Nao
-from sic_framework.services import FaceDetection
+from sic_framework.services.face_detection.face_detection import FaceDetection
+
+
+def on_faces(message):
+    print("Number of faces:", len(message.bboxes))
+
+
+app = SICApplication()
 
 # Connect to the robot
-nao = Nao("192.168.1.100")
-camera = nao.camera()
+nao = Nao(ip="192.168.1.100")
 
-# Start an AI service and receive results
-face_detector = FaceDetection()
-camera.register_callback(on_new_image)
+# Send the camera images to the face detection service, and receive the results
+face_detector = FaceDetection(input_source=nao.top_camera)
+face_detector.register_callback(on_faces)
+
+# Keep running until Ctrl+C
+while not app.shutdown_event.is_set():
+    time.sleep(0.1)
 ```
+
+Start the service first, with `run-face-detection` in another terminal.
 
 ---
 

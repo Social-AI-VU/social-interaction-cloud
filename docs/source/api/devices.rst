@@ -39,6 +39,11 @@ Robot Platforms
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: sic_framework.devices.reachy_mini
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 Shared Components
 -----------------
 
