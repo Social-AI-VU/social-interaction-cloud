@@ -8,10 +8,10 @@ python -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
 Some tests need an optional part of SIC or a Redis server. They are skipped when it is
-missing, so check the number of skipped tests. To run everything, install these extras:
+missing, so check the number of skipped tests. To run everything, install the `test` extra:
 
 ```sh
-pip install -e ".[dialogflow,llm-anthropic,local-node,voice-detection]"
+pip install -e ".[test]"
 ```
 
 | Test files | What they check | Needs |
@@ -27,7 +27,7 @@ pip install -e ".[dialogflow,llm-anthropic,local-node,voice-detection]"
 
 GitHub Actions runs all tests on every push. The job fails if a test is skipped. A new
 version is only published to PyPI if the tests pass. If you add tests that need another
-extra, add that extra to the `test` job in `.github/workflows/ci.yml`.
+extra, add that extra to the `test` extra in `setup.py`.
 
 The integration tests start their own Redis server. They use `redis-server` from PATH, or
 the program in `SIC_TEST_REDIS_EXECUTABLE`. The next section shows how to set it.
