@@ -86,6 +86,10 @@ A new sensor or actuator goes in the folder of its device in `devices/`. Add it 
 - Changes for a microphone, camera, robot or service with keys also need a live test. Give the user short steps: what to start, what to run, what to do and what a good result looks like. The demos in sic_applications are a good start.
 - To try unreleased code on a robot, use `Nao(ip, dev_test=True, test_repo=PATH_TO_THIS_REPOSITORY)`. `Pepper` has the same options. Without them, the robot installs a released version. This copies the whole folder to the robot, also untracked files such as `conf/.env`. Warn the user and use a copy without keys, in a folder that is also called `social-interaction-cloud`.
 
+## The application template
+
+New projects start from [sic-app-template](https://github.com/Social-AI-VU/sic-app-template). Update it too when a change affects how an application starts, stops or loads its settings, the settings in `conf/.example_env`, the settings or version of Redis, the installation steps, or the minimum version of SIC.
+
 ## Releases
 
-Raise `version` in `setup.py` in a separate commit. Pushing a tag publishes to PyPI after the tests pass. Release SIC before NarDialPy and sic_applications. If they need the new version, raise their minimum version.
+Raise `version` in `setup.py` in a separate commit. Pushing a tag publishes to PyPI after the tests pass. Release SIC before NarDialPy, sic-app-template and sic_applications. If they need the new version, raise their minimum version.
