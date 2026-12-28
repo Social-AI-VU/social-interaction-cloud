@@ -1,5 +1,3 @@
-import sounddevice as sd
-
 from sic_framework import SICComponentManager
 from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import AudioMessage, SICConfMessage
@@ -16,6 +14,10 @@ class MicrophoneConf(SICConfMessage):
 class DesktopMicrophoneSensor(SICSensor):
     def __init__(self, *args, **kwargs):
         super(DesktopMicrophoneSensor, self).__init__(*args, **kwargs)
+
+        # Importing sounddevice starts the audio system, and fails on a computer without audio.
+        # So import it here: then the rest of the desktop, such as the camera, still works there.
+        import sounddevice as sd
 
         self.audio_buffer = None
 

@@ -1,13 +1,12 @@
 """Check what the desktop speakers send to the audio device, without audio hardware or Redis."""
 
+import subprocess
+import sys
 import unittest
 from unittest import mock
 
-try:
-    from sic_framework.core.message_python2 import AudioMessage, AudioRequest
-    from sic_framework.devices.common_desktop import desktop_speakers
-except (ImportError, OSError) as e:  # OSError: the PortAudio library is not installed
-    raise unittest.SkipTest("sounddevice is not usable: {}".format(e))
+from sic_framework.core.message_python2 import AudioMessage, AudioRequest
+from sic_framework.devices.common_desktop import desktop_speakers
 
 
 def make_speakers(channels):
@@ -15,8 +14,8 @@ def make_speakers(channels):
         self.params = desktop_speakers.SpeakersConf(channels=channels)
         self.logger = mock.Mock()
 
-    with mock.patch.object(desktop_speakers.SICActuator, "__init__", fake_init), mock.patch.object(
-        desktop_speakers.sd, "RawOutputStream"
+    with mock.patch.object(desktop_speakers.SICActuator, "__init__", fake_init), mock.patch.dict(
+        sys.modules, {"sounddevice": mock.Mock()}
     ):
         return desktop_speakers.DesktopSpeakersActuator()
 
@@ -39,6 +38,15 @@ class IncompleteFrameTests(unittest.TestCase):
 
     def test_incomplete_stereo_frame_is_dropped(self):
         self.check(2, b"abcdef", b"abcd")
+
+
+class ComputerWithoutAudioTests(unittest.TestCase):
+    def test_desktop_can_be_imported(self):
+        """Importing sounddevice fails on a computer without audio, but the camera must still work."""
+        # In a new process, because this one can have imported the modules already. None makes an import fail
+        code = "import sys; sys.modules['sounddevice'] = None; import sic_framework.devices.desktop"
+        result = subprocess.run([sys.executable, "-c", code], capture_output=True, encoding="utf-8", errors="replace")
+        self.assertEqual(0, result.returncode, result.stderr)
 
 
 if __name__ == "__main__":
