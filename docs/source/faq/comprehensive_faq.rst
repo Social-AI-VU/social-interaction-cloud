@@ -384,7 +384,7 @@ Image is tinted blue
    All cameras send their colors in the order blue, green, red (BGR), and ``cv2.imshow`` expects that order.
    Remove code that swaps the colors, such as ``img[..., ::-1]`` or ``cv2.cvtColor``, before ``cv2.imshow``.
 
-   In SIC 2.6 and older, NAO, Pepper and Reachy Mini send RGB. Update SIC, also on the robot.
+   In SIC 2.6.3 and older, NAO, Pepper and Reachy Mini send RGB. Update SIC, also on the robot.
 
    PIL and many models expect RGB. See :doc:`../architecture/message_system` for how to convert an image.
 
