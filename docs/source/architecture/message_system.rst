@@ -32,5 +32,5 @@ If you send an image to a service yourself, use BGR too. An image from ``cv2.imr
 
 .. note::
 
-   In SIC 2.6 and older, NAO, Pepper and Reachy Mini send RGB. If your application swaps the colors of these cameras, remove that when you update.
+   In SIC 2.6.3 and older, NAO, Pepper and Reachy Mini send RGB. If your application swaps the colors of these cameras, remove that when you update.
    For the Reachy Mini and the computer, you can still ask for RGB with ``flip_rgb=True`` in ``ReachyMiniCameraConf`` or ``DesktopCameraConf``.
