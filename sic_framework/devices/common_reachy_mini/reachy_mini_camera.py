@@ -8,11 +8,11 @@ from sic_framework.core.sensor_python2 import SICSensor
 
 class ReachyMiniCameraConf(SICConfMessage):
     """
-    :param flip: cv2 flip code: 0 (vertical), >0 (horizontal), <0 (both). Default -1 (180 degrees, camera is mounted inverted).
+    :param flip: cv2 flip code: 0 (vertical), >0 (horizontal), <0 (both). Default None (no flipping).
     :param flip_rgb: Convert BGR to RGB. Default True (SDK returns BGR).
     """
 
-    def __init__(self, flip=-1, flip_rgb=True):
+    def __init__(self, flip=None, flip_rgb=True):
         self.flip = flip
         self.flip_rgb = flip_rgb
 

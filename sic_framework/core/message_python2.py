@@ -27,6 +27,51 @@ else:
     lib_turbo_jpeg_path = None
     import pickle
 
+
+class FakeTurboJpeg(object):
+    """
+    Replacement for TurboJPEG that uses PIL.
+
+    It gives the same images as TurboJPEG, so one side of a connection can use TurboJPEG and the other side this class.
+    Like TurboJPEG, it reads and returns the colors in the order blue, green, red. Services and cameras that use
+    another order get their own order back, because encoding and decoding both swap the colors.
+    """
+
+    def __init__(self):
+        # Only needed without TurboJPEG
+        from PIL import Image
+
+        self._image = Image
+
+    def encode(self, array):
+        """
+        Convert an image to JPEG bytes.
+
+        :param array: The image, with the shape (height, width, 3), or (height, width) for a gray image
+        :type array: np.ndarray
+        :return: The JPEG bytes
+        :rtype: bytes
+        """
+        if array.ndim == 3:
+            array = np.ascontiguousarray(array[:, :, ::-1])
+        output = io.BytesIO()
+        # 85 is the default quality of TurboJPEG
+        self._image.fromarray(array).save(output, format="JPEG", quality=85)
+        return output.getvalue()
+
+    def decode(self, jpeg):
+        """
+        Convert JPEG bytes to an image.
+
+        :param jpeg: The JPEG bytes
+        :type jpeg: bytes
+        :return: The image, with the shape (height, width, 3)
+        :rtype: np.ndarray
+        """
+        image = np.array(self._image.open(io.BytesIO(jpeg)).convert("RGB"))
+        return image[:, :, ::-1]
+
+
 try:
     from turbojpeg import TurboJPEG
 
@@ -36,22 +81,6 @@ except (RuntimeError, ImportError):
     # PIL _can_ use turbojpeg, but can also fall back to a slower libjpeg
     # it is recommended to install turbojpeg
     print("Turbojpeg not found, falling back to PIL")
-    from PIL import Image
-
-    class FakeTurboJpeg:
-        def encode(self, array):
-            output = io.BytesIO()
-            image = Image.fromarray(array)
-            image.save(output, format="JPEG")
-            output.seek(0)
-            return output.read()
-
-        def decode(self, bytes):
-            image = Image.open(io.BytesIO(bytes))
-            image = np.array(image)
-            image = np.flipud(image)[:, :, ::-1]
-            return image
-
     turbojpeg = FakeTurboJpeg()
 
 
