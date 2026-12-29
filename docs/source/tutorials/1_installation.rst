@@ -181,6 +181,12 @@ To enable communication between all your devices, we have to start Redis server.
    - Document embedding and semantic similarity search
    - The RAG demo (``demos/datastore/demo_RAG.py``)
    
+   These features also need extra Python packages, to read PDF files and to make embeddings. Install them where ``run-redis`` runs:
+
+   .. code-block:: bash
+
+      pip install "social-interaction-cloud[datastore]"
+
    **Installing Redis Stack:**
    
    The easiest way to run Redis Stack is via Docker:
