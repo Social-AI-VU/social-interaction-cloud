@@ -30,6 +30,7 @@ pip install -e ".[test]"
 | `test_llm_service.py` | The LLM service and its providers | `llm`, and `llm-anthropic` for the Anthropic tests |
 | `test_dialogflow_errors.py` | Errors of the Dialogflow service | `dialogflow` |
 | `test_voice_detection.py` | The voice detection service | `voice-detection` |
+| `test_webserver.py` | Which start page the webserver shows, and the errors when it cannot be shown | `webserver` |
 | `test_localvqe.py` | Timing of the echo cancellation service | |
 
 GitHub Actions runs all tests on every push. The job fails if a test is skipped. A new
