@@ -29,6 +29,9 @@ The language model runs on the computers of a company, the *provider*. Choose on
      - `Tokens of Hugging Face <https://huggingface.co/settings/tokens>`__, with the permission
        "Make calls to Inference Providers"
      - ``HF_TOKEN=your-key``
+   * - Mistral
+     - `Console of Mistral <https://console.mistral.ai>`__
+     - ``MISTRAL_API_KEY=your-key``
 
 Put the line of your provider in ``conf/.env`` of your project, with your own key.
 
@@ -82,23 +85,28 @@ This is for OpenAI. For another provider, change these settings:
 
 .. list-table::
    :header-rows: 1
-   :widths: 25 35 40
+   :widths: 22 24 32 22
 
    * - **Setting**
      - **Anthropic**
      - **Hugging Face**
+     - **Mistral**
    * - ``provider``
      - ``"anthropic"``
      - ``"huggingface"``
+     - ``"mistral"``
    * - ``model``
      - ``"claude-haiku-5-5"``
      - ``"deepseek-ai/DeepSeek-V4.1-Flash:fastest"``
+     - ``"mistral-small-2603"``
    * - ``reasoning_effort``
      - ``"none"``
      - Remove this line
+     - ``"none"``
    * - ``max_tokens``
      - ``150``
      - ``1000``
+     - ``150``
 
 Third, add a function above ``run()``:
 

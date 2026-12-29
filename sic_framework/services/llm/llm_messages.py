@@ -41,14 +41,15 @@ class LLMConf(SICConfMessage):
         :param return_usage_data: Boolean flag to output usage data
         :param response_format: Optional OpenAI response_format dict used as a default
         :param provider: Where requests go: 'local' (a server that the machine running the service knows),
-                         'openai', 'anthropic', 'nebula', 'nebula-try' (for a trial account), 'huggingface' or
-                         'custom' (the server in base_url)
+                         'openai', 'anthropic', 'nebula', 'nebula-try' (for a trial account), 'huggingface',
+                         'mistral', 'mistral-eu' (processes requests in Europe) or 'custom' (the server in base_url)
         :param base_url: Address of an OpenAI-compatible server. Only for the 'custom' provider.
         :param extra_body: Model-specific options passed to the server as-is,
                            for example {"chat_template_kwargs": {"enable_thinking": False}}
         :param reasoning_effort: How much a reasoning model reasons before it answers, for example 'none', 'low' or
                                  'medium'. The possible values depend on the model. None uses its default.
-                                 'none' turns reasoning off for 'openai' and 'anthropic', if the model allows that.
+                                 'none' turns reasoning off for 'openai', 'anthropic' and 'mistral', if the model
+                                 allows that.
         :param cache_prompt: True lets Anthropic remember the start of the prompt for the next request. Only the
                              'anthropic' provider uses this. Other servers decide themselves what they remember.
         """

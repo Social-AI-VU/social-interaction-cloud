@@ -62,6 +62,21 @@ PROVIDERS = {
         "key_required": True,
         "stream_usage": True,
     },
+    "mistral": {
+        "base_url": "https://api.mistral.ai/v1",
+        "api_key_env": "MISTRAL_API_KEY",
+        "api_key_conf": True,
+        "key_required": True,
+        "stream_usage": True,
+    },
+    # Processes requests in the EU and EFTA countries only. Its models and prices differ
+    "mistral-eu": {
+        "base_url": "https://api.eu.mistral.ai/v1",
+        "api_key_env": "MISTRAL_API_KEY",
+        "api_key_conf": True,
+        "key_required": True,
+        "stream_usage": True,
+    },
     "custom": {
         "base_url_conf": True,
         "api_key_conf": True,
