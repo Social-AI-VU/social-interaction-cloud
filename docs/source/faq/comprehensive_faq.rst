@@ -357,8 +357,12 @@ Webcam output is flipped
 
    **Solution:**
 
-   Try adding the following line to the code:
+   If the image is upside down, update SIC. SIC 2.6.0 and older turn images upside down when TurboJPEG does not work.
+   Remove code that you added to turn the image back.
+
+   If the image is mirrored, or your camera is mounted upside down, change the ``flip`` parameter of the camera:
 
    .. code-block:: python
 
-      img = cv2.flip(img, 0)
+      # None: do not flip, 1: mirror, 0: upside down, -1: both
+      conf = DesktopCameraConf(flip=1)

@@ -122,5 +122,5 @@ Run the demo file `demo_desktop_camera_facedetection.py <https://github.com/Soci
       cd demos/desktop  
       python demo_desktop_camera_facedetection.py  
 
-If all goes well, a display should pop up showing a bounding box around the detected face! If the image appears upside down, go to line 34 in ``demo_desktop_camera_facedetection.py`` and change the ``flip parameter`` to -1.
+If all goes well, a display should pop up showing a bounding box around the detected face! If the image is upside down, update SIC. SIC 2.6.0 and older do this when TurboJPEG does not work.
 To understand how this example works, see the comments in the code. Next, we'll cover using a service that requires an API key.

@@ -326,11 +326,13 @@ To start the camera demo from the terminal, use the following commands.
 If all goes well, a display should pop up showing you the camera output from your webcam!
 
 .. note::
-   If the camera output is flipped, change the ``flip`` parameter in the ``DesktopCameraConf`` from -1 to 1:
+   The demo mirrors the image. To turn that off, change the ``flip`` parameter in the ``DesktopCameraConf`` to ``None``:
 
    .. code-block:: python
 
-      conf = DesktopCameraConf(fx=1.0, fy=1.0, flip=1)  
+      conf = DesktopCameraConf(fx=1.0, fy=1.0, flip=None)
+
+   If the image is upside down, update SIC. SIC 2.6.0 and older do this when TurboJPEG does not work.
 
 
 And you should get the following output:
