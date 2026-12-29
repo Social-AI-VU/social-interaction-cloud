@@ -1,0 +1,109 @@
+"""Check that programs with a local device stop quickly and without errors, on an owned, temporary Redis server."""
+
+import os
+from pathlib import Path
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+import uuid
+
+import redis
+
+REPOSITORY = Path(__file__).resolve().parents[1]
+
+# It needs a process of its own, because SICApplication ends its process. The fake sounddevice makes it work on a
+# computer without audio.
+PROGRAM = """
+import sys
+import time
+from unittest.mock import MagicMock
+
+sounddevice = sys.modules["sounddevice"] = MagicMock()
+sounddevice.RawOutputStream.return_value.close.side_effect = lambda: print("STREAM CLOSED", flush=True)
+
+from sic_framework.devices.{module} import {device}
+
+
+def main():
+    # A local variable, because SICApplication must also stop a device that the program no longer uses
+    device = {device}()
+    device.{component}
+    print("STOPPING {{}}".format(time.time()), flush=True)
+    sys.exit()
+
+
+main()
+"""
+
+
+class LocalDeviceExitTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        executable = os.environ.get("SIC_TEST_REDIS_EXECUTABLE") or shutil.which("redis-server")
+        if not executable:
+            raise unittest.SkipTest("Set SIC_TEST_REDIS_EXECUTABLE or install redis-server to run integration tests")
+        folder = tempfile.TemporaryDirectory(prefix="sic-device-exit-tests-")
+        cls.addClassCleanup(folder.cleanup)
+        # Select an unused port and never attach to an existing/shared server.
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        password = uuid.uuid4().hex
+        process = subprocess.Popen(
+            # The server picks its role from the name it was started with, so do not follow the symlink.
+            [str(Path(executable).absolute()), "--bind", "127.0.0.1", "--port", str(port), "--save", "",
+             "--appendonly", "no", "--requirepass", password],
+            cwd=folder.name,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        cls.addClassCleanup(process.wait, 10)
+        cls.addClassCleanup(process.terminate)
+
+        path = os.pathsep.join(filter(None, [str(REPOSITORY), os.environ.get("PYTHONPATH")]))
+        cls.environment = dict(os.environ, DB_IP="127.0.0.1", DB_PORT=str(port), DB_PASS=password, PYTHONPATH=path,
+                               PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
+        with redis.Redis(port=port, password=password, socket_connect_timeout=0.2) as client:
+            for _ in range(50):
+                try:
+                    client.ping()
+                    return
+                except redis.exceptions.RedisError:
+                    time.sleep(0.1)
+        raise RuntimeError("Temporary Redis did not become ready")
+
+    def check_exit(self, **program):
+        result = subprocess.run(
+            [sys.executable, "-c", PROGRAM.format(**program)], env=self.environment,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", timeout=60,
+        )
+        end = time.time()
+
+        self.assertEqual(0, result.returncode, result.stdout)
+        begin = re.search(r"STOPPING ([\d.]+)", result.stdout)
+        self.assertIsNotNone(begin, result.stdout)
+        output = result.stdout[begin.end():]
+        self.assertNotRegex(output, "WARNING|ERROR|CRITICAL|Traceback")
+        # One request without an answer already takes 5 seconds
+        self.assertLess(end - float(begin.group(1)), 4, output)
+        # The application stops everything itself. A manager that ends the process prevents that.
+        self.assertIn("All components stopped", output)
+        self.assertIn("Stopping device " + program["device"], output)
+        self.assertRegex(output, "Component .* stopped successfully")
+        return output
+
+    def test_desktop(self):
+        output = self.check_exit(module="desktop", device="Desktop", component="speakers")
+        self.assertIn("STREAM CLOSED", output)
+
+    def test_nao_stub(self):
+        self.check_exit(module="nao_stub", device="NaoStub", component="motion")
+
+
+if __name__ == "__main__":
+    unittest.main()

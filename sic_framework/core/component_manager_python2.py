@@ -102,7 +102,8 @@ class SICComponentManager(object):
     :type component_classes: list
     :param auto_serve: Whether to automatically start serving requests.
     :type auto_serve: bool
-    :param hosted: Set by a host process that runs several managers and owns signals, shutdown and exit.
+    :param hosted: Set when the process that runs this manager owns signals, shutdown and exit, such as the
+                   local node or an application with a Desktop device. That process must stop the manager.
                    A hosted manager never ends the process and ignores remote stop-server requests.
     :type hosted: bool
     """

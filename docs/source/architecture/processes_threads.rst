@@ -66,3 +66,18 @@ Shutdown Process
 .. image:: /_static/app_shutdown_process.drawio.svg
    :alt: Application Shutdown Process
    :align: center
+
+``SICApplication`` stops everything when the program ends, with ``app.shutdown()``, ``sys.exit()`` or Ctrl+C. For each
+device it first stops the components and then calls ``stop_device()``.
+
+**Local devices**
+    - The Component Manager of a local device, such as Desktop, runs inside the application
+    - It is created with ``hosted=True``, so that it does not stop by itself or end the process
+    - The device must stop its manager in ``stop_device()``
+
+**Components**
+    - ``stop()`` waits until ``_stopped`` is set and the current requests and messages are finished. Then it calls ``_cleanup()``
+    - If this takes longer than ``COMPONENT_STOP_TIMEOUT``, ``_cleanup()`` is skipped and a warning is logged
+    - Sensors and services set ``_stopped`` when their loop ends
+    - Actuators usually have no loop and stop at once. An actuator that runs a loop in its own thread must set
+      ``HAS_OWN_LOOP = True`` on the class, check ``_signal_to_stop`` in the loop and set ``_stopped`` when the loop ends

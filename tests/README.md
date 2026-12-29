@@ -17,6 +17,7 @@ pip install -e ".[test]"
 | Test files | What they check | Needs |
 | --- | --- | --- |
 | `test_component_*.py`, `test_sic_application_shared_state.py` | Starting, stopping and shared state of components and applications | |
+| `test_local_device_exit.py` | Programs with a Desktop or NaoStub stop quickly and without errors | Redis |
 | `test_service_*.py` | How services process messages and what they log | `voice-detection` for one test |
 | `test_device_reservation.py` | Who may use a robot when several people share a Redis server | |
 | `test_zip_repository.py` | Which files are copied to a robot with `test_repo`, so that keys are not | |

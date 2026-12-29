@@ -108,6 +108,9 @@ class PandaJointsRecording(SICMessage):
 
 
 class FrankaMotionRecorderActuator(SICActuator):
+    # record_motion() sets _stopped when it ends
+    HAS_OWN_LOOP = True
+
     def __init__(self, *args, **kwargs):
         super(FrankaMotionRecorderActuator, self).__init__(*args, **kwargs)
         self.panda = panda_py.Panda("172.16.0.2")
