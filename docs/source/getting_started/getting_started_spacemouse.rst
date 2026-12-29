@@ -42,11 +42,11 @@ The steps are as follows:
 Verification/Usage
 ----------------------------
 
-To test the installation, use the utility script in ``sic_applications``.
+To test the installation, use the utility script in ``sic-demos``.
 Plug in the SpaceMouse and run:
 
 .. code-block:: bash
 
-    python sic_applications/utils/spacemouse_test.py
+    python sic-demos/utils/spacemouse_test.py
 
 If this script prints changing ``x``, ``y``, and ``z`` values while you move the device, the setup is working.

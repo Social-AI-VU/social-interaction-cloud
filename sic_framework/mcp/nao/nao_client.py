@@ -53,9 +53,9 @@ def build_google_stt_conf(
 
 def nao_mcp_session_log_dir(*, caller_file: str) -> str:
     """
-    Default SIC log directory for NAO MCP demo clients (under sic_applications/logs/mcp).
+    Default SIC log directory for NAO MCP demo clients (under logs/mcp in sic-demos).
     """
-    # demos/mcp/*.py -> sic_applications/logs/mcp (three parents up from the demo file).
+    # demos/mcp/*.py -> sic-demos/logs/mcp (three parents up from the demo file).
     root = Path(caller_file).resolve().parent.parent.parent
     log_dir = root / "logs" / "mcp"
     log_dir.mkdir(parents=True, exist_ok=True)

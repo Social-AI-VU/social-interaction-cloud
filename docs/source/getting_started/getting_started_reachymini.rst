@@ -44,7 +44,7 @@ IP addresses of the Reachy Minis are found on the bottom of the robot.
 Reachy Mini control
 -----------------------------
 
-For adjusting settings on the Reachy Mini, run `sic_applications\demos\reachy_mini\demo_reachy_mini_settings.py <https://github.com/Social-AI-VU/sic_applications/blob/main/demos/reachy_mini/demo_reachy_mini_settings.py>`_. It can be used for setting the volume and putting the robot into rest position. The robot should always be in rest position when idle.
+For adjusting settings on the Reachy Mini, run `demo_reachy_mini_settings.py <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/reachy_mini/demo_reachy_mini_settings.py>`_. It can be used for setting the volume and putting the robot into rest position. The robot should always be in rest position when idle.
 
 Reachy Mini LED eyes
 -----------------------------
