@@ -189,8 +189,8 @@ To enable communication between all your devices, we have to start Redis server.
    
       # Start Redis Stack with persistence, RedisInsight GUI, and password protection
       docker run -d --name redis-stack \
-        -p 6379:6379 \
-        -p 8001:8001 \
+        -p 127.0.0.1:6379:6379 \
+        -p 127.0.0.1:8001:8001 \
         -e REDIS_ARGS="--requirepass changemeplease" \
         -v redis-stack-data:/data \
         redis/redis-stack:latest
@@ -286,7 +286,7 @@ To enable communication between all your devices, we have to start Redis server.
 
    If you encounter the error *Could not create server TCP listening socket \*\:6379\: bind: Address already in use.*, it means that port 6379 is already in use, probably by a previous instance of the Redis server that is still running in the background. You can either leave it as it is because it means that there is already a Redis server running, or if you really want to kill it and restart the server, find the PID and kill the program.
  
-*Could not connect to redis at xxx.xxx.xxx.xxx*: If you have a problem connecting to the Redis server, even after running it in another terminal, it could be that your firewall is blocking communication from the robot. Please turn off your firewall to allow the robot to connect to the Redis server.
+*Could not connect to redis at xxx.xxx.xxx.xxx*: If you have a problem connecting to the Redis server, even after running it in another terminal, see :doc:`../architecture/connection_settings`. To use a robot, you must start Redis in another way. See :ref:`redis-with-a-robot`.
 
 **Step 2: running an application**
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

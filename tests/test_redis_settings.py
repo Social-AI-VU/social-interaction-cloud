@@ -121,25 +121,59 @@ class ComposeTests(SettingsTestCase):
 
 
 class RunRedisTests(SettingsTestCase):
-    def test_another_password_does_not_replace_a_container_with_data(self):
+    def run_redis(self, container, **options):
+        """Get the Docker commands that run-redis starts when there is a container, or None if there is not."""
         from sic_framework.services.datastore import redis_datastore
 
-        os.environ["DB_PASS"] = "new-secret"
-        ports = {"6379/tcp": [{"HostPort": "6379"}], "8001/tcp": [{"HostPort": "8001"}]}
-        container = {
-            "Config": {"Image": "image", "Env": ["REDIS_ARGS=--requirepass old-secret"]},
-            "NetworkSettings": {"Ports": ports},
-        }
         with patch.object(redis_datastore.shutil, "which", return_value="docker"), \
-                patch.object(redis_datastore, "_docker_inspect_running", return_value=True), \
+                patch.object(redis_datastore, "_docker_inspect_running", return_value=container and True), \
                 patch.object(redis_datastore, "_docker_inspect_config", return_value=container), \
+                patch.object(redis_datastore, "_wait_for_tcp"), \
                 patch.object(redis_datastore.subprocess, "run") as run:
-            with self.assertRaisesRegex(RuntimeError, "another password") as caught:
-                redis_datastore.ensure_redis_stack_container("name", 6379, 8001, None, None, None, image="image")
+            run.return_value.returncode = 0
+            self.docker = run
+            redis_datastore.ensure_redis_stack_container(
+                "name", 6379, 8001, None, None, None, image="image", **options
+            )
+        return [call.args[0] for call in run.call_args_list]
+
+    def container(self, address, password="changemeplease"):
+        return {
+            "Config": {"Image": "image", "Env": ["REDIS_ARGS=--requirepass " + password]},
+            "HostConfig": {"PortBindings": {
+                "6379/tcp": [{"HostIp": address, "HostPort": "6379"}],
+                "8001/tcp": [{"HostIp": address, "HostPort": "8001"}],
+            }},
+        }
+
+    def assert_nothing_changed(self):
+        self.assertEqual(["version"], [call.args[0][1] for call in self.docker.call_args_list])
+
+    def test_another_password_does_not_replace_a_container_with_data(self):
+        os.environ["DB_PASS"] = "new-secret"
+
+        with self.assertRaisesRegex(RuntimeError, "another password") as caught:
+            self.run_redis(self.container("127.0.0.1", "old-secret"))
 
         self.assertNotIn("secret", str(caught.exception))
-        commands_run = [call.args[0][1] for call in run.call_args_list]
-        self.assertEqual(["version"], commands_run)
+        self.assert_nothing_changed()
+
+    def test_a_new_container_is_only_open_to_the_network_when_asked(self):
+        for options, ports in (
+            ({}, ["127.0.0.1:6379:6379", "127.0.0.1:8001:8001"]),
+            ({"expose_to_network": True}, ["6379:6379", "8001:8001"]),
+        ):
+            with self.subTest(options):
+                command = self.run_redis(None, **options)[-1]
+                self.assertEqual(ports, [command[i + 1] for i, part in enumerate(command) if part == "-p"])
+
+    def test_another_exposure_does_not_replace_a_container_with_data(self):
+        self.run_redis(self.container(""))
+        self.assert_nothing_changed()
+
+        with self.assertRaisesRegex(RuntimeError, "only accepts connections from this computer"):
+            self.run_redis(self.container("127.0.0.1"), expose_to_network=True)
+        self.assert_nothing_changed()
 
 
 class ConnectionTests(SettingsTestCase):
