@@ -24,7 +24,7 @@ def draw_bbox_on_image(bbox, img, color=(0, 255, 0)):
         label += "id: {} ".format(bbox.identifier)
 
     if bbox.confidence is not None:
-        label += "conf: {}".format(bbox.confidence)
+        label += "conf: {:.2f}".format(bbox.confidence)
 
     if len(label):
         cv2.putText(

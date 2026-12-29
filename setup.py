@@ -5,7 +5,7 @@ import sys
 # Basic (bare minimum) requirements for local machine
 requirements = [
     "numpy",
-    "opencv-python",
+    "opencv-python>=4.8.1.78",  # the oldest version tested with the face detection model
     "paramiko",
     "Pillow",
     "sounddevice",
@@ -173,7 +173,8 @@ setup(
             "docker/**",
         ],
         "sic_framework.services.face_detection": [
-            "haarcascade_frontalface_default.xml",
+            "face_detection_yunet_2026may.onnx",
+            "face_detection_yunet_LICENSE.txt",
         ],
         "lib.libturbojpeg.lib32": [
             "libturbojpeg.so.0",

@@ -19,7 +19,7 @@ The social interaction cloud has many components available for you to speed up c
      - `demo_desktop_microphone_dialogflow.py <https://github.com/Social-AI-VU/sic_applications/blob/main/demos/desktop/demo_desktop_microphone_dialogflow.py>`_ or `demo_nao_dialogflow <https://github.com/Social-AI-VU/sic_applications/blob/main/demos/nao/demo_nao_dialogflow.py>`_
      - ``pip install social-interaction-cloud[dialogflow]``
      -  
-   * - **Face detection** using OpenCV's cascading classifier, which is very fast and can run on a laptop CPU
+   * - **Face detection** using OpenCV and the YuNet model, which is fast and can run on a laptop CPU. Use ``FaceDetectionConf`` to set the minimum size of a face
      - ``run-face-detection``
      - `face_detection <https://github.com/Social-AI-VU/social-interaction-cloud/blob/main/sic_framework/services/face_detection/face_detection.py>`_ 
      - `demo_desktop_camera_facedetection.py <https://github.com/Social-AI-VU/sic_applications/blob/main/demos/desktop/demo_desktop_camera_facedetection.py>`_ 
