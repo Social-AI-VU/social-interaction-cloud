@@ -19,6 +19,8 @@ NO_KEY = "EMPTY"
 #   api_key_conf:  True if the application may give the key in its configuration.
 #   key_required:  True if the service must not start without a key.
 #   token_limit:   name of the setting that limits the length of an answer, "max_tokens" by default.
+#   no_reasoning_models: start of the names of the models that can turn reasoning off. The effort "none" gives an error
+#                  for all others. Only needed if the server accepts "none" but then uses another effort.
 #   stream_usage:  True if the server can send the number of tokens at the end of a stream.
 PROVIDERS = {
     "local": {
@@ -41,6 +43,16 @@ PROVIDERS = {
         "api_key_env": "ANTHROPIC_API_KEY",
         "api_key_conf": True,
         "key_required": True,
+    },
+    # The Gemini models
+    "google": {
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "api_key_env": "GEMINI_API_KEY",
+        "api_key_conf": True,
+        "key_required": True,
+        # For Gemini 3 and 4, Google changes "none" to "minimal" without telling, and some of them then still reason
+        "no_reasoning_models": ("gemini-2.5", "gemma-"),
+        "stream_usage": True,
     },
     "nebula": {
         "base_url": "https://pro.nebula.cs.vu.nl/api/",

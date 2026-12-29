@@ -55,6 +55,7 @@ class OpenAIAdapter(LLMAdapter):
         self.client.default_headers
 
     def build_arguments(self, messages, settings):
+        self._check_no_reasoning(settings)
         arguments = {
             "model": settings["model"],
             "messages": messages,
@@ -66,6 +67,17 @@ class OpenAIAdapter(LLMAdapter):
         }
         # Leave out what is not set, because a server can reject a setting that is empty
         return {name: value for name, value in arguments.items() if value is not None}
+
+    def _check_no_reasoning(self, settings):
+        """Refuse the effort "none" if the server would silently use another one. In a study you must know that."""
+        models = self.provider_settings.get("no_reasoning_models")
+        if models is None or settings["reasoning_effort"] != "none":
+            return
+        # Google lists its models as models/NAME, and accepts the name with and without that
+        if not settings["model"].split("/")[-1].startswith(models):
+            raise NoAnswerError(
+                "The server does not turn reasoning off for this model. Use reasoning_effort 'minimal' or 'low'"
+            )
 
     def create(self, **arguments):
         response = self.client.chat.completions.create(**arguments)
@@ -101,3 +113,12 @@ class OpenAIAdapter(LLMAdapter):
 
     def count_cached_tokens(self, usage):
         return getattr(getattr(usage, "prompt_tokens_details", None), "cached_tokens", None)
+
+    def describe_error(self, error):
+        # Google puts its error in a list. The client cannot read that, and then only gives the status code.
+        body = getattr(error, "body", None)
+        if isinstance(body, list) and body and isinstance(body[0], dict):
+            details = body[0].get("error")
+            if isinstance(details, dict) and details.get("message"):
+                return "{} - {}".format(error, details["message"])
+        return super().describe_error(error)

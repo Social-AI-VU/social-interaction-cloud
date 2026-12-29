@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 try:
-    from openai import APIConnectionError, AuthenticationError
+    from openai import APIConnectionError, AuthenticationError, BadRequestError
 except ImportError as e:  # pragma: no cover
     raise unittest.SkipTest("llm extra not installed: {}".format(e))
 
@@ -216,6 +216,26 @@ class LLMServiceTests(unittest.TestCase):
                 self.assertTrue(reply.error)
                 if failure is refused:
                     self.assertNotIn("wxyz", reply.error + str(llm.logger.mock_calls))
+
+    def test_the_reason_of_an_error_in_a_list_reaches_the_application(self):
+        # Google sends its errors like this, and the client then only gives the status code
+        body = [{"error": {"code": 400, "message": "Unknown model", "status": "INVALID_ARGUMENT"}}]
+        response = httpx.Response(400, json=body, request=httpx.Request("POST", "http://x/v1"))
+        self.create.side_effect = BadRequestError("Error code: 400", response=response, body=body)
+        llm = self.make_component(LLMComponent, LLMConf("key", "a-model", provider="google"))
+
+        self.assertIn("Unknown model", llm.on_request(LLMRequest("Hi")).error)
+
+    def test_google_does_not_silently_replace_the_effort_none(self):
+        # Google accepts "none" for every model, but uses "minimal" for the newer ones
+        llm = self.make_component(LLMComponent, LLMConf("key", provider="google", reasoning_effort="none"))
+        for model in ("gemini-helium", "models/gemini-helium"):
+            reply = llm.on_request(LLMRequest("Hi", model=model, reasoning_effort="none"))
+            self.assertIn("minimal", reply.error)
+        self.create.assert_not_called()
+
+        llm.on_request(LLMRequest("Hi", model="models/gemma-4-26b-a4b-it", reasoning_effort="none"))
+        self.assertEqual(self.create.call_args.kwargs["reasoning_effort"], "none")
 
     def test_a_broken_stream_ends_with_the_text_so_far_and_an_error(self):
         def broken_stream():

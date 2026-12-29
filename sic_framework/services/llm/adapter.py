@@ -90,5 +90,9 @@ class LLMAdapter:
         """Read how much of the prompt came from the cache. None if the server does not tell, which is not 0."""
         raise NotImplementedError
 
+    def describe_error(self, error):
+        """Return the reason of one of the request_errors as text."""
+        return str(error)
+
     def close(self):
         self.client.close()

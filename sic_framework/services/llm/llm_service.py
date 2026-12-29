@@ -355,7 +355,7 @@ class LLMComponent(SICService):
             reason = "The server does not accept the key"
         else:
             # An error page can be long
-            reason = " ".join(str(error).split())[:300]
+            reason = " ".join(self.adapter.describe_error(error).split())[:300]
             reason = reason.replace(self.adapter.api_key, "<key>")
         text = "{}: {}".format(type(error).__name__, reason)
         self.logger.error("The language model gave no complete answer. {}".format(text))
