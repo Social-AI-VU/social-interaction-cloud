@@ -22,6 +22,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from werkzeug.serving import make_server
 
 from sic_framework import SICComponentManager
+from sic_framework.core.commands import service_command
 from sic_framework.core.service_python2 import SICService
 from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import SICConfMessage, SICMessage
@@ -656,6 +657,7 @@ class Webserver(SICConnector):
     component_group = "Webserver"
 
 
+@service_command
 def main():
     SICComponentManager([WebserverComponent], component_group="Webserver")
 

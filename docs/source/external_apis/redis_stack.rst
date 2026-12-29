@@ -21,21 +21,20 @@ the datastore service:
 
    run-redis --data-dir /path/to/your/data
 
-Redis keeps its data in the folder after ``--data-dir``. Use ``run-redis --help`` to see the other options.
+Redis keeps its data in the folder after ``--data-dir``. Do you have your own password in ``conf/.env``? Then add
+``--env-file conf/.env``, and a new container gets that password. Use ``run-redis --help`` to see the other options.
 
 Start it yourself
 -----------------
 
 .. code-block:: bash
 
-   docker run -d --name redis-stack -p 6379:6379 -p 8001:8001 -e REDIS_ARGS="--requirepass changemeplease" -v redis-stack-data:/data redis/redis-stack:latest
+   docker run -d --name redis-stack -p 127.0.0.1:6379:6379 -p 127.0.0.1:8001:8001 -e REDIS_ARGS="--requirepass changemeplease" -v redis-stack-data:/data redis/redis-stack:latest
 
 Then start the service with ``run-redis --skip-docker``.
 
-.. warning::
-
-   Other computers in your network can reach this Redis, and the default password is public. Only use it on a network that
-   you trust.
+With both ways, only your own computer can connect to Redis Stack. To use it with a robot, see
+:doc:`../architecture/connection_settings`.
 
 Look at your data
 -----------------

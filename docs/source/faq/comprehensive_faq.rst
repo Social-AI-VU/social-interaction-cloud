@@ -56,18 +56,19 @@ Could not connect to Redis server
 
 .. toggle::
 
-   **Problem:** Your application cannot connect to Redis. It can wait for up to a minute, and then show ``TLS required``,
-   ``Connection refused`` or ``Could not connect to redis``.
+   **Problem:** Your application or service stops with ``Cannot connect to Redis at ...``.
 
-   **Solution:**
+   **Solution:** The error message tells the likely cause. :doc:`../architecture/connection_settings` explains each message.
 
    1. Check that Redis runs in another terminal. See step 3 of :doc:`../tutorials/1_installation`.
    2. Check ``DB_IP`` in ``conf/.env`` of your project. It is ``127.0.0.1`` when Redis runs on the same computer.
    3. Does the application on your computer work, but can a robot not connect? Then check two things:
 
-      - Redis must accept connections from the network. In ``conf/redis/redis.conf``, ``bind 0.0.0.0`` allows them and
-        ``bind 127.0.0.1`` does not. Start Redis again after a change. Only do this on a network that you trust.
+      - Redis must accept connections from the network. Start it with
+        ``redis-server conf/redis/redis.conf --bind 0.0.0.0``. See :ref:`redis-with-a-robot`.
       - The firewall of your computer must allow connections to Redis on port 6379.
+
+   SIC 2.6.0 and older wait for up to a minute, and then show ``TLS required`` or ``Connection refused``.
 
    **Shared Redis / multiple clients:** If several machines use the same ``DB_IP``, SIC stores device reservations and data-stream metadata in Redis hashes. See :doc:`../architecture/redis_registries`.
 
@@ -79,7 +80,7 @@ Redis password is wrong
 
 .. toggle::
 
-   **Problem:** You see ``AuthenticationError: HELLO must be called with the client already authenticated``, or another
+   **Problem:** You see ``The password in DB_PASS is not the password of this Redis server``. SIC 2.6.0 and older show an
    ``AuthenticationError``.
 
    **Solution:** Use the same password in these two files, and start Redis again:
@@ -87,8 +88,8 @@ Redis password is wrong
    - ``DB_PASS`` in ``conf/.env``
    - ``requirepass`` in ``conf/redis/redis.conf``
 
-   The default password is ``changemeplease``. The demos and the ``run-*`` commands do not read another password from
-   ``conf/.env`` in time yet. Use the default password with them, on a network that you trust.
+   The default password is ``changemeplease``. If you use another one, start each service with the file too, for example
+   ``run-face-detection --env-file conf/.env``. The demos read the ``conf/.env`` in the folder of ``sic-demos``.
 
 
 Device already reserved (multi-client or shared Redis)
@@ -203,7 +204,7 @@ Windows WSL Connection Issues
 
       DB_IP="10.x.x.x"
 
-   3. You may need to define this in a file and manually load it using `load_dotenv()`.
+   3. You can also put this in ``conf/.env``. See :doc:`../architecture/connection_settings`.
 
 
 Animation wrong path format error
@@ -396,8 +397,12 @@ Webcam output is flipped
 
    **Solution:**
 
-   Try adding the following line to the code:
+   If the image is upside down, update SIC. SIC 2.6.0 and older turn images upside down when TurboJPEG does not work.
+   Remove code that you added to turn the image back.
+
+   If the image is mirrored, or your camera is mounted upside down, change the ``flip`` parameter of the camera:
 
    .. code-block:: python
 
-      img = cv2.flip(img, 0)
+      # None: do not flip, 1: mirror, 0: upside down, -1: both
+      conf = DesktopCameraConf(flip=1)

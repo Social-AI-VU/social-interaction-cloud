@@ -20,6 +20,7 @@ from silero_vad import (
 )
 
 from sic_framework import SICComponentManager, SICConfMessage
+from sic_framework.core.commands import service_command
 from sic_framework.core.service_python2 import SICService
 from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import AudioMessage, SICMessage
@@ -369,6 +370,7 @@ class VoiceDetection(SICConnector):
     component_group = "VoiceDetection"
 
 
+@service_command
 def main():
     """
     Run a ComponentManager that can start the Voice Detection Component.

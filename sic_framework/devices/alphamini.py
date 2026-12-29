@@ -89,7 +89,7 @@ class Alphamini(SICDeviceManager):
         :param mic_conf: Configuration for the microphone
         :param speaker_conf: Configuration for the speaker
         :param dev_test: If True, use the test environment (default: False)
-        :param test_repo: Path to the test repository (default: None)
+        :param test_repo: Path to the test repository (default: None). Only the files that are needed to install SIC are copied, so no keys in conf/.
         :param bypass_install: If True, skip the installation of SIC (default: False)
         :param sic_version: Version of SIC to install on the Alphamini (default: None,which uses the same version as your local environment.
 
@@ -655,8 +655,12 @@ EOF
             """.format(venv=venv_name)
         )
 
+    def _get_redis_host_for_device(self):
+        return self.redis_ip
+
     def _ensure_socat_bridge(self):
-        """Start a socat bridge so Redis on robot's 127.0.0.1:6379 tunnels to the host's Tailscale IP."""
+        """Start a socat bridge so the Redis port on the robot's 127.0.0.1 tunnels to the host's Tailscale IP."""
+        _, redis_port, redis_password = self.app.get_connected_redis_settings()
         # Get this host's Tailscale IP (the machine running SIC)
         ts_host_ip = utils.get_ip_adress()
         if not ts_host_ip.startswith("100."):
@@ -668,15 +672,19 @@ EOF
 
         # Start socat in its own thread (same pattern as tailscaled / SIC)
         self.ssh_command(
-            "socat TCP4-LISTEN:6379,bind=127.0.0.1,reuseaddr,fork "
-            "SOCKS5:127.0.0.1:{ts_host_ip}:6379,socksport=1055".format(ts_host_ip=ts_host_ip),
+            "socat TCP4-LISTEN:{port},bind=127.0.0.1,reuseaddr,fork "
+            "SOCKS5:127.0.0.1:{ts_host_ip}:{port},socksport=1055".format(ts_host_ip=ts_host_ip, port=redis_port),
             create_thread=True, get_pty=False
         )
 
-        # Verify bridge works end-to-end with a Redis ping
+        # Verify bridge works end-to-end with a Redis ping. The password is sent with its length, so that it can
+        # contain spaces and quotes, and through the standard input, so that it is not logged.
+        ping = "*2\r\n$4\r\nAUTH\r\n${}\r\n{}\r\nPING\r\n".format(
+            len(redis_password.encode("utf-8")), redis_password
+        )
         for i in range(5):
             _, stdout, _, _ = self.ssh_command(
-                "(printf 'AUTH changemeplease\\r\\nPING\\r\\n'; sleep 1) | nc 127.0.0.1 6379"
+                "(cat; sleep 1) | nc 127.0.0.1 {}".format(redis_port), stdin_text=ping
             )
             if "PONG" in stdout.read().decode():
                 self.logger.info("Socat Redis bridge verified")
@@ -705,7 +713,7 @@ EOF
         - if test_venv exists but a new repo has been passed in:
         
           1. uninstall old version of social-interaction-cloud on Alphamini
-          2. zip the provided repo
+          2. zip the parts of the provided repo that are needed to install it
           3. scp zip file over to alphamini, to 'sic_to_test' folder
           4. unzip repo and install
           
@@ -761,7 +769,7 @@ EOF
             Install the new repo on Alphamini
             """
             self.logger.info("Zipping up dev repo")
-            zipped_path = utils.zip_directory(self.test_repo)
+            zipped_path = utils.zip_sic_repository(self.test_repo)
 
             # get the basename of the repo
             repo_name = os.path.basename(self.test_repo)
@@ -924,6 +932,9 @@ EOF
                 + self.start_cmd
             )
 
+        redis_environment, start_stdin = self._get_redis_environment()
+        self.start_cmd = redis_environment + self.start_cmd
+
         # Inject USE_TAILSCALE for this session only (non-persistent)
         if use_tailscale:
             self.start_cmd = "export USE_TAILSCALE=1; " + self.start_cmd
@@ -931,7 +942,7 @@ EOF
         self.logger.info("starting SIC on alphamini")
 
         # start alphamini
-        self.ssh_command(self.start_cmd, create_thread=True, get_pty=False)
+        self.ssh_command(self.start_cmd, create_thread=True, stdin_text=start_stdin, get_pty=False)
 
         self.logger.info("Pinging ComponentManager on Alphamini")
 
@@ -955,7 +966,8 @@ EOF
                 )
         else:
             raise DeviceExecutionError(
-                "Could not start SIC on remote device\nSee SIC logs for details"
+                "Could not start SIC on remote device\nSee SIC logs for details. "
+                "If the robot cannot connect to Redis, check the firewall of the computer that runs Redis"
             )
 
     def __del__(self):

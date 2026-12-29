@@ -17,6 +17,7 @@ from sic_framework.core.exceptions import (
     DeviceAuthError,
 )
 from sic_framework.core.sic_application import SICApplication
+from sic_framework.core.sic_redis import DEFAULT_PASSWORD, DEFAULT_PORT, check_network_address, is_this_computer
 
 
 class SICLibrary(object):
@@ -90,6 +91,10 @@ class SICDeviceManager(object):
             name="{}DeviceManager".format(self.__class__.__name__), client_id=self._client_id, redis=self._redis
         )
 
+        if username is not None:
+            # SIC will run on the device itself. Check this first, before anything changes on the device.
+            self._check_redis_for_device()
+
         try:
             self.set_reservation()
         except Exception as e:
@@ -160,6 +165,52 @@ class SICDeviceManager(object):
         # register device with the sic application
         self.app.register_device(self)
 
+    def _get_redis_host_for_device(self):
+        """
+        Get the address at which the device can find Redis.
+
+        :return: The host of the connection of the application, or the address of this computer if Redis runs here.
+        :rtype: str
+        """
+        host = self.app.get_connected_redis_settings()[0]
+        return utils.get_ip_adress() if is_this_computer(host) else host
+
+    def _check_redis_for_device(self):
+        """
+        Check that Redis on this computer accepts connections from the network, and warn about the default password.
+
+        :raises SICRedisConnectionError: If the device cannot reach Redis. The message says how to start Redis.
+        """
+        host, port, _ = self.app.get_connected_redis_settings()
+        if is_this_computer(host):
+            device_host = self._get_redis_host_for_device()
+            if is_this_computer(device_host):
+                # AlphaMini with Tailscale: a bridge on the robot connects to the address of this computer
+                device_host = utils.get_ip_adress()
+            check_network_address(device_host, port)
+        self.app.warn_about_default_password()
+
+    def _get_redis_environment(self):
+        """
+        Get what a device needs to use the same Redis port and password as the application.
+
+        They are environment variables, because every version of SIC on the device since 2.2.3 reads them. The
+        password goes through the standard input, because commands are logged and visible in the list of processes.
+        Default values are left out.
+
+        :return: Commands to put before the start command, and the text for the standard input or None.
+        :rtype: tuple[str, str]
+        """
+        _, port, password = self.app.get_connected_redis_settings()
+        commands = ""
+        stdin_text = None
+        if port != DEFAULT_PORT:
+            commands += "export DB_PORT={};\n".format(port)
+        if password != DEFAULT_PASSWORD:
+            commands += "IFS= read -r DB_PASS; export DB_PASS;\n"
+            stdin_text = password + "\n"
+        return commands, stdin_text
+
     def set_reservation(self):
         """
         Set a reservation for the device to prevent other users from using it.
@@ -170,21 +221,20 @@ class SICDeviceManager(object):
         if self.device_ip == "localhost" or self.device_ip == "127.0.0.1":
             return True
         
-        existing_reservation = self._redis.get_reservation(self.device_ip)
-        if existing_reservation is not None:
+        # the client ID who has reserved the device, or None
+        other_client_id = self._redis.get_reservation(self.device_ip)
+        if other_client_id == self._client_id:
+            # no need to reserve the device again
+            self.logger.info("Device {} is already reserved by this client".format(self.device_ip))
+            return True
+
+        if other_client_id is not None:
             self.logger.warning("Device {} is already reserved by another client".format(self.device_ip))
             self.logger.info("Checking if the other client is still connected...")
-
-            # get the client ID who has reserved the device
-            other_client_id = existing_reservation
             self.logger.debug("Other client ID: {}".format(other_client_id))
 
             # check if the other client is still connected
-            if other_client_id == self._client_id:
-                # no need to reserve the device again
-                self.logger.info("Device {} is already reserved by this client".format(self.device_ip))
-                return True
-            elif self._redis.ping_client(other_client_id) is False:
+            if self._redis.ping_client(other_client_id) is False:
                 self.logger.info("The other client is not connected to SIC, releasing the device")
                 self._redis.remove_client(other_client_id)
             else:
@@ -308,12 +358,14 @@ class SICDeviceManager(object):
         self.ssh.exec_command("rm ~/framework/sic_version_signature_*")
         self.ssh.exec_command("touch {}".format(framework_signature))
 
-    def ssh_command(self, command, create_thread=False, **kwargs):
+    def ssh_command(self, command, create_thread=False, stdin_text=None, **kwargs):
         """
         Executes the given command and logs any errors from the SSH session.
 
         Args:
-            command (str): command to run on ssh client
+            command (str): command to run on ssh client. It is logged, so it cannot contain a password
+            create_thread (bool): do not wait for the command, but watch it in a thread
+            stdin_text (str): text for the standard input of the command, such as a password. It is not logged
             **kwargs: Additional keyword arguments to pass to ssh.exec_command
                      (e.g., get_pty=False, timeout=30)
 
@@ -327,6 +379,11 @@ class SICDeviceManager(object):
         try:
             self.logger.debug("Executing command: {command}".format(command=command))
             stdin, stdout, stderr = self.ssh.exec_command(command, **kwargs)
+
+            if stdin_text is not None:
+                stdin.write(stdin_text)
+                stdin.flush()
+                stdin.channel.shutdown_write()
 
             if create_thread:
                 self.logger.debug("Creating thread to monitor remote command")

@@ -46,9 +46,8 @@ Open another terminal in the folder of your project, and activate the environmen
 
 **What you should see:** a window with your camera, and a box around your face. Press ``Ctrl+C`` in the terminal to stop.
 
-- No box? Look straight at the camera and come closer. The service skips faces that are smaller than 150 by 150 pixels.
-- Is the image upside down? Change ``flip=1`` in ``DesktopCameraConf`` to ``flip=-1``. Use ``flip=None`` for the image as the
-  camera gives it.
+- No box? Look straight at the camera and come closer. The service skips faces that are smaller than 110 by 150 pixels.
+- Is the image upside down? Update SIC with ``pip install --upgrade social-interaction-cloud``. SIC 2.6.0 and older can do this.
 
 How it works
 ------------
@@ -73,6 +72,14 @@ Most services need extra packages. For example, this installs the packages for l
    pip install --upgrade "social-interaction-cloud[llm]"
 
 Also add ``social-interaction-cloud[llm]`` to the ``requirements.txt`` of your project, so that others can install it too.
+
+Some services need a key or another setting. Put it in ``conf/.env`` of your project, and give that file to the service:
+
+.. code-block:: bash
+
+   run-llm --env-file conf/.env
+
+A service does not read ``conf/.env`` without this option. See :doc:`../architecture/connection_settings`.
 
 :doc:`How to use a service <../api/how_to_use_a_service>` lists the services, with their packages, commands and demos.
 

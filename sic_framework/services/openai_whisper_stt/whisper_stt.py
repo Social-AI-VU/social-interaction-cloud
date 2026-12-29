@@ -13,6 +13,7 @@ import speech_recognition as sr
 from openai import OpenAI
 
 from sic_framework import SICComponentManager, SICConfMessage
+from sic_framework.core.commands import service_command
 from sic_framework.core.service_python2 import SICService
 from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import AudioMessage, SICMessage, SICRequest
@@ -264,6 +265,7 @@ class SICWhisper(SICConnector):
     component_group = "Whisper"
 
 
+@service_command
 def main():
     """
     Run a ComponentManager that can start the OpenAI Whisper STT Component.

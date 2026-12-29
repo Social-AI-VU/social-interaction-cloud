@@ -125,7 +125,7 @@ These components are managed behind the scenes by:
 | LLM (Claude models of Anthropic, and all of the above) | Anthropic API | `pip install .[llm-anthropic]` |
 | LLM (OpenAI GPT), deprecated: use `[llm]` | OpenAI API | `pip install .[openai-gpt]` |
 | LLM (Nebula), deprecated: use `[llm]` | OpenAI-compatible API | `pip install .[nebula]` |
-| Face Detection | DNN / Haar Cascade | *(included by default)* |
+| Face Detection | YuNet (OpenCV) | *(included by default)* |
 | Object Detection | Ultralytics YOLO | `pip install .[object-detection]` |
 | Voice Activity Detection | PyTorch audio | `pip install .[voice-detection]` |
 | Echo Cancellation | LocalVQE | `pip install .[localvqe]` |
@@ -159,6 +159,8 @@ pip install "social-interaction-cloud[llm]"   # with the packages for a service
 ```
 
 You also need a running Redis. SIC reads its address and password from the environment variables `DB_IP` and `DB_PASS`. The template shows how to set them in `conf/.env`.
+
+An application loads this file with `load_env()`. A service loads it with `--env-file`, for example `run-llm --env-file conf/.env`. A robot must be able to reach Redis too. See [Connection settings](https://social-ai-vu.github.io/social-interaction-cloud/architecture/connection_settings.html).
 
 ### Run the demos
 
@@ -203,7 +205,7 @@ social-interaction-cloud/
     │   ├── elevenlabs_tts/         #   ElevenLabs Text-to-Speech
     │   ├── openai_whisper_stt/     #   Whisper Speech-to-Text
     │   ├── local_whisper_stt/      #   Local Whisper (faster-whisper/mlx)
-    │   ├── face_detection/         #   Face detection (DNN/Haar)
+    │   ├── face_detection/         #   Face detection (YuNet)
     │   ├── object_detection/       #   YOLO object detection
     │   ├── voice_detection/        #   Voice activity detection
     │   ├── streaming_sortformer/   #   Speaker diarization
@@ -306,6 +308,8 @@ run-sortformer              # Start SortFormer diarization
 run-local-whisper           # Start local Whisper STT
 run-nao-mcp                 # Start NAO MCP server
 ```
+
+Every command has the option `--env-file PATH`, to load settings and keys from a file such as `conf/.env`.
 
 ---
 

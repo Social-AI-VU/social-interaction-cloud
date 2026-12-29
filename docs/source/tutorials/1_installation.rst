@@ -112,9 +112,10 @@ make the camera faster.
 If it does not work
 -------------------
 
-- Nothing happens for up to a minute, and then you see ``TLS required`` or ``Connection refused``: see :ref:`faq-redis-connect`.
+- ``Cannot connect to Redis``: the message tells the likely cause. Usually Redis is not running yet. See :ref:`faq-redis-connect`.
 - ``Address already in use``: see :ref:`faq-redis-in-use`.
-- ``AuthenticationError``: see :ref:`faq-redis-password`.
+- ``The password in DB_PASS is not the password of this Redis server``: see :ref:`faq-redis-password`.
+- The image is upside down: update SIC with ``pip install --upgrade social-interaction-cloud``. SIC 2.6.0 and older can do this.
 - No window with your camera: see :ref:`faq-camera-not-showing`. On macOS, allow the terminal to use the camera, and start
   the application again.
 
@@ -122,12 +123,14 @@ Get the demos
 -------------
 
 The next tutorials use `sic-demos <https://github.com/Social-AI-VU/sic-demos>`_, a collection of examples for every
-robot and service. Clone it next to your project, not inside it. Start in the folder of your project:
+robot and service. Clone it next to your project, not inside it. The demos have their own file with settings, so make that too.
+Start in the folder of your project:
 
 .. code-block:: bash
 
    cd ..
    git clone https://github.com/Social-AI-VU/sic-demos.git
+   cp sic-demos/conf/.example_env sic-demos/conf/.env
 
 The demos can use the environment of your project, so you do not have to install SIC again.
 

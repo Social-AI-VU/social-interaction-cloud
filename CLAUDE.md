@@ -27,7 +27,7 @@ cd docs && make html
 
 Tests skip themselves when an extra or `redis-server` is missing. Check the number of skipped tests before you say that all tests pass. On Windows, set `SIC_TEST_REDIS_EXECUTABLE` to a `redis-server.exe`. See `tests/README.md`.
 
-Applications and services need Redis. The settings are `DB_IP`, `DB_PORT` and `DB_PASS`, by default `127.0.0.1`, `6379` and the password in `conf/redis/redis.conf`. Services are started with the `run-*` commands in `setup.py`.
+Applications and services need Redis. The settings are `DB_IP`, `DB_PORT` and `DB_PASS`, by default `127.0.0.1`, `6379` and the password in `conf/redis/redis.conf`. Services are started with the `run-*` commands in `setup.py`. They only load a settings file with `--env-file`. See `docs/source/architecture/connection_settings.rst`.
 
 ## Architecture
 
@@ -43,8 +43,8 @@ Application (SICApplication)
 ```
 
 - **Connector and component.** An application only uses the connector. The connector asks a component manager to start the component, and stops it again at the end. `component_class` and `component_group` connect the two. The group and the IP address form the channel of the manager, so the connector and the `SICComponentManager` must use the same `component_group`. If they differ, the connector waits until it times out.
-- **Devices.** `Nao`, `Pepper`, `Desktop` and others are device managers (`devices/device.py`). For a robot they install and start SIC over SSH. Their properties, such as `nao.mic`, return connectors.
-- **SICApplication** is shared by the whole process. It owns the Redis connection, the shutdown event and the cleanup of connectors and devices.
+- **Devices.** `Nao`, `Pepper`, `Desktop` and others are device managers (`devices/device.py`). For a robot they install and start SIC over SSH. Their properties, such as `nao.mic`, return connectors. The robot gets the port and password of Redis as environment variables. The password goes through the standard input of SSH, because `ssh_command()` logs its commands.
+- **SICApplication** is shared by the whole process. It owns the Redis connection, the shutdown event and the cleanup of connectors and devices. It connects at the first `get_redis_instance()`, usually by the first device or connector, and not in `__init__`. So `load_env()` can still set the address and password. Until then, the logger shows its messages without Redis.
 - **Messages and requests.** `send_message()` and `output_message()` send without waiting. `request()` waits for a reply from `on_request()`. If `on_request()` raises an error, it is logged and the reply is a `SICFailureMessage`.
 - **Services.** `SICService` waits until it has one message of every input type with about the same `_timestamp`, and then calls `execute()`. It uses only the newest message and drops older ones. Set `PROCESS_ALL_MESSAGES = True` for a service with one input that needs every message, such as audio.
 - **Stopping.** Release resources in `_cleanup()`, not in `stop()`. A component with its own loop must check `_signal_to_stop` and set `_stopped` when the loop ends. Otherwise `_cleanup()` is skipped.
@@ -63,7 +63,7 @@ Application (SICApplication)
 
 ## Adding a service
 
-1. Start from `services/templates/`. Make a folder in `services/` with the messages, the component, the connector and a `main()` that starts a `SICComponentManager`.
+1. Start from `services/templates/`. Make a folder in `services/` with the messages, the component, the connector and a `main()` that starts a `SICComponentManager`. Put `@service_command` from `core/commands.py` on `main()`, for `--env-file` and clear errors about Redis.
 2. Add an extra and a `run-*` command in `setup.py`.
 3. Add a Dockerfile in `sic_framework/docker/services/` if the service must run with Docker. Copy an existing one.
 4. Document it: see below.
@@ -84,7 +84,7 @@ A new sensor or actuator goes in the folder of its device in `devices/`. Add it 
 - Test as much as needed, but only commit tests that are worth keeping: they protect key functionality, or behavior whose failure would go unnoticed. Say in the pull request what else was checked.
 - GitHub runs all tests on every push and fails if one is skipped. If new tests need another extra, add it to the `test` extra in `setup.py` and to the table in `tests/README.md`.
 - Changes for a microphone, camera, robot or service with keys also need a live test. Give the user short steps: what to start, what to run, what to do and what a good result looks like. The demos in sic_applications are a good start.
-- To try unreleased code on a robot, use `Nao(ip, dev_test=True, test_repo=PATH_TO_THIS_REPOSITORY)`. `Pepper` has the same options. Without them, the robot installs a released version. This copies the whole folder to the robot, also untracked files such as `conf/.env`. Warn the user and use a copy without keys, in a folder that is also called `social-interaction-cloud`.
+- To try unreleased code on a robot, use `Nao(ip, dev_test=True, test_repo=PATH_TO_THIS_REPOSITORY)`. `Pepper` has the same options. Without them, the robot installs a released version. The folder must be called `social-interaction-cloud`. Only the files in `REPOSITORY_INSTALL_FILES` (`core/utils.py`) are copied, so that keys stay on the computer. If the installation needs another file, add it there.
 
 ## The application template
 

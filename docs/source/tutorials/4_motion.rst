@@ -20,15 +20,30 @@ Replace "XXX" with this IP address in the demo script.
     self.nao_ip = "XXX"
 
 
-The robot must also be able to reach Redis on your computer. The demos and the template have different settings for this:
+The robot must also be able to reach Redis on your computer:
 
-- **With the demos:** start Redis in the folder of ``sic-demos``. It accepts connections from the network.
-- **In your own project:** Redis only accepts connections from your own computer. Follow "Use a robot" in the ``README.md`` of
-  your project to change that.
+1. Choose your own password. Put it in ``requirepass`` in ``conf/redis/redis.conf``, and in ``DB_PASS`` in ``conf/.env``.
+   The demos read the ``conf/.env`` in the folder of ``sic-demos``.
+2. Stop Redis, and start it with ``--bind 0.0.0.0`` at the end of the command:
+
+   .. list-table::
+      :header-rows: 1
+      :widths: 30 70
+
+      * - **System**
+        - **Command**
+      * - Windows
+        - ``conf\redis\redis-server.exe conf/redis/redis.conf --bind 0.0.0.0``
+      * - macOS, Ubuntu and Debian
+        - ``redis-server conf/redis/redis.conf --bind 0.0.0.0``
+
+3. Allow Redis in the firewall of your computer.
 
 .. warning::
 
     Everyone in the network can then try to connect to your Redis. Only do this on a network that you trust.
+
+See :ref:`redis-with-a-robot` for more information.
 
 If the robot cannot connect, see :ref:`faq-redis-connect`.
 
