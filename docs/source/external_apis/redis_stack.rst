@@ -9,6 +9,12 @@ documents (RAG). In SIC, these requests of the ``RedisDatastore`` service need i
 - ``IngestVectorDocsRequest``, to store documents
 - ``QueryVectorDBRequest``, to search in them
 
+These requests also need extra Python packages, to read PDF files and to make embeddings. Install them where the service runs:
+
+.. code-block:: bash
+
+   pip install "social-interaction-cloud[datastore]"
+
 Redis Stack replaces the normal Redis. Stop the normal Redis first, because both use port 6379.
 
 Start it together with the service

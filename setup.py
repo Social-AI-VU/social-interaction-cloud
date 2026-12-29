@@ -59,6 +59,10 @@ else:
         "object-detection": [
             "ultralytics",
         ],
+        "datastore": [
+            "openai>=1.58.0",  # makes the embeddings for vector search
+            "pypdf",
+        ],
         "llm": [
             "openai>=1.58.0",
         ],

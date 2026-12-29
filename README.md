@@ -129,6 +129,7 @@ These components are managed behind the scenes by:
 | Object Detection | Ultralytics YOLO | `pip install .[object-detection]` |
 | Voice Activity Detection | PyTorch audio | `pip install .[voice-detection]` |
 | Echo Cancellation | LocalVQE | `pip install .[localvqe]` |
+| Datastore with document search (RAG) | Redis Stack, OpenAI embeddings | `pip install .[datastore]` |
 | Dialogflow | Google Cloud Dialogflow | `pip install .[dialogflow]` |
 | Dialogflow CX | Google Cloud Dialogflow CX | `pip install .[dialogflow-cx]` |
 | Speaker Diarization | NVIDIA NeMo SortFormer | `pip install .[sortformer]` |

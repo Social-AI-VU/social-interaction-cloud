@@ -27,6 +27,7 @@ pip install -e ".[test]"
 | `test_robot_redis_settings.py` | How robots get the port and password of Redis, and that the password stays secret | bash |
 | `test_zip_repository.py` | Which files are copied to a robot with `test_repo`, so that keys are not | |
 | `test_redis_settings.py` | Which settings for Redis are used, and the errors when they are wrong | Redis for most tests |
+| `test_redis_datastore.py` | That searching in documents works with old and new versions of redis-py | |
 | `test_sic_redis_request*.py` | Requests over Redis | Redis for the integration tests |
 | `test_local_node*.py` | The local node | `local-node`, and Redis for the integration tests |
 | `test_llm_service.py` | The LLM service and its providers | `llm`, and `llm-anthropic` for the Anthropic tests |
