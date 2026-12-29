@@ -122,7 +122,7 @@ If it does not work
 Get the demos
 -------------
 
-The next tutorials use `sic-demos <https://github.com/Social-AI-VU/sic-demos>`_, a collection of examples for every
+The later tutorials use `sic-demos <https://github.com/Social-AI-VU/sic-demos>`_, a collection of examples for every
 robot and service. Clone it next to your project, not inside it. The demos have their own file with settings, so make that too.
 Start in the folder of your project:
 
@@ -137,5 +137,4 @@ The demos can use the environment of your project, so you do not have to install
 What to do next
 ---------------
 
-- Open ``app.py`` and read the comments. This is the file that you change to make your own application.
-- Continue with :doc:`2_service`.
+Continue with :doc:`first_application`. There you change ``app.py``, the application of your project.

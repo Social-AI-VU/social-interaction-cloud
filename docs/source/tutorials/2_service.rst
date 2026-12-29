@@ -1,4 +1,4 @@
-2: Using a Service
+3: Using a Service
 ==================
 
 A service adds a skill to your application, such as recognizing speech or finding faces. It runs as a separate program next to
