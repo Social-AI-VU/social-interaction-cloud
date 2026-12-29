@@ -9,6 +9,7 @@ Deprecated: will be removed in SIC 3.0. Use LLM with LLMConf(provider="nebula") 
 import sys
 
 from sic_framework import SICComponentManager
+from sic_framework.core.commands import service_command
 from sic_framework.core.connector import SICConnector
 from sic_framework.services.llm.llm_service import LLMComponent
 
@@ -44,6 +45,7 @@ class Nebula(SICConnector):
         self.logger.warning(DEPRECATED)
 
 
+@service_command
 def main():
     """
     Run a ComponentManager that can start the Nebula Component, called by 'run-nebula'

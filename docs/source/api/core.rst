@@ -74,6 +74,11 @@ Utilities
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: sic_framework.core.commands
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 .. automodule:: sic_framework.core.sic_logging
    :members:
    :undoc-members:

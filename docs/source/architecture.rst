@@ -27,6 +27,13 @@ Processes and Threads
 
    architecture/processes_threads
 
+Connection settings
+-------------------
+
+.. toctree::
+
+   architecture/connection_settings
+
 Redis registries (multi-user)
 -----------------------------
 

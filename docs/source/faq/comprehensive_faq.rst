@@ -42,6 +42,8 @@ Could not connect to Redis server
 
    **Solution:** 
    
+   The error message tells the likely cause. :doc:`../architecture/connection_settings` explains each message.
+
    1. Make sure Redis server is running.
    2. Check that your ``DB_PASS`` is correctly set in ``sic_applications/conf/.env`` to match your Redis server password:
       
@@ -53,8 +55,10 @@ Could not connect to Redis server
       .. code-block:: bash
       
          DB_PASS=changemeplease  # Must match your Redis password
-         DB_IP=127.0.0.1          # Use localhost for local Redis
-   
+         DB_IP=127.0.0.1          # For Redis on this computer
+
+      A service does not read this file by itself. Start it with the file, for example ``run-llm --env-file conf/.env``.
+
    3. Try running Redis in another terminal.
    4. It could be that your firewall is blocking communication from the robot. Please turn off your firewall to allow the robot to connect to the Redis server.
    
@@ -175,7 +179,7 @@ Windows WSL Connection Issues
 
       DB_IP="10.x.x.x"
 
-   3. You may need to define this in a file and manually load it using `load_dotenv()`.
+   3. You can also put this in ``conf/.env``. See :doc:`../architecture/connection_settings`.
 
 
 Animation wrong path format error

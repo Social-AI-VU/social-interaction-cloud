@@ -11,6 +11,7 @@ import threading
 import numpy as np
 
 from sic_framework import SICComponentManager
+from sic_framework.core.commands import service_command
 from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import AudioMessage, SICSuccessMessage
 from sic_framework.core.service_python2 import SICService
@@ -202,6 +203,7 @@ class SICLocalVQE(SICConnector):
         self._redis.send_message(get_reference_channel(self.component_channel), message)
 
 
+@service_command
 def main():
     """Run a ComponentManager that can start the LocalVQE service."""
     SICComponentManager([LocalVQEComponent], component_group="LocalVQE")

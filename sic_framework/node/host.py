@@ -25,9 +25,10 @@ import threading
 import time
 from importlib.metadata import PackageNotFoundError, version
 
+from sic_framework.core.commands import get_env_file_hint, read_arguments
 from sic_framework.core.component_manager_python2 import SICComponentManager
 from sic_framework.core.message_python2 import SICPingRequest, SICPongMessage
-from sic_framework.core.sic_redis import SICRedisConnection, get_redis_db_ip_password
+from sic_framework.core.sic_redis import SICRedisConnection, SICRedisConnectionError, get_redis_db_ip_password
 from sic_framework.core.utils import create_component_manager_channel, is_sic_instance
 from sic_framework.node.config import ConfigurationError, read_config
 from sic_framework.node.health import HEALTH_FILE, is_healthy, remove_health_file, write_health_file
@@ -170,6 +171,8 @@ class SICNodeHost:
         try:
             self.redis = SICRedisConnection()
             self.redis.time()
+        except SICRedisConnectionError as e:
+            raise NodeError(" ".join(filter(None, [str(e), get_env_file_hint()]))) from e
         except Exception as e:
             raise NodeError("cannot connect to Redis at {} ({})".format(address, e)) from e
         self.redis.parent_logger = self.logger
@@ -361,7 +364,7 @@ def parse_arguments(arguments=None):
     parser.add_argument(
         "--healthcheck", action="store_true", help="only check if a running node is healthy, for Docker"
     )
-    return parser.parse_args(arguments)
+    return read_arguments(parser, arguments)
 
 
 def main():

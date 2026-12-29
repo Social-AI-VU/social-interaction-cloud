@@ -21,7 +21,7 @@ try:
     import queue  # Python 3
 except ImportError:  # pragma: no cover
     import Queue as queue  # Python 2
-from sic_framework.core.sic_redis import SICRedisConnection
+from sic_framework.core.sic_redis import SICRedisConnection, get_redis_settings
 
 if sys.version_info[0] >= 3:
     from sic_framework.core import sic_compose
@@ -62,13 +62,16 @@ class SICApplication(object):
     calls ``SICApplication()`` therefore registers with the running app, such as a ``NaoMotionDemo``.
 
     Responsibilities:
-    - Expose a shared Redis connection and app logger
+    - Expose a shared Redis connection, made at first use, and app logger
     - Register and gracefully stop connectors on exit
     - Provide an application shutdown event for main loops
     - Auto-register a SIGINT/SIGTERM/atexit handler on first creation
     """
 
     _shared_state = {}
+
+    # Two threads must not both connect. Reentrant, because a signal handler can interrupt the thread that connects.
+    _redis_lock = threading.RLock()
 
     def __new__(cls, *args, **kwargs):
         """
@@ -84,6 +87,9 @@ class SICApplication(object):
     def __init__(self, services_compose=None):
         """
         Initialize runtime state and register exit handler once.
+
+        This does not connect to Redis yet. The first device, connector or other call of
+        :meth:`get_redis_instance` does, so that :meth:`load_env` can set the address and password.
 
         :param services_compose: Optional path to a docker-compose.yml (relative to the
             caller's source file). When set, the stack is started before Redis connects
@@ -103,6 +109,8 @@ class SICApplication(object):
 
         # Runtime state
         self._redis = None
+        self._redis_settings = None
+        self._exit_code = 0
         self._cleanup_in_progress = False
         self._active_connectors = weakref.WeakSet()
         self._active_devices = weakref.WeakSet()
@@ -129,13 +137,8 @@ class SICApplication(object):
         self._background_exception_queue = queue.Queue()
         self._background_exception_event = threading.Event()
 
-        # Initialize logger (will be available immediately)
-        self.logger = sic_logging.get_sic_logger(
-            "SICApplication",
-            client_id=utils.get_ip_adress(),
-            redis=self.get_redis_instance(),
-            client_logger=True,
-        )
+        # Initialize logger (will be available immediately). It shows messages directly until we connect to Redis.
+        self.logger = sic_logging.get_sic_logger("SICApplication", client_id=self.client_ip)
 
         # Automatically register exit handler once per process
         self.register_exit_handler()
@@ -157,6 +160,14 @@ class SICApplication(object):
             compose_path, self.client_ip, project_name=self._services_compose_project
         )
         self._services_compose_started = True
+
+        # The stack has its own Redis password in the compose file. Keep the current settings, so that a .env file
+        # with other ones, which is loaded later, does not make the application miss its own stack.
+        host, port, password = get_redis_settings()
+        os.environ.setdefault("DB_IP", host)
+        os.environ.setdefault("DB_PORT", str(port))
+        os.environ.setdefault("DB_PASS", password)
+
         self._services_compose_monitor = sic_compose.start_service_monitor(
             compose_path,
             self._services_compose_project,
@@ -209,6 +220,9 @@ class SICApplication(object):
 
         ``path`` is resolved relative to the directory of the calling source file
         (e.g. the demo script that invokes this method).
+
+        Variables that are already in the environment keep their value. Call this before creating devices and
+        connectors, because the first one connects to Redis with the settings of that moment.
         """
         from pathlib import Path
         from dotenv import load_dotenv
@@ -228,6 +242,27 @@ class SICApplication(object):
         if not env_path.is_file():
             raise IOError("Environment file not found: {}".format(env_path))
         load_dotenv(env_path)
+        self._warn_about_late_redis_settings(env_path)
+
+    def _warn_about_late_redis_settings(self, env_path):
+        """Warn if a file has other settings for Redis than the connection that we already have."""
+        if self._redis is None:
+            return
+
+        def comparable(settings):
+            host, port, password = settings
+            return ("127.0.0.1" if host == "localhost" else host, port, password)
+
+        names = ("DB_IP", "DB_PORT", "DB_PASS")
+        used, wanted = comparable(self._redis_settings), comparable(get_redis_settings())
+        changed = [name for name, old, new in zip(names, used, wanted) if old != new]
+        if changed:
+            self.logger.warning(
+                "{} in {} came too late, because the application is already connected to Redis at {}:{}. "
+                "Call load_env() before creating devices and connectors.".format(
+                    ", ".join(changed), env_path, self._redis_settings[0], self._redis_settings[1]
+                )
+            )
 
     def get_app_logger(self):
         """Return the shared application logger (backward compatibility wrapper)."""
@@ -238,11 +273,23 @@ class SICApplication(object):
         return self.shutdown_event
 
     def get_redis_instance(self):
-        """Return the shared Redis connection for this process."""
+        """
+        Return the shared Redis connection for this process. The first call connects.
+
+        :raises SICRedisConnectionError: If the connection fails. The message says why.
+        """
         self.check_health()
-        if self._redis is None:
-            self._redis = SICRedisConnection()
-        return self._redis
+        with SICApplication._redis_lock:
+            if self._redis is None:
+                # exit_handler() ends the process, also after this error. Do not report success then.
+                self._exit_code = 1
+                settings = get_redis_settings()
+                connection = SICRedisConnection()
+                self._exit_code = 0
+                self._redis_settings = settings
+                self._redis = connection
+                sic_logging.connect_client_logger(self.logger, connection, self.client_ip)
+            return self._redis
 
     def report_background_exception(self, exception):
         """
@@ -372,9 +419,9 @@ class SICApplication(object):
             self.logger.info("All components stopped, stopping logging thread")
             sic_logging.SIC_CLIENT_LOG.stop()
 
-            if log_shutdown:
-                self.logger.info("Shutting down Redis connection")
             if self._redis is not None:
+                if log_shutdown:
+                    self.logger.info("Shutting down Redis connection")
                 self._redis.close()
                 self._redis = None
         finally:
@@ -391,9 +438,9 @@ class SICApplication(object):
         self.cleanup_resources(log_shutdown=True)
 
         try:
-            sys.exit(0)
+            sys.exit(self._exit_code)
         except SystemExit:
-            os._exit(0)
+            os._exit(self._exit_code)
 
     def register_exit_handler(self):
         """Idempotently register signal and atexit shutdown handlers."""

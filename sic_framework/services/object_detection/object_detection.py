@@ -2,6 +2,7 @@ import queue
 import time
 from ultralytics import YOLO
 
+from sic_framework.core.commands import service_command
 from sic_framework.core.component_manager_python2 import SICComponentManager
 from sic_framework.core.service_python2 import SICService
 from sic_framework.core.connector import SICConnector
@@ -115,6 +116,7 @@ class ObjectDetection(SICConnector):
     component_group = "ObjectDetection"
 
 
+@service_command
 def main():
     SICComponentManager([ObjectDetectionComponent], component_group="ObjectDetection")
 

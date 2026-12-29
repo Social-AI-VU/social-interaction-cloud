@@ -189,6 +189,8 @@ DB_PASS=changemeplease
 OPENAI_API_KEY=your-key-here  # optional, for GPT/Whisper services
 ```
 
+An application loads this file with `load_env()`. A service loads it with `--env-file`, for example `run-llm --env-file conf/.env`. Variables that are already set in the environment win over the file.
+
 ### 4. Run Your First Application
 
 Clone the demo applications:
@@ -339,6 +341,8 @@ run-sortformer              # Start SortFormer diarization
 run-local-whisper           # Start local Whisper STT
 run-nao-mcp                 # Start NAO MCP server
 ```
+
+Every command has the option `--env-file PATH`, to load settings and keys from a file such as `conf/.env`.
 
 ---
 

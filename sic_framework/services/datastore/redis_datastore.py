@@ -37,7 +37,8 @@ All functionality is accessed via SIC service requests through RedisDatastoreCom
 
 Optional: ``--skip-docker`` if Redis Stack is already running; tune Redis with
 ``--redis-args`` (``REDIS_ARGS``) and/or ``--redis-conf`` (host file mounted into the
-container). Default password matches ``DB_PASS`` / ``changemeplease`` used by SIC Redis.
+container). A new container gets the password in ``DB_PASS``, or the default password of SIC. Add
+``--env-file conf/.env`` to use the settings of your project.
 
 
 Send requests from your application::
@@ -93,6 +94,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -105,7 +107,9 @@ import redis
 from redis.exceptions import OutOfMemoryError, DataError, RedisError
 
 from sic_framework import SICConfMessage, SICComponentManager, SICMessage, SICRequest, SICSuccessMessage
+from sic_framework.core.commands import read_arguments, report_connection_error
 from sic_framework.core.service_python2 import SICService
+from sic_framework.core.sic_redis import get_redis_db_ip_password
 from sic_framework.core.connector import SICConnector
 from sic_framework.core.utils import is_sic_instance, str_if_bytes
 
@@ -1149,17 +1153,40 @@ def _query_vector_db(redis_conn: redis.Redis, request: QueryVectorDBRequest) -> 
     return {"index": index, "total": total, "results": results}
 
 
+def _redis_args_for_container(data_dir: Optional[str], redis_conf: Optional[str], redis_args: Optional[str]) -> Optional[str]:
+    """
+    Return the value of ``REDIS_ARGS`` for a container.
+
+    With a ``redis.conf``, the arguments come after that file and win over it. A ``bind 127.0.0.1`` in the file
+    would make Redis listen only inside the container, so that nothing can reach it.
+    """
+    if redis_conf:
+        return " ".join(filter(None, ["--bind 0.0.0.0", redis_args]))
+    if redis_args is not None:
+        return redis_args
+    return _default_redis_args_for_datastore(bool(data_dir))
+
+
+def _without_password(redis_args: Optional[str]) -> Optional[str]:
+    """Return Redis arguments without the value of ``--requirepass``, to compare the other ones."""
+    return re.sub(r"(--requirepass)\s+\S+", r"\1", redis_args) if redis_args else redis_args
+
+
 def _default_redis_args_for_datastore(persist_data: bool) -> str:
     """
     Build default Redis server args used when creating a new Redis Stack container.
 
     Notes:
 
-    - Always sets ``--requirepass changemeplease`` to match SIC defaults (``DB_PASS``).
+    - Always sets ``--requirepass`` to ``DB_PASS``, or to the default password of SIC.
     - Adds ``--appendonly yes`` only when ``persist_data`` is True (i.e. a ``--data-dir``
       host bind mount is requested), so writes are durably appended to AOF files in ``/data``.
     """
-    args = "--requirepass changemeplease"
+    password = get_redis_db_ip_password()[1]
+    if not password or len(password.split()) != 1:
+        # The container splits its arguments at spaces
+        raise ValueError("DB_PASS cannot be empty or contain spaces when run-redis makes a container.")
+    args = "--requirepass {}".format(password)
     if persist_data:
         args += " --appendonly yes"
     return args
@@ -1212,6 +1239,10 @@ def _docker_inspect_config(container_name: str) -> Optional[dict]:
     return parsed[0] if parsed else None
 
 
+# With this difference, run-redis never replaces a container
+_OTHER_PASSWORD = "password"
+
+
 def _container_matches_spec(
     inspect_data: dict,
     *,
@@ -1242,7 +1273,7 @@ def _container_matches_spec(
     reasons: list[str] = []
     desired_data_dir = str(Path(data_dir).expanduser().resolve()) if data_dir else None
     desired_conf = str(Path(redis_conf).expanduser().resolve()) if redis_conf else None
-    desired_args = redis_args if redis_args is not None else _default_redis_args_for_datastore(bool(data_dir))
+    desired_args = _redis_args_for_container(data_dir, redis_conf, redis_args)
 
     current_image = (inspect_data.get("Config") or {}).get("Image", "")
     if current_image != image:
@@ -1284,11 +1315,10 @@ def _container_matches_spec(
             k, v = item.split("=", 1)
             env_map[k] = v
     current_args = env_map.get("REDIS_ARGS")
-    if redis_conf:
-        if redis_args is not None and current_args != desired_args:
-            reasons.append("redis-args")
-    else:
-        if current_args != desired_args:
+    if current_args != desired_args:
+        if redis_args is None and _without_password(current_args) == _without_password(desired_args):
+            reasons.append(_OTHER_PASSWORD)
+        else:
             reasons.append("redis-args")
 
     current_cmd = (inspect_data.get("Config") or {}).get("Cmd") or []
@@ -1374,7 +1404,8 @@ def ensure_redis_stack_container(
     :param data_dir: optional host directory bind-mounted to ``/data`` in the container.
     :param redis_conf: optional host path to ``redis.conf``, mounted read-only and passed to ``redis-stack-server``.
     :param redis_args: optional ``REDIS_ARGS`` env value for the container (redis-server arguments).
-        If omitted, a default with ``--requirepass changemeplease`` is used (and ``--appendonly yes`` when ``data_dir`` is set).
+        If omitted, a default with ``--requirepass`` and ``DB_PASS`` is used (and ``--appendonly yes`` when ``data_dir``
+        is set). With ``redis_conf``, ``--bind 0.0.0.0`` is added, because Redis must listen outside its container.
     """
     if not shutil.which("docker"):
         raise RuntimeError(DOCKER_NOT_INSTALLED_MESSAGE)
@@ -1382,8 +1413,7 @@ def ensure_redis_stack_container(
     subprocess.run(["docker", "version"], capture_output=True, check=True)
 
     state = _docker_inspect_running(container_name)
-    persist = bool(data_dir)
-    default_args = _default_redis_args_for_datastore(persist)
+    container_args = _redis_args_for_container(data_dir, redis_conf, redis_args)
     inspect_data = _docker_inspect_config(container_name) if state is not None else None
     if state is not None and inspect_data is not None:
         is_match, mismatches = _container_matches_spec(
@@ -1395,6 +1425,13 @@ def ensure_redis_stack_container(
             redis_conf=redis_conf,
             redis_args=redis_args,
         )
+        if _OTHER_PASSWORD in mismatches:
+            # A new container would lose the data of the old one, if that has no --data-dir
+            raise RuntimeError(
+                "The container '{name}' has another password than DB_PASS. Set DB_PASS to the password of the "
+                "container. Or remove the container with 'docker rm -f {name}' and run this again. That deletes "
+                "its data, unless it was made with --data-dir.".format(name=container_name)
+            )
         if not is_match:
             if state is True:
                 subprocess.run(["docker", "stop", container_name], check=True)
@@ -1430,10 +1467,7 @@ def ensure_redis_stack_container(
         if not Path(abs_conf).is_file():
             raise FileNotFoundError("redis-conf not found: {}".format(abs_conf))
         cmd.extend(["-v", "{p}:/redis-stack.conf:ro".format(p=abs_conf)])
-        if redis_args is not None:
-            cmd.extend(["-e", "REDIS_ARGS={}".format(redis_args)])
-    else:
-        cmd.extend(["-e", "REDIS_ARGS={}".format(redis_args if redis_args is not None else default_args)])
+    cmd.extend(["-e", "REDIS_ARGS={}".format(container_args)])
     cmd.append(image)
 
     r = subprocess.run(cmd, capture_output=True, text=True)
@@ -1458,6 +1492,7 @@ class RedisDatastore(SICConnector):
     component_group = "RedisDatastore"
 
 
+@report_connection_error
 def main():
     parser = argparse.ArgumentParser(
         description="Start Redis Stack in Docker (unless skipped) and run the SIC Redis datastore service."
@@ -1486,9 +1521,10 @@ def main():
     parser.add_argument(
         "--host-port",
         type=int,
-        default=6379,
+        default=None,
         metavar="PORT",
-        help="Host TCP port mapped to Redis 6379 inside the container. Sets DB_PORT for SIC.",
+        help="Host TCP port mapped to Redis 6379 inside the container. Sets DB_PORT for SIC. "
+        "Default: DB_PORT, or 6379.",
     )
     parser.add_argument(
         "--insight-port",
@@ -1507,10 +1543,12 @@ def main():
         "--redis-args",
         default=None,
         metavar="STRING",
-        help="REDIS_ARGS for the container. Default: --requirepass changemeplease "
+        help="REDIS_ARGS for the container. Default: --requirepass with DB_PASS or the default password of SIC "
         "(and --appendonly yes if --data-dir is set). With --redis-conf, omit unless you need extra flags.",
     )
-    args = parser.parse_args()
+    args = read_arguments(parser)
+    if args.host_port is None:
+        args.host_port = int(os.getenv("DB_PORT", "6379"))
 
     if not args.skip_docker:
         ensure_redis_stack_container(

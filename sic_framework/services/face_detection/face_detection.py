@@ -4,6 +4,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from sic_framework.core.commands import service_command
 from sic_framework.core import sic_logging
 from sic_framework.core.utils_cv2 import draw_bbox_on_image
 from sic_framework.core.component_manager_python2 import SICComponentManager
@@ -129,6 +130,7 @@ class FaceDetection(SICConnector):
     component_group = "FaceDetection"
 
 
+@service_command
 def main():
     SICComponentManager([FaceDetectionComponent], component_group="FaceDetection")
 
