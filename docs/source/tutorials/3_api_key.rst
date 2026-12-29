@@ -1,4 +1,4 @@
-4: Using the Dialogflow Service
+Extra: Using the Dialogflow Service
 =======================================
 
 This tutorial will guide you through the use of the Dialogflow service. First, we introduce Dialogflow and explain how it works. Then, we look at an example of how to use it with a Nao robot. You can also use the microphone of your computer, without a robot.
@@ -100,4 +100,3 @@ Keep the service running. Now you can start the demo in another terminal, from i
         <iframe width="560" height="315" src="https://www.youtube.com/embed/2cpiXFD8Pj4?si=QrlUV_FeVgewvzjI" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     
 And that's it!
-Next, we'll cover the basics of robot motion with a Nao robot.
