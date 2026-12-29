@@ -112,6 +112,9 @@ class ReachyMiniAutonomousActuator(SICActuator):
     The speakers report played audio via :meth:`notify_speech`.
     """
 
+    # _control_loop() sets _stopped when it ends
+    HAS_OWN_LOOP = True
+
     # Time constant for fading breathing in and out
     _FADE_S = 0.4
     # Seconds to blend the antennas back after listening

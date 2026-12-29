@@ -1,4 +1,3 @@
-import atexit
 import os
 import shutil
 import subprocess
@@ -141,14 +140,18 @@ class ReachyMiniDevice(SICDeviceManager):
                 components.append(ReachyMiniIMUSensor)
                 components.append(ReachyMiniEyesActuator)
 
+            # SICApplication stops this manager with stop_device(). Hosted, so that the manager
+            # does not stop earlier by itself and does not end the process.
             self.manager = SICComponentManager(
                 components,
                 client_id=utils.get_ip_adress(),
                 auto_serve=False,
                 component_group="ReachyMini",
+                hosted=True,
             )
-            self.manager.is_main_thread = False
 
+            # SICApplication only has a weak reference to the device. The use of self in this thread keeps the
+            # device alive, so that it is also stopped when the program no longer uses it.
             def managed_serve():
                 try:
                     self.manager.serve()
@@ -162,7 +165,6 @@ class ReachyMiniDevice(SICDeviceManager):
             )
             self.thread.start()
 
-            atexit.register(self.stop_device)
             reachy_mini_active = True
 
             # Start the autonomous movements right away so the robot comes
@@ -381,7 +383,6 @@ class ReachyMiniDevice(SICDeviceManager):
 
         if self.manager is not None:
             self.manager.stop_component_manager()
-            self.manager = None
 
         if ReachyMiniDevice._mini_instance is not None:
             self.logger.info("Closing Reachy Mini SDK connection")

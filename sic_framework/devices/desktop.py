@@ -1,5 +1,4 @@
 import argparse
-import atexit
 import threading
 import time
 
@@ -42,17 +41,18 @@ class Desktop(SICDeviceManager):
         global desktop_active
 
         if not desktop_active:
-            # Create manager in main thread, but mark it as non-main-thread
-            # for shutdown purposes so it doesn't call os._exit(0) when embedded.
+            # SICApplication stops this manager with stop_device(). Hosted, so that the manager
+            # does not stop earlier by itself and does not end the process.
             self.manager = SICComponentManager(
                 desktop_component_list,
                 client_id=utils.get_ip_adress(),
                 auto_serve=False,
                 component_group="Desktop",
+                hosted=True,
             )
-            # Prevent this embedded manager from force-exiting the whole process.
-            self.manager.is_main_thread = False
             
+            # SICApplication only has a weak reference to the device. The use of self in this thread keeps the
+            # device alive, so that it is also stopped when the program no longer uses it.
             def managed_serve():
                 try:
                     self.manager.serve()
