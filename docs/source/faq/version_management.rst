@@ -30,6 +30,16 @@ Alternatively, in Python:
    print(f"SIC version: {version}")
 
 
+Upgrading to the Newest Version
+-------------------------------
+
+Activate the environment of your project, and run:
+
+.. code-block:: bash
+
+   pip install --upgrade social-interaction-cloud
+
+
 Installing a Specific Version
 ------------------------------
 

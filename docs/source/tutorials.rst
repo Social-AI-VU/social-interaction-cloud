@@ -3,15 +3,13 @@
 Tutorials
 =========
 
-This page can be used as a guide to get to know SIC. The tutorials follow the structure of the SIR course.
-For each tutorial, there is a short description 🧐, an accommodating wiki page 📄 and the next step ✅. We highly recommend you to watch the tutorial 📹 and read through the wiki page 📄.
+These tutorials help you to get to know SIC. Follow them in order. You start with your own project, and the later tutorials
+use the examples in `sic-demos <https://github.com/Social-AI-VU/sic-demos>`_.
 
-Demos can be found in the `sic_applications repository <https://github.com/Social-AI-VU/sic_applications>`_ and are used in the tutorials.
+Tutorial 1: Installation
+------------------------
 
-Tutorial 1: Installation and Setup
-----------------------------------
-
-🧐 This tutorial will guide you through the installation and setup of the Social Interaction Cloud framework for various OSs.
+🧐 Make your own project, install SIC and see your own camera.
 
 .. toctree::
    :maxdepth: 2
@@ -21,7 +19,7 @@ Tutorial 1: Installation and Setup
 Tutorial 2: Using a Service
 -----------------------------------------
 
-🧐 Provides instructions and a code-along demo on how to use a service.
+🧐 Start the face detection service, and draw a box around each face that your camera sees.
 
 .. toctree::
    :maxdepth: 2
@@ -42,7 +40,7 @@ Tutorial 3: Application with a Service Requiring an API key
 Tutorial 4: Robot Motion
 -------------------------------------
 
-🧐 How to play system motions, create, save, and replay custom motions, and how to stream motions from one robot to another.
+🧐 How to play system motions, create, save, and replay custom motions.
 
 .. toctree::
    :maxdepth: 2
