@@ -41,8 +41,8 @@ class LLMConf(SICConfMessage):
         :param return_usage_data: Boolean flag to output usage data
         :param response_format: Optional OpenAI response_format dict used as a default
         :param provider: Where requests go: 'local' (a server that the machine running the service knows),
-                         'openai', 'anthropic', 'nebula', 'nebula-try' (for a trial account), 'huggingface' or
-                         'custom' (the server in base_url)
+                         'openai', 'anthropic', 'google' (the Gemini models), 'nebula', 'nebula-try' (for a trial
+                         account), 'huggingface' or 'custom' (the server in base_url)
         :param base_url: Address of an OpenAI-compatible server. Only for the 'custom' provider.
         :param extra_body: Model-specific options passed to the server as-is,
                            for example {"chat_template_kwargs": {"enable_thinking": False}}

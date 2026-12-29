@@ -25,7 +25,7 @@ The social interaction cloud has many components available for you to speed up c
      - `demo_desktop_camera_facedetection.py <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/desktop/demo_desktop_camera_facedetection.py>`_ 
      - None, no extra dependencies are needed
      -  
-   * - **LLM** for answers from a large language model: OpenAI, Anthropic, Nebula, Hugging Face, or a model on your own server.
+   * - **LLM** for answers from a large language model: OpenAI, Anthropic, Google, Nebula, Hugging Face, or a model on your own server.
      - ``run-llm``
      - `llm <https://github.com/Social-AI-VU/social-interaction-cloud/tree/main/sic_framework/services/llm>`_
      - `demo_desktop_llm.py <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/desktop/demo_desktop_llm.py>`_

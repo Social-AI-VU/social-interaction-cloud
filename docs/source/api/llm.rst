@@ -33,6 +33,9 @@ Providers
    * - ``anthropic``
      - Anthropic, for the Claude models. Needs the extra ``[llm-anthropic]``.
      - ``api_key`` in the configuration, or ``ANTHROPIC_API_KEY`` on the machine that runs the service
+   * - ``google``
+     - Google, for the Gemini models. Not for applications for people under 18. See `Google`_.
+     - ``api_key`` in the configuration, or ``GEMINI_API_KEY`` on the machine that runs the service
    * - ``nebula``
      - The Nebula platform of the VU / Network Institute, for a Pro account
      - ``api_key`` in the configuration, or ``NEBULA_API_KEY`` on the machine that runs the service
@@ -75,6 +78,9 @@ For the other providers only the configuration is different:
     conf = LLMConf(provider="anthropic", model="claude-haiku-5-5", api_key=environ["ANTHROPIC_API_KEY"],
                    reasoning_effort="none")
 
+    conf = LLMConf(provider="google", model="gemini-3.5-flash-lite", api_key=environ["GEMINI_API_KEY"],
+                   reasoning_effort="minimal")
+
     conf = LLMConf(provider="nebula", model="FAST.gemma3:12b", api_key=environ["NEBULA_API_KEY"])
 
     conf = LLMConf(provider="huggingface", model="deepseek-ai/DeepSeek-V4.1-Flash:fastest", api_key=environ["HF_TOKEN"],
@@ -116,6 +122,8 @@ Many current models reason before they answer. You do not see that text, but it 
 - Leave ``temp`` empty for these models, because some reject it. The model then uses its own default.
 - ``"none"`` turns reasoning off for ``openai`` and ``anthropic``. Not every model allows that. Claude Haiku 5.5 does, but
   Claude Opus 5.6 and Claude Sonnet 5.6 always reason. The response then has an ``error``, and you can use ``"low"``.
+- For the Gemini 3 and Gemini 4 models of ``google``, ``"none"`` gives an ``error``. Use ``"minimal"`` or ``"low"``. See
+  `Google`_.
 - The same value does not mean the same amount of reasoning for models of different companies.
 - For the other providers it depends on the model and the server. Some models need an option in ``extra_body``, as in the
   first example above.
@@ -157,6 +165,9 @@ does not tell, and usually 0 for the first request.
        that a tenth or less. The cache lasts at least 30 minutes.
    * - ``anthropic``
      - Only with ``cache_prompt=True`` in ``LLMConf``. See below.
+   * - ``google``
+     - Works by itself, but Google does not promise it. Gemini 4 models only cache a prompt of at least 4,096 tokens.
+       ``cached_tokens`` is ``None`` if nothing came from the cache.
    * - ``local`` and ``custom``
      - A setting of the server. vLLM has it on by default. Start vLLM with ``--enable-prompt-tokens-details`` to get
        ``cached_tokens``.
@@ -191,6 +202,32 @@ Check the rules on keeping data before you use these models in a study, certainl
 the prompts and answers of Claude Opus 5.6 and of the Claude Fable models for 30 days, except for organizations with a
 special agreement. Compare this with your data management plan, and see
 https://platform.claude.com/docs/en/manage-claude/api-and-data-retention.
+
+Google
+------
+
+.. warning::
+
+   Do not use this provider in an application or a study for children. The terms of Google do not allow it in an
+   application that is directed towards people under 18, or that they are likely to use. You must be 18 or older to use
+   it yourself too.
+
+- For users in the European Economic Area, Switzerland or the United Kingdom, the terms only allow the paid service. Use
+  a key of a Google Cloud project with billing.
+- In the paid service, Google does not use the prompts and answers to improve its products. It does keep them for a
+  limited time to find abuse, and does not say how long. They can be stored in any country. Compare this with your data
+  management plan.
+- ``reasoning_effort="none"`` gives an ``error`` for the Gemini 3 and Gemini 4 models. Google would silently use
+  ``"minimal"`` instead, and in a study you must know what the model did.
+- ``"minimal"`` is the lowest effort, but not every model accepts it. If you get an ``error``, use ``"low"``.
+- ``gemini-3.5-flash-lite`` with ``"minimal"`` suits a spoken conversation. In a test in December 2026 it used no tokens to
+  reason, and the first text came after about 0.4 seconds. ``gemini-helium`` still reasoned with ``"minimal"``, and
+  took 1 to 1.5 seconds. For such a model, set a higher ``max_tokens``, for example 1000.
+
+The rules can change. Read the `terms of the Gemini API <https://ai.google.dev/gemini-api/terms>`__ before you start a
+study.
+
+The service uses the OpenAI-compatible API of Google, which Google calls beta.
 
 Errors
 ------
