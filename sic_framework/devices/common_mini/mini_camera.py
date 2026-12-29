@@ -103,7 +103,7 @@ class MiniCameraSensor(SICSensor):
         [N bytes]  JPEG-encoded image bytes
 
     For each complete frame, this sensor:
-        - Decodes the JPEG bytes to a NumPy RGB array.
+        - Decodes the JPEG bytes to a NumPy BGR array.
         - Wraps it in a ``CompressedImageMessage`` for downstream services
           (e.g. face detection, object detection, depth, etc.).
     """
@@ -337,7 +337,7 @@ class MiniCameraSensor(SICSensor):
                 self.last_connection_time = time.time()
                 return None
 
-            # Decode JPEG to numpy array (H, W, 3) in RGB
+            # Decode JPEG to numpy array (H, W, 3) in BGR
             try:
                 # The core message module exposes turbojpeg/jpeg2np via CompressedImageMessage,
                 # but here we can just rely on its JPEG decoder.

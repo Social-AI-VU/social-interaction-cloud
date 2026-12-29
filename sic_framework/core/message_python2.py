@@ -461,6 +461,12 @@ class CompressedImage(object):
     Compress WxHx3 np arrays using libturbo-jpeg to speed up network transfer of
     images. This is LOSSY JPEG compression, which means the image is not exactly the same.
     Non-image array content will be destroyed by this compression.
+
+    Color images have the channels in the order blue, green, red (BGR), like OpenCV. All cameras in SIC send this
+    order by default. Use ``image[:, :, ::-1]`` to convert between BGR and RGB, for example for PIL.
+
+    :param image: The image, with the shape (height, width, 3) in BGR, or (height, width) for a gray image
+    :type image: np.ndarray
     """
 
     _compress_images = True
@@ -494,6 +500,8 @@ class UncompressedImageMessage(SICMessage):
     Message class to send images/np array without JPEG compression. The data is
     compressed using default np.save lossless compression. In other words: the
     data does not change after compression, but this is much slower than JPEGCompressedImageMessage
+
+    Color images have the channels in the order blue, green, red (BGR), as in CompressedImage.
     """
 
     _compress_images = False
