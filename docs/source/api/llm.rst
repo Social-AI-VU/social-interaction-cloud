@@ -74,6 +74,8 @@ A model on a machine in the lab:
 
 ``extra_body`` holds options for one specific model. The service passes them to the server as they are.
 
+To run the service on such a machine, see :doc:`../architecture/shared_machine`.
+
 For the other providers only the configuration is different:
 
 .. code-block:: python
