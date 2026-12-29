@@ -174,6 +174,26 @@ class LLMServiceTests(unittest.TestCase):
         self.assertEqual((reply.num_tokens, reply.finish_reason), (7, "length"))
         self.assertTrue(all(isinstance(message, GPTResponse) for message in sent))
 
+    def test_the_reasoning_is_not_part_of_the_answer(self):
+        # Mistral sends a list of parts when the model reasons. A robot would say the reasoning out loud.
+        thinking = {"type": "thinking", "thinking": [{"type": "text", "text": "secret"}]}
+        text = {"type": "text", "text": "Hel"}
+        llm = self.make_component(LLMComponent, LLMConf("key", "a-model", provider="mistral"))
+
+        message = SimpleNamespace(content=[thinking, text])
+        self.create.return_value = SimpleNamespace(
+            choices=[SimpleNamespace(message=message, finish_reason="stop")], usage=None
+        )
+        self.assertEqual(llm.on_request(LLMRequest("Hi")).response, "Hel")
+
+        # The reasoning, the piece where the answer starts, and then plain text
+        self.create.return_value = [
+            stream_chunk([thinking]), stream_chunk([thinking, text]), stream_chunk("lo", "stop")
+        ]
+        reply = llm.on_request(LLMRequest("Hi", stream=True))
+        sent = [call.args[0].response for call in llm.output_message.call_args_list]
+        self.assertEqual((sent, reply.response), (["Hel", "lo", "Hello"], "Hello"))
+
     def test_a_failed_request_gives_an_error_and_not_an_exception(self):
         # An exception stops the thread that answers requests, and with it the service
         web_request = httpx.Request("POST", "http://x/v1")

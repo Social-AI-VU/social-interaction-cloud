@@ -15,6 +15,21 @@ else:
     import httpx
 
 
+def read_text(content):
+    """
+    Take the text of an answer out of the content of a message.
+
+    Some servers send a list of parts when the model reasons. Only the parts of type "text" are the answer. The other
+    parts, such as the reasoning, must not reach the application, because a robot would say them.
+
+    :param content: A string, a list of parts, or None
+    :return: The text, empty if there is none
+    """
+    if isinstance(content, list):
+        return "".join(part.get("text") or "" for part in content if part.get("type") == "text")
+    return content or ""
+
+
 class OpenAIAdapter(LLMAdapter):
     """Sends requests with the OpenAI client."""
 
@@ -69,7 +84,7 @@ class OpenAIAdapter(LLMAdapter):
         if not getattr(response, "choices", None):
             raise NoAnswerError(INVALID_ANSWER)
         choice = response.choices[0]
-        return LLMAnswer(choice.message.content or "", choice.finish_reason, response.usage, response)
+        return LLMAnswer(read_text(choice.message.content), choice.finish_reason, response.usage, response)
 
     def open_stream(self, **arguments):
         if self.provider_settings.get("stream_usage"):
@@ -84,7 +99,7 @@ class OpenAIAdapter(LLMAdapter):
                 yield LLMAnswer("", usage=usage)
                 continue
             choice = chunk.choices[0]
-            yield LLMAnswer(getattr(choice.delta, "content", None) or "", choice.finish_reason, usage)
+            yield LLMAnswer(read_text(getattr(choice.delta, "content", None)), choice.finish_reason, usage)
 
     def get_models(self, **arguments):
         try:
