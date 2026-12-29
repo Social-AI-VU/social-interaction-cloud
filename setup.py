@@ -160,6 +160,7 @@ else:
         extras_require["dialogflow"]
         + extras_require["llm-anthropic"]
         + extras_require["local-node"]
+        + extras_require["mcp"]
         + extras_require["voice-detection"]
         + extras_require["webserver"]
     )
@@ -208,6 +209,7 @@ setup(
             "run-redis=sic_framework.services.datastore.redis_datastore:main",
             "run-sortformer=sic_framework.services.streaming_sortformer.stm_sortformer:main",
             "run-nao-mcp=sic_framework.mcp.nao.nao_mcp_server:main",
+            "run-pepper-mcp=sic_framework.mcp.pepper.pepper_mcp_server:main",
             "run-local-whisper=sic_framework.services.local_whisper_stt.local_whisper:main",
             "run-local-node=sic_framework.node.host:main",
         ],

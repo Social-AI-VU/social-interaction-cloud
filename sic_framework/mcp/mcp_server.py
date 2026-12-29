@@ -97,6 +97,16 @@ class SICMcpServer(SICApplication):
         if log_dir:
             self.set_log_file_path(log_dir)
 
+    def disconnect(self) -> None:
+        """
+        Stop the robot and close Redis, but keep the MCP server running.
+
+        ``shutdown()`` does the same and then ends the process. After this, make a new application to connect again.
+        """
+        self.cleanup_resources(log_shutdown=False)
+        # All applications in a process share one state. Let the next one start with a new state.
+        self._initialized = False
+
 
 def add_mcp_server_arguments(parser: argparse.ArgumentParser) -> None:
     """Register ``--transport`` and ``--log-dir`` on an argument parser."""
