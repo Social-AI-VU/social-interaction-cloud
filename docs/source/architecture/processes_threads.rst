@@ -70,6 +70,18 @@ Shutdown Process
 ``SICApplication`` stops everything when the program ends, with ``app.shutdown()``, ``sys.exit()`` or Ctrl+C. For each
 device it first stops the components and then calls ``stop_device()``.
 
+**Exit codes**
+    - ``sys.exit(3)`` gives exit code 3, and an uncaught exception gives 1, as in every Python program
+    - ``app.shutdown()`` and Ctrl+C give exit code 0
+    - ``app.shutdown()`` also ends the process when it is called while an exception is on its way, as in
+      ``finally: app.shutdown()``. It then shows the traceback and gives exit code 1, or keeps the code of ``sys.exit()``
+    - An error that the program catches itself does not change the exit code. Use ``sys.exit(1)`` to report it
+
+**Order of the exit handlers**
+    - At a normal end, ``SICApplication`` cleans up in an ``atexit`` handler. Python runs the newest handler first
+    - ``register_device()`` registers this handler again. So a device is stopped before the libraries that it
+      imported earlier close their connections, such as ``paramiko`` for SSH
+
 **Local devices**
     - The Component Manager of a local device, such as Desktop, runs inside the application
     - It is created with ``hosted=True``, so that it does not stop by itself or end the process
