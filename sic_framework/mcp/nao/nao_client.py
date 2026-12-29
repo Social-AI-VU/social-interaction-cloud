@@ -10,7 +10,7 @@ from typing import Any, Optional
 
 from sic_framework.mcp.mcp_client import (
     DEFAULT_SSE_MCP_URL,
-    NAO_STT_CONF_ENV,
+    ROBOT_STT_CONF_ENV,
     McpClientTransport,
     McpRobotClientConfig,
     mcp_sse_connection as _mcp_sse_connection,
@@ -137,7 +137,7 @@ __all__ = [
     "McpClientTransport",
     "NAO_MIC_SAMPLE_RATE_HZ",
     "NAO_MCP_CLIENT",
-    "NAO_STT_CONF_ENV",
+    "ROBOT_STT_CONF_ENV",
     "build_google_stt_conf",
     "mcp_sse_connection",
     "mcp_stdio_connection",

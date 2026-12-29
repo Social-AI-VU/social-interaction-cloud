@@ -34,7 +34,7 @@ from sic_framework.mcp.nao.nao_expressions import (
     get_expressions_json,
     play_nao_expression,
 )
-from sic_framework.mcp.mcp_client import NAO_STT_CONF_ENV
+from sic_framework.mcp.mcp_client import ROBOT_STT_CONF_ENV
 from sic_framework.services.google_stt.google_stt import (
     GetStatementRequest,
     GoogleSpeechToText,
@@ -637,7 +637,7 @@ def _configure_nao_server(args: argparse.Namespace) -> None:
 
     global STUB_MODE, STT_CONF
     STUB_MODE = bool(args.stub)
-    raw = os.environ.get(NAO_STT_CONF_ENV, "").strip()
+    raw = os.environ.get(ROBOT_STT_CONF_ENV, "").strip()
     if raw:
         # Voice stdio clients set this env when spawning the server subprocess.
         STT_CONF = json.loads(raw)
