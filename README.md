@@ -214,7 +214,9 @@ social-interaction-cloud/
     ├── mcp/                        # ← Model Context Protocol
     │   ├── mcp_server.py           #   MCP server base class
     │   ├── mcp_client.py           #   LangChain MCP client
-    │   └── nao/                    #   NAO MCP implementation
+    │   ├── naoqi/                  #   Shared code of the NAO and Pepper servers
+    │   ├── nao/                    #   NAO MCP server
+    │   └── pepper/                 #   Pepper MCP server
     └── docker/                     # ← Docker images for services
 ```
 
@@ -307,6 +309,7 @@ run-redis                   # Start Redis datastore service
 run-sortformer              # Start SortFormer diarization
 run-local-whisper           # Start local Whisper STT
 run-nao-mcp                 # Start NAO MCP server
+run-pepper-mcp              # Start Pepper MCP server
 ```
 
 Every command has the option `--env-file PATH`, to load settings and keys from a file such as `conf/.env`.

@@ -52,8 +52,9 @@ __all__ = [
 
 
 def __getattr__(name: str):
-    if name in ("configure_mcp_server_log_dir", "main"):
-        from sic_framework.mcp.pepper import pepper_mcp_server
+    # Defer importing the server module so `from sic_framework.mcp.pepper import pepper_client` stays light.
+    if name == "main":
+        from sic_framework.mcp.pepper.pepper_mcp_server import main
 
-        return getattr(pepper_mcp_server, name)
+        return main
     raise AttributeError("module {!r} has no attribute {!r}".format(__name__, name))

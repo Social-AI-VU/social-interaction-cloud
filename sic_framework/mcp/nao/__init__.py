@@ -15,7 +15,7 @@ from sic_framework.mcp.nao.nao_client import (
     print_mcp_stdio_spawn_help,
     require_robot_ip,
     resolve_robot_ip,
-    build_google_stt_conf
+    build_google_stt_conf,
 )
 from sic_framework.mcp.nao.nao_expressions import (
     CATALOG_VERSION,
@@ -34,6 +34,7 @@ __all__ = [
     "NAO_EXPRESSIONS",
     "NAO_MCP_CLIENT",
     "ROBOT_TYPE",
+    "build_google_stt_conf",
     "get_expressions_json",
     "mcp_sse_connection",
     "mcp_stdio_connection",
@@ -48,8 +49,8 @@ __all__ = [
 
 def __getattr__(name: str):
     # Defer importing the server module so `from sic_framework.mcp.nao import nao_client` stays light.
-    if name in ("configure_mcp_server_log_dir", "main"):
-        from sic_framework.mcp.nao import nao_mcp_server
+    if name == "main":
+        from sic_framework.mcp.nao.nao_mcp_server import main
 
-        return getattr(nao_mcp_server, name)
+        return main
     raise AttributeError("module {!r} has no attribute {!r}".format(__name__, name))

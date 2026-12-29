@@ -23,7 +23,7 @@ Robot-agnostic shared code lives at the top of ``sic_framework/mcp/``:
 
 Each supported robot has its own package under ``sic_framework/mcp/<robot>/`` (server module, client helpers, and robot-specific catalogs). Demos mirror that layout under ``sic_applications/demos/mcp/<robot>/``.
 
-Today only NAO is implemented; see `NAO (reference implementation)`_ below. Additional robots should follow the same split: shared MCP runtime in ``sic_framework/mcp/``, robot tools and device wiring in ``sic_framework/mcp/<robot>/``.
+There are servers for the NAO and Pepper. They share their tools in ``sic_framework/mcp/naoqi/``. See `NAO and Pepper`_ below.
 
 Core ideas: JSON-RPC, tools, and REPL-style use
 -----------------------------------------------
@@ -119,92 +119,99 @@ Install MCP support with the optional extra:
 
    pip install -e "social-interaction-cloud[mcp]"
 
-Agent demos in ``sic_applications`` additionally need the ``mcp`` extra (LangChain, LangGraph, ``langchain-mcp-adapters``) and API keys in ``conf/.env`` as required by the chosen model.
+This includes the packages of the agent demos in ``sic_applications``: LangChain, LangGraph and ``langchain-mcp-adapters``. The demos also need API keys in ``conf/.env`` for the chosen model. Voice demos also need the extra ``google-stt``.
 
-NAO (reference implementation)
-------------------------------
+NAO and Pepper
+--------------
 
-NAO is the first robot package under ``sic_framework/mcp/nao/``. It is the reference for how future robots should integrate.
+There is an MCP server for the NAO and one for Pepper. Both robots run NAOqi, so the servers share their code in ``sic_framework/mcp/naoqi/``. A small package per robot has the settings and the list of expressions.
 
-Server and client
-~~~~~~~~~~~~~~~~~
+.. list-table::
+   :widths: 30 35 35
+   :header-rows: 1
 
-* Server: ``sic_framework/mcp/nao/nao_mcp_server.py`` — console entry point ``run-nao-mcp``.
-* Client helpers: ``sic_framework/mcp/nao/nao_client.py`` — ``build_google_stt_conf``, ``mcp_stdio_connection``, ``nao_mcp_session_log_dir``.
-* Expressions: ``nao_expressions.py`` plus shared ``expression_catalog.py``.
+   * -
+     - NAO
+     - Pepper
+   * - Package
+     - ``sic_framework/mcp/nao/``
+     - ``sic_framework/mcp/pepper/``
+   * - Command
+     - ``run-nao-mcp``
+     - ``run-pepper-mcp``
+   * - IP address
+     - ``--robot-ip``, ``ROBOT_IP`` or ``NAO_IP``
+     - ``--robot-ip``, ``ROBOT_IP`` or ``PEPPER_IP``
+   * - Expressions
+     - ``nao_expressions.py``
+     - ``pepper_expressions.py``
+   * - Demos in ``sic_applications``
+     - ``demos/mcp/nao/``
+     - ``demos/mcp/pepper/``
+   * - Model of the demos
+     - ``--model`` or ``NAO_MCP_AGENT_MODEL``
+     - ``--model`` or ``PEPPER_MCP_AGENT_MODEL``
 
-Voice on NAO
-~~~~~~~~~~~~
+Tools
+~~~~~
 
-The voice demo passes Google STT settings in ``SIC_NAO_STT_CONF`` when spawning the server. The server constructs ``GoogleSpeechToText`` with ``input_source=self.nao.mic``. Each loop iteration: the client calls ``listen_for_speech`` via MCP, then passes the transcript to the agent as a ``HumanMessage``; the agent may call LED, motion, and TTS tools only (``listen_for_speech`` is in ``exclude_mcp_tools``).
+Defined in ``naoqi_mcp_server.py``:
 
-Chat on NAO
-~~~~~~~~~~~
-
-The chat demo spawns the same server without ``SIC_NAO_STT_CONF``. User text comes from the keyboard in the parent process.
-
-NAO tools (overview)
-~~~~~~~~~~~~~~~~~~~~
-
-Defined in ``nao_mcp_server.py``:
-
-* Connection: ``connect``, ``shutdown_robot`` (alias ``shutdown_nao``)
-* Voice: ``listen_for_speech`` (requires ``SIC_NAO_STT_CONF`` at server startup; client use only—not exposed to the LangGraph agent)
+* Connection: ``connect``, ``shutdown_robot``
+* Voice: ``listen_for_speech``. The client calls it, and it is not exposed to the LangGraph agent. It needs ``SIC_ROBOT_STT_CONF`` when the server starts
 * Eyes / LEDs: ``set_eye_color_rgb``, ``set_eye_color_name``
 * Audio / speech: ``play_audio``, ``say_text``
 * Motion catalog: ``get_expressions``, ``play_expression``
 
-Stub mode (``--stub``) logs intended actions to the server log file instead of calling the robot.
+The NAO server also has ``shutdown_nao``, an older name of ``shutdown_robot``.
 
-Running the NAO demos
-~~~~~~~~~~~~~~~~~~~~~
+The docstring of a tool is its description for the language model. So it must say what the tool does and when to use it.
 
-From ``sic_applications``:
+Stub mode (``--stub``) logs intended actions to the server log file instead of calling the robot. It needs no robot and no Redis.
 
-.. code-block:: bash
+Expressions
+~~~~~~~~~~~
 
-   pip install -e ../social-interaction-cloud[mcp]
-   pip install -e '.[mcp]'
+An expression is a posture or an animation that is installed on the robot. ``play_expression`` accepts the id of the catalog, such as ``anim_stand_gestures_hey_1``, or the short name of an animation, such as ``Hey_1``. Some short names exist in two folders on the robot. The standing gesture is used then.
 
-Keyboard chat:
-
-.. code-block:: bash
-
-   python demos/mcp/nao/nao_mcp_chat_client.py --robot-ip <NAO_IP>
-
-Voice (Google STT on the NAO mic via the MCP server):
-
-.. code-block:: bash
-
-   run-google-stt
-   python demos/mcp/nao/nao_mcp_voice_client.py --robot-ip <NAO_IP>
-
-Use ``--mcp-server-stub`` to exercise the agent without hardware. Pass ``--robot-ip`` or set ``ROBOT_IP`` / ``NAO_IP``.
-
-Standalone NAO server:
-
-.. code-block:: bash
-
-   run-nao-mcp --robot-ip <NAO_IP> --log-dir /tmp/nao-mcp-logs
-
-NAO demos
+Chat demo
 ~~~~~~~~~
 
-.. list-table::
-   :widths: 35 65
-   :header-rows: 1
+You type a command, and the agent uses the tools of the robot. From ``sic_applications``:
 
-   * - Demo
-     - Role
-   * - ``sic_applications/demos/mcp/nao/nao_mcp_chat_client.py``
-     - Keyboard REPL; stdio MCP server; LangGraph agent calls robot tools.
-   * - ``sic_applications/demos/mcp/nao/nao_mcp_voice_client.py``
-     - Mic + Google STT in the MCP server; demo calls ``listen_for_speech`` then the agent.
+.. code-block:: bash
 
-Checklist (NAO demos today)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   pip install "social-interaction-cloud[mcp]"
+   python demos/mcp/pepper/pepper_mcp_chat_client.py --robot-ip <PEPPER_IP>
 
-#. Install ``social-interaction-cloud[mcp]``.
-#. Start ``run-google-stt`` before the voice demo.
-#. Set ``OPENAI_API_KEY`` in ``sic_applications/conf/.env`` (or pass ``--model`` for another provider).
-#. Pass ``--robot-ip`` or set ``ROBOT_IP`` / ``NAO_IP``.
+Use ``--mcp-server-stub`` to try the agent without a robot. For the NAO, run ``demos/mcp/nao/nao_mcp_chat_client.py``.
+
+Voice demo
+~~~~~~~~~~
+
+You speak to the robot. This needs the extra ``google-stt`` and a Google key in ``conf/google/google-key.json``:
+
+.. code-block:: bash
+
+   pip install "social-interaction-cloud[mcp,google-stt]"
+   run-google-stt
+   python demos/mcp/pepper/pepper_mcp_voice_client.py --robot-ip <PEPPER_IP>
+
+The demo passes the Google STT settings in ``SIC_ROBOT_STT_CONF`` when it starts the server. The server connects ``GoogleSpeechToText`` to the microphone of the robot. In each turn, the client calls ``listen_for_speech`` and passes the text to the agent. The older name ``SIC_NAO_STT_CONF`` still works.
+
+Both demos need ``OPENAI_API_KEY`` in ``conf/.env``, or another model with ``--model``.
+
+Standalone server
+~~~~~~~~~~~~~~~~~
+
+.. code-block:: bash
+
+   run-pepper-mcp --robot-ip <PEPPER_IP> --log-dir /tmp/pepper-mcp-logs
+
+Adding a robot
+--------------
+
+* A robot with NAOqi: make a package like ``sic_framework/mcp/pepper/``, with its settings, its expressions and one ``NaoqiMcpServer``.
+* Another robot: make a package with its own tools, on top of ``mcp_server.py``, ``mcp_client.py`` and ``expression_catalog.py``.
+
+Add a ``run-*-mcp`` command in ``setup.py`` and add the robot to ``tests/test_mcp_servers.py``.

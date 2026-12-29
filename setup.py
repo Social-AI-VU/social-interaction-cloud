@@ -156,6 +156,7 @@ else:
         extras_require["dialogflow"]
         + extras_require["llm-anthropic"]
         + extras_require["local-node"]
+        + extras_require["mcp"]
         + extras_require["voice-detection"]
     )
 

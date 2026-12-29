@@ -21,6 +21,24 @@ Shared Code
    :undoc-members:
    :show-inheritance:
 
+NAO and Pepper
+--------------
+
+.. automodule:: sic_framework.mcp.naoqi.naoqi_mcp_server
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: sic_framework.mcp.naoqi.naoqi_client
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: sic_framework.mcp.naoqi.naoqi_expressions
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 NAO
 ---
 
@@ -35,6 +53,24 @@ NAO
    :show-inheritance:
 
 .. automodule:: sic_framework.mcp.nao.nao_expressions
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Pepper
+------
+
+.. automodule:: sic_framework.mcp.pepper.pepper_mcp_server
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: sic_framework.mcp.pepper.pepper_client
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: sic_framework.mcp.pepper.pepper_expressions
    :members:
    :undoc-members:
    :show-inheritance:

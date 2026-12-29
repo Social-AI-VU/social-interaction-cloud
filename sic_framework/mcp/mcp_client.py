@@ -17,6 +17,8 @@ DEFAULT_SSE_MCP_URL = "http://127.0.0.1:8000/sse"
 PRIMARY_ROBOT_IP_ENV = "ROBOT_IP"
 # Voice clients pass Google STT settings to the stdio MCP subprocess via this env var.
 ROBOT_STT_CONF_ENV = "SIC_ROBOT_STT_CONF"
+# The name before there was a server for Pepper. Still read by the servers.
+NAO_STT_CONF_ENV = "SIC_NAO_STT_CONF"
 
 
 @dataclass(frozen=True)
@@ -75,6 +77,15 @@ def require_robot_ip(
             )
         )
     return ip
+
+
+def read_stt_conf_env() -> Optional[dict[str, Any]]:
+    """Return the STT settings that the client put in the environment, or None."""
+    for key in (ROBOT_STT_CONF_ENV, NAO_STT_CONF_ENV):
+        value = os.environ.get(key, "").strip()
+        if value:
+            return json.loads(value)
+    return None
 
 
 def mcp_sse_connection(*, server_name: str, url: str) -> dict[str, dict[str, Any]]:
