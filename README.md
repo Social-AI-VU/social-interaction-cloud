@@ -142,64 +142,31 @@ These components are managed behind the scenes by:
 >
 > Some extras do not support every version: `reachy-mini` needs 3.11–3.13, `franka` and `sortformer` need 3.12 or older.
 
-### 1. Install SIC
+### Start your own project
+
+Start from [sic-app-template](https://github.com/Social-AI-VU/sic-app-template). It has a small application, the settings, and Redis for Windows.
+
+1. Open the template on GitHub, choose **Use this template**, and clone your new repository.
+2. Follow the [installation tutorial](https://social-ai-vu.github.io/social-interaction-cloud/tutorials/1_installation.html) to install SIC, start Redis and run `app.py`.
+
+You then see your own camera in a window. If it works, you're all set! 🎉
+
+### Add SIC to an existing project
 
 ```bash
 pip install social-interaction-cloud
+pip install "social-interaction-cloud[llm]"   # with the packages for a service
 ```
 
-Or install from source with optional extras:
+You also need a running Redis. SIC reads its address and password from the environment variables `DB_IP` and `DB_PASS`. The template shows how to set them in `conf/.env`.
 
-```bash
-git clone https://github.com/Social-AI-VU/social-interaction-cloud.git
-cd social-interaction-cloud
-pip install -e .                    # core only
-pip install -e ".[llm]"            # with LLM support
-pip install -e ".[dev]"            # with development tools
-```
+### Run the demos
 
-### 2. Install and Start Redis
+[sic-demos](https://github.com/Social-AI-VU/sic-demos) has examples for every robot and most services.
 
-**Ubuntu / Debian:**
-```bash
-sudo apt install redis
-redis-server conf/redis/redis.conf
-```
+### Install from source
 
-**macOS:**
-```bash
-brew install redis
-redis-server conf/redis/redis.conf
-```
-
-**Windows:**
-```bash
-# Download Redis from https://github.com/microsoftarchive/redis/releases
-# or use Docker:
-docker run -d -p 6379:6379 --name redis redis:latest
-```
-
-### 3. Configure Environment
-
-Create a `.env` file (or copy from `sic_applications/conf/.example_env`):
-
-```env
-DB_IP=localhost
-DB_PASS=changemeplease
-OPENAI_API_KEY=your-key-here  # optional, for GPT/Whisper services
-```
-
-### 4. Run Your First Application
-
-Clone the demo applications:
-
-```bash
-git clone https://github.com/Social-AI-VU/sic_applications.git
-cd sic_applications/demos/desktop
-python demo_desktop_camera.py
-```
-
-This opens your webcam feed through SIC's component system. If it works, you're all set! 🎉
+To change SIC itself, see [Contributing](#contributing).
 
 ---
 
@@ -309,9 +276,9 @@ sic_framework/services/templates/
 
 📖 **Full documentation:** [social-ai-vu.github.io/social-interaction-cloud](https://social-ai-vu.github.io/social-interaction-cloud/)
 
-📦 **Demo applications:** [github.com/Social-AI-VU/sic_applications](https://github.com/Social-AI-VU/sic_applications)
+📦 **Demo applications:** [github.com/Social-AI-VU/sic-demos](https://github.com/Social-AI-VU/sic-demos)
 
-📹 **Video tutorial:** [Installation & Setup (YouTube)](https://www.youtube.com/watch?v=nwWe2pSOuY4)
+🚀 **Template for your own project:** [github.com/Social-AI-VU/sic-app-template](https://github.com/Social-AI-VU/sic-app-template)
 
 ---
 
@@ -364,6 +331,8 @@ We welcome contributions! Please see the [contribution guidelines](https://socia
 **Development setup:**
 
 ```bash
+git clone https://github.com/Social-AI-VU/social-interaction-cloud.git
+cd social-interaction-cloud
 pip install -e ".[dev]"
 pre-commit install
 ```

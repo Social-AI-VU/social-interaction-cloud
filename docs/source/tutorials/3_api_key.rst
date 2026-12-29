@@ -1,7 +1,7 @@
 3: Using the Dialogflow Service
 =======================================
 
-This tutorial will guide you through the use of the Dialogflow service. First, we introduce Dialogflow and explain how it works. Then, we look at an example of how to use it with your comptuer's microphone.
+This tutorial will guide you through the use of the Dialogflow service. First, we introduce Dialogflow and explain how it works. Then, we look at an example of how to use it with a Nao robot. You can also use the microphone of your computer, without a robot.
 
 Introduction to Dialogflow
 ----------------------------
@@ -12,7 +12,7 @@ Dialogflow is used to translate human speech into intents (*intent classificatio
 
 Example: SmallTalk
 ----------------------------
-In order to create a Dialogflow agent, visit https://dialogflow.cloud.google.com and log-in with a Google account of choice. Use the 'Create Agent' button in the top left to start your first project. For our framework to be able to communicate with this agent, the project ID and a keyfile are required. To get a keyfile read the instructions on :doc:`Getting a google dialogflow key <../external_apis/google_dialogflow_key>`. Once you have a keyfile, place it inside the conf/google folder in your local repository. 
+In order to create a Dialogflow agent, visit https://dialogflow.cloud.google.com and log-in with a Google account of choice. Use the 'Create Agent' button in the top left to start your first project. For our framework to be able to communicate with this agent, the project ID and a keyfile are required. To get a keyfile read the instructions on :doc:`Getting a google dialogflow key <../external_apis/google_dialogflow_key>`. Once you have a keyfile, save it as ``conf/google/google-key.json`` in your copy of `sic-demos <https://github.com/Social-AI-VU/sic-demos>`_.
 
 Go to the `Google CX page <https://conversational-agents.cloud.google.com/projects>`_ and select the same project that you used to create the keyfile. Click on 'Create agent' and select 'Use prebuilt agent' and then 'SmallTalk'. You can name the agent anything you like. Also change the location to the Netherlands if this is not set by default.
 
@@ -47,9 +47,14 @@ To test the intent, you can press the three dots next to your user and select 't
 
 To train your agent, go into the agent settings, then to 'deterministic flows' and then click on 'train'.
 
-To use your agent in your SIC project, you need both the agent ID and where the agent is located. You can find this information in the URL: everything between 
+To use your agent in SIC, you need the ID of the agent and its location. Open your agent and look at the URL in your browser.
+The location is the part after ``locations/``, for example ``europe-west4``. The agent ID is the part after ``agents/``, for example
+``b7a6bbf1-0246-461f-83bc-11e68d34d67d``.
 
-The location will look something like this: europe-west4, and the agent ID something like this: b7a6bbf1-0246-461f-83bc-11e68d34d67d. Paste this information into the appropriate fields in your SIC project (e.g. in ``demo_nao_dialogflow_cx.py``).
+Choose the demo that you want to use, and fill in both values there:
+
+- `demo_desktop_dialogflow_cx.py <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/desktop/demo_desktop_dialogflow_cx.py>`_ uses the microphone of your computer. It shows the answers of the agent as text.
+- `demo_nao_dialogflow_cx.py <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/nao/demo_nao_dialogflow_cx.py>`_ uses a Nao robot. Also fill in the IP address of the robot.
 
 .. code-block:: python
 
@@ -67,17 +72,11 @@ We can also have the Nao perform gestures as an accompaniment to the dialogflow 
         self.nao.motion.request(NaoPostureRequest("Stand", 0.5), block=False)  
         self.nao.motion.request(NaoqiAnimationRequest("animations/Stand/Gestures/Hey_1"), block=False)  
 
-Before running the demo, install the required dependencies in your SIC project by running the following command in a separate terminal:
+Before running the demo, activate the environment of your project and install the packages for the service:
 
 .. code-block:: bash
 
-    pip install social-interaction-cloud[dialogflow-cx]
-
-or if you're using z-shell on MacOS:
-
-.. code-block:: bash
-
-    pip install 'social-interaction-cloud[dialogflow-cx]'
+    pip install "social-interaction-cloud[dialogflow-cx]"
 
 Afterwards, run the following command in the terminal to start the dialogflow service:
 
@@ -85,7 +84,13 @@ Afterwards, run the following command in the terminal to start the dialogflow se
 
     run-dialogflow-cx
 
-Now you can start the demo. 
+Keep the service running. Now you can start the demo in another terminal, from its own folder. For example:
+
+.. code-block:: bash
+
+    cd ../sic-demos/demos/desktop
+    python demo_desktop_dialogflow_cx.py
+
 
 📹: Video Tutorial
 ----------------------------
@@ -94,5 +99,5 @@ Now you can start the demo.
 
         <iframe width="560" height="315" src="https://www.youtube.com/embed/2cpiXFD8Pj4?si=QrlUV_FeVgewvzjI" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     
-And that's it! See also `the full demo script <https://github.com/Social-AI-VU/sic_applications/blob/main/demos/nao/demo_nao_dialogflow_cx.py>`_ for a more complete example. Make sure to set the proper keyfile path, Nao IP, location and agent ID!
+And that's it!
 Next, we'll cover the basics of robot motion with a Nao robot.

@@ -1,7 +1,10 @@
 4: Robot Motion
 =======================================
 
-This tutorial shows you how to play system motions, create, save, and replay custom motions, and how to stream motions from one robot to another.
+This tutorial shows you how to play system motions, and how to create, save, and replay custom motions.
+
+If you have two robots, `demo_nao_puppeteering.py <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/nao/demo_nao_puppeteering.py>`_ shows how to
+move one robot by moving the other.
 
 📄 Nao Motion Tutorial
 ----------------------------
@@ -17,9 +20,21 @@ Replace "XXX" with this IP address in the demo script.
     self.nao_ip = "XXX"
 
 
+The robot must also be able to reach Redis on your computer. The demos and the template have different settings for this:
+
+- **With the demos:** start Redis in the folder of ``sic-demos``. It accepts connections from the network.
+- **In your own project:** Redis only accepts connections from your own computer. Follow "Use a robot" in the ``README.md`` of
+  your project to change that.
+
+.. warning::
+
+    Everyone in the network can then try to connect to your Redis. Only do this on a network that you trust.
+
+If the robot cannot connect, see :ref:`faq-redis-connect`.
+
 **Playing Animations and Setting Posture**
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-We're following the ``demo_nao_motion`` script which can be found `here <https://github.com/Social-AI-VU/sic_applications/blob/main/demos/nao/demo_nao_motion.py>`_ and which contains more detailed comments.
+We're following the ``demo_nao_motion`` script which can be found `here <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/nao/demo_nao_motion.py>`_ and which contains more detailed comments.
 Make sure you are connected to your Nao.
 
 Set posture or play animation:
@@ -42,12 +57,12 @@ Set posture or play animation:
 
 A list of all Nao animations can be found in the `Nao animation documentation <http://doc.aldebaran.com/2-4/naoqi/motion/alanimationplayer-advanced.html#animationplayer-list-behaviors-nao>`_.
 
-A complete script for this tutorial can be found here: `demo_nao_motion.py <https://github.com/Social-AI-VU/sic_applications/blob/main/demos/nao/demo_nao_motion.py>`_
+A complete script for this tutorial can be found here: `demo_nao_motion.py <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/nao/demo_nao_motion.py>`_
 
 
 **Recording and Playing Custom Animations**
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-We're following the ``demo_nao_motion_recorder`` script which can be found `here <https://github.com/Social-AI-VU/sic_applications/blob/main/demos/nao/demo_nao_motion_recorder.py>` and which contains more detailed comments.
+We're following the ``demo_nao_motion_recorder`` script which can be found `here <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/nao/demo_nao_motion_recorder.py>`_ and which contains more detailed comments.
 Make sure you are connected to your Nao.
 
 Specify which Nao parts you want to record (NOTE: a 'chain' is a group of body parts, or a link of joints). The full list can be found in the `Nao body parts documentation <http://doc.aldebaran.com/2-8/family/nao_technical/bodyparts_naov6.html#nao-chains>`_.

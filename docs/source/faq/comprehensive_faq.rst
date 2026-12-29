@@ -16,51 +16,79 @@ General Troubleshooting Advice:
    If your issue is not covered here, please check the `troubleshooting forum <https://github.com/Social-AI-VU/social-interaction-cloud/discussions/64>`_.
 
 
+.. _faq-redis-in-use:
+
 Redis address already in use
 ----------------------------
 
 .. toggle::
 
-   **Problem:** Redis port 6379 is already being used by another process.
+   **Problem:** Redis stops with ``Could not create server TCP listening socket *:6379: bind: Address already in use``.
 
-   **Solution:** This likely means Redis is already running. You can either leave it be and proceed or kill the existing Redis processes:
+   **Solution:** Redis probably already runs on this computer. You can often use it as it is. Stop it if you want to start
+   it again with other settings.
+
+   Windows (PowerShell):
+
+   .. code-block:: powershell
+
+      Stop-Process -Name redis-server
+
+   macOS:
 
    .. code-block:: bash
 
-      # Kill Redis processes
-      sudo pkill redis-server
+      brew services stop redis   # if Homebrew started it
+      pkill redis-server
 
-   If on MacOS or Linux, you can also try running the redic_close.sh script found within the sic_appplications repository.
+   Ubuntu and Debian start Redis by themselves after you install it. This stops it, also after a restart of the computer:
 
+   .. code-block:: bash
+
+      sudo systemctl disable --now redis-server
+      sudo pkill redis-server   # if it still runs
+
+
+.. _faq-redis-connect:
 
 Could not connect to Redis server
 ----------------------------------
 
 .. toggle::
 
-   **Problem:** Cannot connect to Redis server.
+   **Problem:** Your application cannot connect to Redis. It can wait for up to a minute, and then show ``TLS required``,
+   ``Connection refused`` or ``Could not connect to redis``.
 
-   **Solution:** 
-   
-   1. Make sure Redis server is running.
-   2. Check that your ``DB_PASS`` is correctly set in ``sic_applications/conf/.env`` to match your Redis server password:
-      
-      - If using standard Redis with ``conf/redis/redis.conf``: password is ``changemeplease`` (default)
-      - If using Redis Stack via Docker: use the password you set when starting the container
-      
-      Edit ``sic_applications/conf/.env``:
-      
-      .. code-block:: bash
-      
-         DB_PASS=changemeplease  # Must match your Redis password
-         DB_IP=127.0.0.1          # Use localhost for local Redis
-   
-   3. Try running Redis in another terminal.
-   4. It could be that your firewall is blocking communication from the robot. Please turn off your firewall to allow the robot to connect to the Redis server.
-   
-   **Note:** If you need vector search capabilities (for RAG/semantic search), make sure to use `Redis Stack <https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/>`_ instead of standard Redis. Redis Stack is fully compatible with standard Redis but includes additional modules like RediSearch for vector operations.
+   **Solution:**
+
+   1. Check that Redis runs in another terminal. See step 3 of :doc:`../tutorials/1_installation`.
+   2. Check ``DB_IP`` in ``conf/.env`` of your project. It is ``127.0.0.1`` when Redis runs on the same computer.
+   3. Does the application on your computer work, but can a robot not connect? Then check two things:
+
+      - Redis must accept connections from the network. In ``conf/redis/redis.conf``, ``bind 0.0.0.0`` allows them and
+        ``bind 127.0.0.1`` does not. Start Redis again after a change. Only do this on a network that you trust.
+      - The firewall of your computer must allow connections to Redis on port 6379.
 
    **Shared Redis / multiple clients:** If several machines use the same ``DB_IP``, SIC stores device reservations and data-stream metadata in Redis hashes. See :doc:`../architecture/redis_registries`.
+
+
+.. _faq-redis-password:
+
+Redis password is wrong
+-----------------------
+
+.. toggle::
+
+   **Problem:** You see ``AuthenticationError: HELLO must be called with the client already authenticated``, or another
+   ``AuthenticationError``.
+
+   **Solution:** Use the same password in these two files, and start Redis again:
+
+   - ``DB_PASS`` in ``conf/.env``
+   - ``requirepass`` in ``conf/redis/redis.conf``
+
+   The default password is ``changemeplease``. The demos and the ``run-*`` commands do not read another password from
+   ``conf/.env`` in time yet. Use the default password with them, on a network that you trust.
 
 
 Device already reserved (multi-client or shared Redis)
@@ -189,6 +217,8 @@ Animation wrong path format error
    BodyTalk/BodyTalk_XX does not work on the NAO’s as of 16/11/2023. The Gestures do work, so try those instead (possible to record your own).
 
 
+.. _faq-camera-not-showing:
+
 Camera output not showing
 -------------------------
 
@@ -197,6 +227,8 @@ Camera output not showing
    **Problem:** The camera output does not display on screen.
 
    **Solution:** 
+   First close other programs that use the camera, and allow access to the camera in the settings of your system.
+
    Solution A: run in own terminal or VS code, not in pycharm terminal.
 
    Solution B: On MacOS you can only use cv2.imshow from the main thread, not from other threads or callbacks (which use threads).
@@ -320,6 +352,8 @@ Could not build wheels for opencv-python
       pip install opencv-python==4.8.1.78
 
 
+.. _faq-laggy-camera:
+
 Very laggy camera output
 ------------------------
 
@@ -329,7 +363,12 @@ Very laggy camera output
 
    **Solution:**
 
-   Make sure libturbo-jpeg is installed. See :doc:`../tutorials/1_installation` for more details for your OS.
+   Install libjpeg-turbo, a library that reads and writes images faster. SIC works without it, and then shows
+   ``Turbojpeg not found, falling back to PIL``. You need version 3 or newer. The Python package for it comes with SIC.
+
+   - macOS: ``brew install jpeg-turbo``
+   - Windows, Ubuntu and Debian: use the installer for your system from the
+     `releases of libjpeg-turbo <https://github.com/libjpeg-turbo/libjpeg-turbo/releases>`_, and keep the default folder.
 
 
 Image is tinted blue
