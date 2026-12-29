@@ -11,6 +11,7 @@ from google.cloud.speech_v2.types import cloud_speech as cloud_speech_types
 from six.moves import queue
 
 from sic_framework import SICComponentManager
+from sic_framework.core.commands import service_command
 from sic_framework.core.service_python2 import SICService
 from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import (
@@ -289,6 +290,7 @@ class GoogleSpeechToText(SICConnector):
     component_group = "GoogleSpeechToText"
 
 
+@service_command
 def main():
     """
     Run a ComponentManager that can start the Google Speech-to-Text Component.

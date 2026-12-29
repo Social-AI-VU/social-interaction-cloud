@@ -7,6 +7,7 @@ Deprecated: will be removed in SIC 3.0. Use LLM with LLMConf(provider="openai") 
 import sys
 
 from sic_framework import SICComponentManager
+from sic_framework.core.commands import service_command
 from sic_framework.core.connector import SICConnector
 from sic_framework.services.llm.llm_messages import GPTConf, GPTRequest, GPTResponse
 from sic_framework.services.llm.llm_service import LLMComponent
@@ -52,6 +53,7 @@ class GPT(SICConnector):
         self.logger.warning(DEPRECATED)
 
 
+@service_command
 def main():
     """
     Run a ComponentManager that can start the OpenAI GPT Component, called by 'run-gpt'

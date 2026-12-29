@@ -176,8 +176,10 @@ redis-server conf/redis/redis.conf
 ```bash
 # Download Redis from https://github.com/microsoftarchive/redis/releases
 # or use Docker:
-docker run -d -p 6379:6379 --name redis redis:latest
+docker run -d -p 127.0.0.1:6379:6379 --name redis redis:latest
 ```
+
+**With a robot:** the robot must be able to reach Redis. Choose your own password, and start Redis with `redis-server conf/redis/redis.conf --bind 0.0.0.0`. See [Connection settings](https://social-ai-vu.github.io/social-interaction-cloud/architecture/connection_settings.html).
 
 ### 3. Configure Environment
 
@@ -188,6 +190,8 @@ DB_IP=localhost
 DB_PASS=changemeplease
 OPENAI_API_KEY=your-key-here  # optional, for GPT/Whisper services
 ```
+
+An application loads this file with `load_env()`. A service loads it with `--env-file`, for example `run-llm --env-file conf/.env`. Variables that are already set in the environment win over the file.
 
 ### 4. Run Your First Application
 
@@ -339,6 +343,8 @@ run-sortformer              # Start SortFormer diarization
 run-local-whisper           # Start local Whisper STT
 run-nao-mcp                 # Start NAO MCP server
 ```
+
+Every command has the option `--env-file PATH`, to load settings and keys from a file such as `conf/.env`.
 
 ---
 

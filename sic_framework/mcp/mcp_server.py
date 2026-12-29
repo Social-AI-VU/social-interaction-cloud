@@ -11,6 +11,7 @@ from typing import Any, Callable, Optional
 from mcp.server.fastmcp import FastMCP
 
 from sic_framework.core import sic_logging
+from sic_framework.core.commands import read_arguments
 from sic_framework.core.sic_application import SICApplication
 
 # Do not print SIC Redis client logs to the terminal in MCP server processes.
@@ -134,7 +135,7 @@ def run_mcp_server(
     add_mcp_server_arguments(parser)
     if extra_arguments is not None:
         extra_arguments(parser)
-    args = parser.parse_args()
+    args = read_arguments(parser)
 
     configure_mcp_server_log_dir(args.log_dir.strip())
     # Robot-specific flags (stub, STT env, IP) are applied after logging is ready.
