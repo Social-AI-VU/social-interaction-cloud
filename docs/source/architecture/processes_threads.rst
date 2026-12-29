@@ -75,6 +75,12 @@ device it first stops the components and then calls ``stop_device()``.
     - ``app.shutdown()`` and Ctrl+C give exit code 0
     - ``app.shutdown()`` also ends the process when it is called while an exception is on its way, as in
       ``finally: app.shutdown()``. It then shows the traceback and gives exit code 1, or keeps the code of ``sys.exit()``
+    - ``app.shutdown()`` gives exit code 1 after an error in the background, such as a SIC program on a robot that
+      stops by itself. SIC logs the error and sets the shutdown event, so that the main loop can end
+    - ``app.check_health()`` raises an error from the background in the main program. After that, the program handles
+      it like any other error, and ``app.shutdown()`` does not count it anymore
+    - A program that ends without ``app.shutdown()`` gives exit code 0 after an error in the background. Call
+      ``app.check_health()`` after the main loop to get exit code 1
     - An error that the program catches itself does not change the exit code. Use ``sys.exit(1)`` to report it
 
 **Order of the exit handlers**
