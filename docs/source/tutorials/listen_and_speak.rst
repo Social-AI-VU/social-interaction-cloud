@@ -197,6 +197,40 @@ Open one more terminal, activate the environment, and start the service with ``r
 **What you should hear:** your computer says what you said. The application waits until the computer is silent before it
 listens again, so it does not hear itself.
 
+Extra: stream and stop audio
+----------------------------
+
+``say()`` waits until all speech is ready, and you cannot interrupt it. Some services send speech in small parts. The
+speakers of the computer can play the first part while the rest is still on its way:
+
+.. code-block:: python
+
+   import uuid
+
+   from sic_framework.core.message_python2 import AudioChunkMessage, StopAudioMessage
+
+   def on_playback(message):
+       print(message.stream_id, message.state, message.seconds)
+
+   self.desktop.speakers.register_callback(on_playback)
+
+   stream_id = str(uuid.uuid4())  # a new ID for every stream
+   for chunk in chunks:  # 16-bit mono audio
+       self.desktop.speakers.send_message(AudioChunkMessage(chunk, 24000, stream_id))
+   self.desktop.speakers.send_message(AudioChunkMessage(b"", 24000, stream_id, is_last=True))
+
+- ``send_message`` does not wait. SIC calls ``on_playback`` when the stream is ``started``, and when it is ``finished`` or
+  ``stopped``.
+- Always send a last chunk with ``is_last=True``. Without it, the speakers wait 10 seconds for more audio before they play
+  something else.
+- ``StopAudioMessage(stream_id)`` stops one stream. ``StopAudioMessage()`` stops all audio, also the audio of an
+  ``AudioRequest``. That request then returns early.
+
+.. note::
+
+   Only the speakers of the computer can do this now. The application and the device both need a SIC version newer than
+   2.6.4. An older version cannot read these messages.
+
 Save your work on GitHub
 ------------------------
 

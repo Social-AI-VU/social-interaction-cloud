@@ -541,6 +541,73 @@ class AudioMessage(Audio, SICMessage):
         SICMessage.__init__(self)
 
 
+class AudioChunkMessage(AudioMessage):
+    """
+    A part of an audio stream. A speaker starts to play the stream before all chunks have arrived.
+
+    The audio is always mono. Send the chunks of a stream in the right order, and mark the last one with is_last.
+
+    :param waveform: 16-bit mono audio. The last chunk can be empty.
+    :type waveform: bytes
+    :param sample_rate: The sample rate of the audio
+    :type sample_rate: int
+    :param stream_id: The ID of the stream. Use a new one for every stream, such as ``str(uuid.uuid4())``.
+    :type stream_id: str
+    :param is_last: Whether this is the last chunk of the stream
+    :type is_last: bool
+    """
+
+    stream_id = None
+    is_last = False
+
+    def __init__(self, waveform, sample_rate, stream_id, is_last=False):
+        AudioMessage.__init__(self, waveform, sample_rate, is_stream=True)
+        self.stream_id = stream_id
+        self.is_last = is_last
+
+
+class StopAudioMessage(SICMessage):
+    """
+    Tells a speaker to stop playing, and to drop the audio that is waiting.
+
+    :param stream_id: The stream to stop. None stops all audio, including audio from a request.
+    :type stream_id: str
+    """
+
+    stream_id = None
+
+    def __init__(self, stream_id=None):
+        super(StopAudioMessage, self).__init__()
+        self.stream_id = stream_id
+
+
+class AudioPlaybackMessage(SICMessage):
+    """
+    Sent by a speaker when an audio stream starts and ends.
+
+    :param stream_id: The ID of the stream
+    :type stream_id: str
+    :param state: STARTED, FINISHED (everything was played) or STOPPED (it ended early)
+    :type state: str
+    :param seconds: How many seconds of the stream were played
+    :type seconds: float
+    """
+
+    STARTED = "started"
+    FINISHED = "finished"
+    STOPPED = "stopped"
+
+    stream_id = None
+    state = None
+    seconds = 0.0
+
+    def __init__(self, stream_id, state, seconds=0.0):
+        super(AudioPlaybackMessage, self).__init__()
+        self.stream_id = stream_id
+        self.state = state
+        self.seconds = seconds
+
+
 class AudioRequest(Audio, SICRequest):
     """
     Request class to send audio data.
