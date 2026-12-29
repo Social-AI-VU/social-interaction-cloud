@@ -1,5 +1,5 @@
 """
-Tests of the MCP servers of NAO and Pepper, without a robot, Redis or keys.
+Tests of the MCP servers of NAO and Pepper, without a robot or keys. One test starts its own Redis server.
 """
 
 import asyncio
@@ -8,6 +8,7 @@ import os
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
@@ -17,6 +18,8 @@ try:
 except ImportError:
     raise unittest.SkipTest("the MCP servers need the extra [mcp]")
 
+import test_local_device_exit
+from sic_framework.core.utils import get_ip_adress
 from sic_framework.devices.common_naoqi.naoqi_motion import (
     NaoPostureRequest,
     NaoqiAnimationRequest,
@@ -50,6 +53,17 @@ import sys
 sys.modules["google.cloud.speech_v2"] = None
 from sic_framework.mcp.{robot}.{robot}_mcp_server import main
 main()
+"""
+
+# NaoStub has real components, so this server uses Redis. The fake sounddevice is for computers without audio.
+START_SERVER_WITH_NAO_STUB = """
+import sys
+from unittest.mock import MagicMock
+sys.modules["sounddevice"] = MagicMock()
+from sic_framework.devices.nao_stub import NaoStub
+from sic_framework.mcp.nao import nao_mcp_server
+nao_mcp_server.SERVER.device_class = NaoStub
+nao_mcp_server.main()
 """
 
 
@@ -112,6 +126,47 @@ class ServerProcessTest(unittest.TestCase):
                 self.assertTrue(results.pop("Unknown").startswith("ERROR: "))
                 for name, result in results.items():
                     self.assertTrue(result.startswith("STUB: "), f"{name}: {result}")
+
+
+class ReconnectTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Start a temporary Redis server and set cls.environment
+        test_local_device_exit.LocalDeviceExitTests.setUpClass.__func__(cls)
+
+    def test_server_can_connect_again_after_shutdown_robot(self):
+        async def run(log_dir):
+            parameters = StdioServerParameters(
+                command=sys.executable,
+                args=["-c", START_SERVER_WITH_NAO_STUB, "--robot-ip", "127.0.0.1", "--log-dir", log_dir],
+                # Without a buffer, other text on stdout would mix with the messages of MCP
+                env={**self.environment, "PYTHONUNBUFFERED": ""},
+            )
+            results = []
+            async with stdio_client(parameters) as (read, write):
+                async with ClientSession(read, write) as session:
+                    await session.initialize()
+                    for _ in range(3):
+                        for name, arguments in (
+                            ("connect", {}),
+                            ("play_expression", {"expression_id": "Hey_1"}),
+                            ("shutdown_robot", {}),
+                        ):
+                            results.append(call_tool_text(await session.call_tool(name, arguments)))
+            return results
+
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as log_dir:
+            results = asyncio.run(asyncio.wait_for(run(log_dir), timeout=50))
+            log = "".join(path.read_text(errors="replace") for path in Path(log_dir).glob("*.log"))
+
+        connected, played, stopped = results[:3]
+        self.assertEqual(connected, "Connected to NAO at 127.0.0.1.")
+        self.assertIn("(played)", played)
+        self.assertEqual(stopped, "NAO application has been shut down.")
+        self.assertEqual(results, results[:3] * 3)
+        # The robot was really stopped each time
+        self.assertEqual(log.count("NaoStubMotionActuator:{} stopped successfully".format(get_ip_adress())), 3, log)
+        self.assertNotRegex(log, "ERROR|CRITICAL|Traceback")
 
 
 class ExpressionsTest(unittest.TestCase):

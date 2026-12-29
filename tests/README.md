@@ -32,7 +32,7 @@ pip install -e ".[test]"
 | `test_local_node*.py` | The local node | `local-node`, and Redis for the integration tests |
 | `test_llm_service.py` | The LLM service and its providers | `llm`, and `llm-anthropic` for the Anthropic tests |
 | `test_dialogflow_errors.py` | Errors of the Dialogflow service | `dialogflow` |
-| `test_mcp_servers.py` | The MCP servers of NAO and Pepper in stub mode, and their tools and expressions | `mcp` |
+| `test_mcp_servers.py` | The MCP servers of NAO and Pepper in stub mode, their tools and expressions, and connecting again | `mcp`, and Redis for one test |
 | `test_voice_detection.py` | The voice detection service | `voice-detection` |
 | `test_localvqe.py` | Timing of the echo cancellation service | |
 

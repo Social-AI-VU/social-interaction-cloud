@@ -404,10 +404,9 @@ class NaoqiMcpServer:
 
     def shutdown_robot(self) -> str:
         """
-        Explicitly shut down the SIC application and disconnect from the robot.
+        Disconnect from the robot. Use `connect` to connect again.
 
-        This is typically not required because the server will call shutdown
-        automatically when it exits, but it can be useful for manual cleanup.
+        This is typically not required, because the server disconnects by itself when it exits.
         """
         if self.app is None:
             return f"{self.robot_name} application is not running."
@@ -417,13 +416,8 @@ class NaoqiMcpServer:
             self.app = None
             return result
 
-        try:
-            self.app.shutdown()
-        except SystemExit:
-            # SICApplication.shutdown() ultimately calls sys.exit(0); swallow it
-            # here so the MCP server process can remain alive if desired.
-            pass
-        self.app = None
+        app, self.app = self.app, None
+        app.disconnect()  # and not shutdown(), because that also ends the MCP server
         return f"{self.robot_name} application has been shut down."
 
     # ---------------------------------------------------------------- start
