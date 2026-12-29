@@ -26,6 +26,7 @@ import requests
 import websockets
 
 from sic_framework import SICComponentManager
+from sic_framework.core.commands import service_command
 from sic_framework.core.service_python2 import SICService
 from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import AudioMessage, SICConfMessage, SICRequest
@@ -482,6 +483,7 @@ class ElevenLabsTTS(SICConnector):
     component_group = "ElevenLabsTTS"
 
 
+@service_command
 def main():
     SICComponentManager([ElevenLabsTTSService], component_group="ElevenLabsTTS")
 

@@ -14,7 +14,9 @@ from typing import Any, Optional, Tuple
 
 from mcp.server.fastmcp import FastMCP
 
+from sic_framework.core.commands import report_connection_error
 from sic_framework.core.message_python2 import AudioRequest
+from sic_framework.core.sic_redis import SICRedisConnectionError
 from sic_framework.core.utils import extract_google_stt_transcript
 from sic_framework.devices import Nao
 from sic_framework.mcp.mcp_server import (
@@ -588,6 +590,9 @@ def _warmup_nao_app_before_serving() -> None:
 
     try:
         app = _ensure_connected()
+    except SICRedisConnectionError as exc:
+        log_server_message("NAO MCP: {}".format(exc), app=APP)
+        raise  # main() shows it in the terminal
     except Exception as exc:
         log_server_message(
             "NAO MCP: could not connect to NAO at {!r} before serving: {!r}\n"
@@ -640,6 +645,7 @@ def _configure_nao_server(args: argparse.Namespace) -> None:
         _emit_stub_action("Server started in STUB mode.")
 
 
+@report_connection_error
 def main() -> None:
     """
     Entry point for running this module as an MCP server (also exposed as ``run-nao-mcp``).

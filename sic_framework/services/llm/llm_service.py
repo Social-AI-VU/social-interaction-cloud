@@ -8,6 +8,7 @@ requests go is a setting in the configuration, the provider. See providers.py fo
 import time
 
 from sic_framework import SICComponentManager
+from sic_framework.core.commands import service_command
 from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import SICFailureMessage
 from sic_framework.core.service_python2 import SICService
@@ -422,6 +423,7 @@ class LLM(SICConnector):
     component_group = "LLM"
 
 
+@service_command
 def main():
     """
     Run a ComponentManager that can start the LLM Component, called by 'run-llm'

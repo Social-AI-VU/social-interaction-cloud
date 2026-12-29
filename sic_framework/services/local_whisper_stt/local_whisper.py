@@ -20,6 +20,7 @@ import numpy as np
 import speech_recognition as sr
 
 from sic_framework import SICComponentManager, SICConfMessage
+from sic_framework.core.commands import service_command
 from sic_framework.core.service_python2 import SICService
 from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import AudioMessage, SICMessage, SICRequest
@@ -288,6 +289,7 @@ class LocalWhisper(SICConnector):
     component_group = "LocalWhisper"
 
 
+@service_command
 def main():
     SICComponentManager([LocalWhisperComponent], component_group="LocalWhisper")
 

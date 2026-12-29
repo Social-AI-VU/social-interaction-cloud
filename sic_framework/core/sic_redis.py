@@ -31,7 +31,9 @@ Blocking (synchronous)::
 """
 
 import atexit
+import errno
 import os
+import socket
 import threading
 import time
 import sys
@@ -101,6 +103,203 @@ def get_redis_db_ip_password():
     return host, password
 
 
+def get_redis_settings():
+    """
+    Get the settings of the Redis server from environment variables. If not set, use default values.
+
+    :return: The host, port and password.
+    :rtype: tuple[str, int, str]
+    """
+    host, password = get_redis_db_ip_password()
+    return host, int(os.getenv("DB_PORT", "6379")), password
+
+
+class SICRedisConnectionError(redis.exceptions.ConnectionError):
+    """
+    SIC cannot connect to Redis. The message says at which address, the likely cause and what to do.
+
+    It never contains the password.
+    """
+
+
+_NO_ANSWER = "There is no answer. Check DB_IP and DB_PORT, the network and the firewall."
+
+
+def _connection_error(host, port, explanation, cause):
+    """
+    Create the error for a first connection that failed.
+
+    :param host: The host of the Redis server
+    :type host: str
+    :param port: The port of the Redis server
+    :type port: int
+    :param explanation: The likely cause and what to do about it
+    :type explanation: str
+    :param cause: The original error
+    :type cause: Exception
+    :return: The error to raise
+    :rtype: SICRedisConnectionError
+    """
+    return SICRedisConnectionError(
+        "Cannot connect to Redis at {}:{}. {} (Original error: {})".format(host, port, explanation, cause)
+    )
+
+
+def _check_address(host, port, timeout=5.0):
+    """
+    Check that something accepts connections at an address.
+
+    The errors of a plain socket are the same for every version of redis-py, and tell the causes apart.
+
+    :param host: The host of the Redis server
+    :type host: str
+    :param port: The port of the Redis server
+    :type port: int
+    :param timeout: Seconds to wait for an answer
+    :type timeout: float
+    :return: None if the address accepts connections, otherwise the error to raise
+    :rtype: SICRedisConnectionError
+    """
+    try:
+        socket.create_connection((host, port), timeout=timeout).close()
+    except socket.gaierror as e:
+        return _connection_error(host, port, "This host name is unknown. Check DB_IP.", e)
+    except (socket.error, socket.timeout) as e:
+        if e.errno == errno.ECONNREFUSED:
+            return _connection_error(
+                host,
+                port,
+                "Redis is not running at this address. Start it with: redis-server conf/redis/redis.conf. "
+                "If Redis runs somewhere else, check DB_IP and DB_PORT.",
+                e,
+            )
+        return _connection_error(host, port, _NO_ANSWER, e)
+    return None
+
+
+def _is_password_error(error):
+    """
+    :param error: The error of redis-py
+    :type error: Exception
+    :return: True if Redis wants another password, or a password at all
+    :rtype: bool
+    """
+    # Depending on the version of redis-py, these are errors of another type
+    return isinstance(error, redis.exceptions.AuthenticationError) or str(error).startswith(("NOAUTH", "WRONGPASS"))
+
+
+def _single_attempt():
+    """
+    Get the options of redis-py to try once, because it retries for a long time by default.
+
+    :return: Keyword arguments for redis.Redis
+    :rtype: dict
+    """
+    try:
+        from redis.backoff import NoBackoff
+        from redis.retry import Retry
+    except ImportError:
+        # Old versions, such as the one on Pepper, do not retry
+        return {}
+    return {"retry": Retry(NoBackoff(), 0)}
+
+
+def connect_to_redis(host, port, password):
+    """
+    Connect to Redis. Tries each way to connect once, so that a mistake in the settings is reported quickly.
+
+    A connection that is lost later is tried again, as redis-py does by default.
+
+    :param host: The host of the Redis server
+    :type host: str
+    :param port: The port of the Redis server
+    :type port: int
+    :param password: The password of the Redis server
+    :type password: str
+    :return: The connected client
+    :rtype: redis.Redis
+    :raises SICRedisConnectionError: If the connection fails
+    """
+    # The errors are returned and raised here, so that the traceback does not show the attempts before it
+    client, error = _try_to_connect(host, port, password)
+    if error is not None:
+        raise error
+    return client
+
+
+def _try_to_connect(host, port, password):
+    """
+    Do the work of connect_to_redis().
+
+    :return: The client and None, or None and the error
+    :rtype: tuple[redis.Redis, SICRedisConnectionError]
+    """
+    error = _check_address(host, port)
+    if error is not None:
+        return None, error
+
+    def attempt(**options):
+        options.update(
+            host=host,
+            port=port,
+            socket_timeout=3.0,  # tolerate brief Redis load from high-rate sensors (e.g. NAO mic)
+            socket_connect_timeout=5.0,
+        )
+        test_options = dict(options, **_single_attempt())
+        test_client = redis.Redis(**test_options)
+        try:
+            test_client.ping()
+        except (redis.exceptions.RedisError, socket.error, ValueError) as e:
+            return None, e
+        finally:
+            test_client.connection_pool.disconnect()
+        # Retry on timeout errors, now that we know that Redis works
+        return redis.Redis(retry_on_timeout=True, **options), None
+
+    # First without TLS, because that facilitates simple use of redis-cli
+    client, cause = attempt(password=password, ssl=False)
+    if client is not None:
+        return client, None
+
+    if _is_password_error(cause):
+        # Some versions of Redis refuse a password when they do not need one
+        client, _ = attempt(ssl=False)
+        if client is not None:
+            sys.stderr.write("Redis is running without a password, connected without it\n")
+            return client, None
+        return None, _connection_error(
+            host, port, "The password in DB_PASS is not the password of this Redis server.", cause
+        )
+
+    if isinstance(cause, (redis.exceptions.TimeoutError, socket.timeout)):
+        return None, _connection_error(host, port, _NO_ANSWER, cause)
+
+    if isinstance(cause, redis.exceptions.BusyLoadingError):
+        return None, _connection_error(host, port, "Redis is still starting. Try again in a moment.", cause)
+
+    if isinstance(cause, redis.exceptions.ResponseError):
+        # This is Redis, but it refuses us. For example in protected mode, or without the needed permission.
+        return None, _connection_error(host, port, "Redis refuses the connection.", cause)
+
+    # Something accepts the connection, but it does not speak plain Redis
+    ssl_ca_certs = os.path.join(os.path.dirname(__file__), "cert.pem")
+    client, tls_cause = attempt(password=password, ssl=True, ssl_ca_certs=ssl_ca_certs)
+    if client is not None:
+        return client, None
+    if _is_password_error(tls_cause):
+        return None, _connection_error(
+            host, port, "The password in DB_PASS is not the password of this Redis server.", tls_cause
+        )
+    return None, _connection_error(
+        host,
+        port,
+        "The server closes the connection. If Redis runs in Docker, it can still be starting, or it only listens "
+        "inside its container. In that case, start it with --bind 0.0.0.0. If Redis uses TLS, SIC cannot use its "
+        "certificate ({}).".format(tls_cause),
+        cause,
+    )
+
+
 class SICRedisConnection:
     """
     A custom version of Redis that provides a clear blocking and non-blocking API.
@@ -121,67 +320,8 @@ class SICRedisConnection:
         # Multi-user shared Redis: device_id (e.g. IP) -> client_id. See architecture/redis_registries.rst
         self.reservation_map = "cache:reservations"
 
-        # we assume that a password is required
-        host, password = get_redis_db_ip_password()
-        port = int(os.getenv("DB_PORT", "6379"))
-
-        # Let's try to connect first without TLS / working without TLS facilitates simple use of redis-cli
-        try:
-            self._redis = redis.Redis(
-                host=host,
-                port=port,
-                ssl=False,
-                password=password,
-                socket_timeout=3.0,  # tolerate brief Redis load from high-rate sensors (e.g. NAO mic)
-                socket_connect_timeout=5.0,  # 5 second timeout for connection
-                retry_on_timeout=True  # Retry on timeout errors
-            )
-            self._redis.ping()
-        except redis.exceptions.AuthenticationError:
-            print("Redis is running without a password, trying to connect without it")
-            # redis is running without a password, do not supply it.
-            self._redis = redis.Redis(
-                host=host,
-                port=port,
-                ssl=False,
-                socket_timeout=3.0,
-                socket_connect_timeout=5.0,
-                retry_on_timeout=True
-            )
-            self._redis.ping()
-        except redis.exceptions.ConnectionError as e:
-            # Must be a connection error; so now let's try to connect with TLS
-            ssl_ca_certs = os.path.join(os.path.dirname(__file__), "cert.pem")
-            print(
-                "TLS required. Looking for certificate here:",
-                ssl_ca_certs,
-                "(Source error {})".format(e),
-            )
-            self._redis = redis.Redis(
-                host=host,
-                port=port,
-                ssl=True,
-                ssl_ca_certs=ssl_ca_certs,
-                password=password,
-                socket_timeout=3.0,
-                socket_connect_timeout=5.0,
-                retry_on_timeout=True
-            )
-            self._redis.ping()
-        except Exception as e:
-            print("Unknown error: ", e)
-            raise e
-
-        try:
-            self._redis.ping()
-        except redis.exceptions.ConnectionError:
-            e = Exception(
-                "Could not connect to redis at {}:{} \n\n Have you started redis? Use: `redis-server conf/redis/redis.conf`".format(
-                    host, port
-                )
-            )
-            # six.raise_from(e, None) # unsupported on some peppers
-            six.reraise(Exception, e, None)
+        host, port, password = get_redis_settings()
+        self._redis = connect_to_redis(host, port, password)
 
         # To be set by any component that requires exceptions in the callback threads to be logged to somewhere
         self.parent_logger = None
