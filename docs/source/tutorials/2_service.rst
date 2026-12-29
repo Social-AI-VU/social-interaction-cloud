@@ -83,4 +83,4 @@ A service does not read ``conf/.env`` without this option. See :doc:`../architec
 
 :doc:`How to use a service <../api/how_to_use_a_service>` lists the services, with their packages, commands and demos.
 
-Next, you can use a service that needs a key: :doc:`3_api_key`.
+Next, make an application that listens and speaks: :doc:`listen_and_speak`.

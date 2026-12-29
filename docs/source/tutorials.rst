@@ -36,16 +36,15 @@ Tutorial 3: Using a Service
 
    tutorials/2_service
 
-Tutorial 4: Application with a Service Requiring an API key
------------------------------------------------------------
+Tutorial 4: Listen and Speak
+----------------------------
 
-🧐 This tutorial covers the basics of building an application with a service that requires using an API key (Dialogflow).
+🧐 Make an application that listens to you, and says back what it heard.
 
 .. toctree::
    :maxdepth: 2
 
-   tutorials/3_api_key
-
+   tutorials/listen_and_speak
 
 Tutorial 5: Robot Motion
 -------------------------------------
@@ -56,6 +55,16 @@ Tutorial 5: Robot Motion
    :maxdepth: 2
 
    tutorials/4_motion
+
+Extra: Dialogflow
+-----------------
+
+🧐 Use an agent of Google Dialogflow to understand what people mean. You do not need this for the other tutorials.
+
+.. toctree::
+   :maxdepth: 2
+
+   tutorials/3_api_key
 
 Further reading
 -------------------------------------
