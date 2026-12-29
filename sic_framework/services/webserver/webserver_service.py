@@ -18,6 +18,7 @@ from io import BytesIO
 
 from flask import Flask, jsonify, render_template, request, send_file, Blueprint
 from flask_socketio import SocketIO, emit
+from jinja2 import TemplateNotFound
 from typing import Any, Dict, List, Optional, Tuple
 from werkzeug.serving import make_server
 
@@ -84,6 +85,8 @@ class WebserverConf(SICConfMessage):
         :param port: Port to listen on.
         :param templates_dir: Path to HTML templates directory.
         :param static_dir: Path to static files directory.
+        :param pages: Which template to show for an address, for example ``{"/vote": "vote.html"}``.
+            Use ``"/"`` to choose the start page. Without it, the start page is ``index.html``.
         :param ssl_cert: Path to SSL certificate file (optional).
         :param ssl_key: Path to SSL private key file (optional).
         """
@@ -505,12 +508,23 @@ class WebserverComponent(SICService):
 
     def register_routes(self):
         """Register Flask routes."""
+        pages = getattr(self.params, "pages", None) or {}
+        root_template = pages.get("/") or pages.get("")
+
         @self.app.route("/")
         def index():
+            template_name = root_template or "index.html"
             try:
-                return render_template("index.html")
-            except Exception:
-                return "<h1>SIC Webserver Running</h1><p>No index.html found.</p>"
+                return render_template(template_name)
+            except Exception as e:
+                self.logger.error(f"Could not show the start page {template_name}: {type(e).__name__}: {e}")
+                # A page that exists can include another template that is missing.
+                page_is_missing = isinstance(e, TemplateNotFound) and e.name == template_name
+                if page_is_missing and not root_template:
+                    # An application can use the server without a start page, so this keeps status 200.
+                    return "<h1>SIC Webserver Running</h1><p>No index.html found.</p>"
+                problem = "not found" if page_is_missing else "could not be shown. See the log of the webserver"
+                return f"<h1>SIC Webserver Running</h1><p>{template_name} {problem}.</p>", 500
 
         @self.app.route("/healthz", methods=["GET"])
         def healthz():
@@ -548,14 +562,15 @@ class WebserverComponent(SICService):
             self.output_message(ButtonClicked(button=data))
             return ("", 204)
 
-        # Configurable page registry (safe allowlist).
-        pages = getattr(self.params, "pages", None) or {}
+        # Configurable page registry (safe allowlist). Skip "/" — handled above.
         for route, template_name in pages.items():
             try:
                 if not isinstance(route, str) or not route:
                     continue
                 if not route.startswith("/"):
                     route = "/" + route
+                if route in ("/", ""):
+                    continue
                 if not isinstance(template_name, str) or not template_name:
                     continue
 

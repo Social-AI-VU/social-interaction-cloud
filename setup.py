@@ -161,6 +161,7 @@ else:
         + extras_require["llm-anthropic"]
         + extras_require["local-node"]
         + extras_require["voice-detection"]
+        + extras_require["webserver"]
     )
 
 setup(

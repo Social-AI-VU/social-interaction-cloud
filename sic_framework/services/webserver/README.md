@@ -71,11 +71,11 @@ conf = WebserverConf(
 webserver = Webserver(conf=conf)
 ```
 
-Your `webfiles/` should contain at least an `index.html` (served at `/`).
+Your `webfiles/` should contain at least an `index.html` (served at `/`). To use another file as the start page, see `pages` in [Configuration notes](#configuration-notes).
 
 ## Common HTTP endpoints
 
-- **`GET /`**: renders `index.html` from the configured templates folder.
+- **`GET /`**: renders the start page from the configured templates folder. This is `index.html`, unless you choose another page with `pages`.
 - **`GET /healthz`**: returns `{"status":"ok"}` (process is alive).
 - **`GET /readyz`**: returns 200 when the port is reachable (otherwise 503).
 - **`GET /api/webinfo/<label>`**: polling endpoint for the latest `WebInfoMessage` value for `label`.
@@ -197,6 +197,7 @@ conf = WebserverConf(
 
 - **CORS**: Socket.IO CORS defaults to allowing only localhost origins. Override with `cors_allowed_origins=...` if needed.
 - **Template pages**: you may allowlist extra template routes via `pages={"/vote": "vote.html"}`.
+- **Start page**: choose the page for `/` via `pages={"/": "my_page.html"}`. Without it, `/` shows `index.html`. If the chosen page is missing or has a mistake in it, the browser shows a short message with status 500. The real error is in the log, which you see in the output of your application.
 - **Tunnel**: enable with `tunnel_enable=True` (requires `cloudflared` or `ngrok` installed). The public URL is surfaced via `/api/tunnel` and included in `sic/state`.
 
 ### Installing tunnel tools (`ngrok` / `cloudflared`)
