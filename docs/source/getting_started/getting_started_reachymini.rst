@@ -41,10 +41,28 @@ Important: the green light does not automatically mean the robot is turned on. T
 
 IP addresses of the Reachy Minis are found on the bottom of the robot.
 
+Starting the daemon on your computer
+------------------------------------
+
+For the modes ``local`` (a Reachy Mini Lite on USB), ``sim`` and ``mockup-sim``, SIC starts the Reachy Mini daemon on your computer. This can take more than a minute, mostly the first time after the installation. SIC waits at most 120 seconds. On a slow computer you can wait longer:
+
+.. code-block:: python
+
+    ReachyMiniDevice.DAEMON_START_TIMEOUT = 300  # before you create the device
+    reachy = ReachyMiniDevice(mode="local")
+
+If the start fails, the error says why:
+
+- **The daemon could not start: No Reachy Mini serial port found.** Check that the robot is on and that its USB cable is connected.
+- **The daemon stopped by itself.** Often another program uses port 8000, such as the Reachy Mini app or another daemon. Close it and try again.
+- **The daemon was not ready.** Try again, or wait longer as shown above.
+
+To see the output of the daemon, run it in a terminal with ``reachy-mini-daemon``. Add ``--sim`` or ``--mockup-sim`` for a simulation.
+
 Reachy Mini control
 -----------------------------
 
-For adjusting settings on the Reachy Mini, run `sic_applications\demos\reachy_mini\demo_reachy_mini_settings.py <https://github.com/Social-AI-VU/sic_applications/blob/main/demos/reachy_mini/demo_reachy_mini_settings.py>`_. It can be used for setting the volume and putting the robot into rest position. The robot should always be in rest position when idle.
+For adjusting settings on the Reachy Mini, run `demo_reachy_mini_settings.py <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/reachy_mini/demo_reachy_mini_settings.py>`_. It can be used for setting the volume and putting the robot into rest position. The robot should always be in rest position when idle.
 
 Reachy Mini LED eyes
 -----------------------------

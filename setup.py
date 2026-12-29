@@ -59,6 +59,10 @@ else:
         "object-detection": [
             "ultralytics",
         ],
+        "datastore": [
+            "openai>=1.58.0",  # makes the embeddings for vector search
+            "pypdf",
+        ],
         "llm": [
             "openai>=1.58.0",
         ],
@@ -162,7 +166,7 @@ else:
 
 setup(
     name="social-interaction-cloud",
-    version="2.6.1",
+    version="2.6.2",
     author="Mike Ligthart",
     author_email="m.e.u.ligthart@vu.nl",
     license="Apache-2.0",

@@ -10,6 +10,7 @@ from sic_framework.devices.common_reachy_mini.reachy_mini_camera import (
     ReachyMiniCamera,
     ReachyMiniCameraSensor,
 )
+from sic_framework.devices.common_reachy_mini.reachy_mini_daemon import wait_for_daemon
 from sic_framework.devices.common_reachy_mini.reachy_mini_microphone import (
     ReachyMiniMicrophone,
     ReachyMiniMicrophoneSensor,
@@ -50,6 +51,10 @@ class ReachyMiniDevice(SICDeviceManager):
     spawned automatically with its output silenced.  For ``"wireless"``
     the daemon is already running on the robot.
 
+    The daemon can need more than a minute to start. The maximum is
+    ``DAEMON_START_TIMEOUT`` seconds. To wait longer, change it before you
+    create the device: ``ReachyMiniDevice.DAEMON_START_TIMEOUT = 300``.
+
     :param mode: ``"local"`` (USB-connected Lite), ``"sim"`` (MuJoCo
         simulation), ``"mockup-sim"`` (simulation without MuJoCo), or
         ``"wireless"`` (robot on the network).
@@ -85,6 +90,9 @@ class ReachyMiniDevice(SICDeviceManager):
 
     _SPAWN_MODES = ("local", "sim", "mockup-sim")
 
+    #: How many seconds to wait for a daemon that SIC starts itself.
+    DAEMON_START_TIMEOUT = 120
+
     _mini_instance = None
     _daemon_proc = None
 
@@ -115,15 +123,21 @@ class ReachyMiniDevice(SICDeviceManager):
         global reachy_mini_active
 
         if not reachy_mini_active:
-            if self.mode in self._SPAWN_MODES:
-                self._start_daemon(
-                    sim=(self.mode == "sim"),
-                    mockup_sim=(self.mode == "mockup-sim"),
-                    headless=headless,
-                    wake_up_on_start=wake_up_on_start,
-                )
+            try:
+                if self.mode in self._SPAWN_MODES:
+                    self._start_daemon(
+                        sim=(self.mode == "sim"),
+                        mockup_sim=(self.mode == "mockup-sim"),
+                        headless=headless,
+                        wake_up_on_start=wake_up_on_start,
+                    )
+                    wait_for_daemon(ReachyMiniDevice._daemon_proc, self.DAEMON_START_TIMEOUT, self.logger)
 
-            self._connect_sdk()
+                self._connect_sdk()
+            except Exception:
+                # Do not leave a daemon running that nobody uses
+                self.stop_device()
+                raise
 
             if self.mode == "wireless" and wake_up_on_start:
                 self.wake_up()
@@ -301,14 +315,15 @@ class ReachyMiniDevice(SICDeviceManager):
     def _connect_sdk(self):
         """Create the shared ReachyMini SDK connection.
 
-        Retries to allow a freshly spawned daemon time to start up.
+        A daemon that SIC started is already running here. Retries a few
+        times, because it can still be busy right after its start.
         If media init fails due to the MuJoCo set_resolution SDK bug,
         patches the SDK and retries.
         """
         self._patch_glib_mainloop_context()
 
         connection_mode = self._MODE_TO_CONNECTION.get(self.mode, "auto")
-        max_attempts = 8 if self.mode in self._SPAWN_MODES else 1
+        max_attempts = 3 if self.mode in self._SPAWN_MODES else 1
 
         self.logger.info("Connecting to Reachy Mini SDK (mode={}, connection_mode={}, host={})".format(
             self.mode, connection_mode, self.robot_ip or "reachy-mini.local"))

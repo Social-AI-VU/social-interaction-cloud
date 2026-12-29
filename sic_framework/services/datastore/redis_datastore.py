@@ -41,6 +41,11 @@ container). A new container gets the password in ``DB_PASS``, or the default pas
 ``--env-file conf/.env`` to use the settings of your project. Only this computer can connect to the container.
 Add ``--expose-to-network`` to use a robot or a service on another computer.
 
+The vector RAG requests need extra packages, to read PDF files and to make embeddings. Install them where the
+service runs::
+
+    pip install "social-interaction-cloud[datastore]"
+
 
 Send requests from your application::
 
@@ -757,7 +762,7 @@ def _read_document(path: Path) -> str:
         except Exception as e:  # pragma: no cover
             raise RuntimeError(
                 "Missing dependency: pypdf.\n"
-                "Install it with: pip install pypdf\n"
+                "Install it with: pip install \"social-interaction-cloud[datastore]\"\n"
                 "Original import error: {}".format(e)
             ) from e
 
@@ -811,7 +816,7 @@ def _openai_embed_texts(texts: list[str], *, model: str, api_key: str) -> list[l
     except Exception as e:  # pragma: no cover
         raise RuntimeError(
             "Missing dependency: openai.\n"
-            "Install it with: pip install openai\n"
+            "Install it with: pip install \"social-interaction-cloud[datastore]\"\n"
             "Original import error: {}".format(e)
         ) from e
     if not api_key:
@@ -1083,6 +1088,41 @@ def _ingest_vector_docs(redis_conn: redis.Redis, request: IngestVectorDocsReques
 
 # Query logic
 
+def _read_search_reply(reply) -> tuple[int, list[tuple[Any, dict[str, Any]]]]:
+    """
+    Read the reply of ``FT.SEARCH`` in both forms that Redis can send.
+
+    The protocol of the connection decides the form. redis-py uses RESP3 by default since version 8, and RESP2
+    before that.
+
+    - RESP2: ``[total, id, [name, value, ...], id, [name, value, ...], ...]``
+    - RESP3: ``{"total_results": total, "results": [{"id": id, "extra_attributes": {name: value}}, ...]}``
+
+    :param reply: The reply of a connection that does not decode responses.
+    :return: The total number of results, and the id and fields of each document.
+    """
+    if not reply:
+        return 0, []
+
+    def with_text_keys(pairs):
+        return {str_if_bytes(name, errors="ignore"): value for name, value in pairs}
+
+    if isinstance(reply, dict):
+        reply = with_text_keys(reply.items())
+        documents = []
+        for result in reply["results"]:
+            result = with_text_keys(result.items())
+            documents.append((result["id"], with_text_keys(result.get("extra_attributes", {}).items())))
+        return int(reply["total_results"]), documents
+
+    documents = []
+    for doc_id, fields in zip(reply[1::2], reply[2::2]):
+        # The fields are empty if the document was removed during the search
+        fields = fields or []
+        documents.append((doc_id, with_text_keys(zip(fields[::2], fields[1::2]))))
+    return int(reply[0]), documents
+
+
 def _query_vector_db(redis_conn: redis.Redis, request: QueryVectorDBRequest) -> dict[str, Any]:
     """Handle QueryVectorDBRequest by searching for similar documents in Redis vector index."""
     if request.k <= 0:
@@ -1120,22 +1160,10 @@ def _query_vector_db(redis_conn: redis.Redis, request: QueryVectorDBRequest) -> 
             ) from e
         raise
     
-    if not res:
-        return {"index": index, "total": 0, "results": []}
-    
     # Parse results
-    total = int(res[0])
+    total, documents = _read_search_reply(res)
     results = []
-    for i in range(1, len(res), 2):
-        doc_id = str_if_bytes(res[i], errors="ignore")
-        fields = res[i + 1]
-        
-        # Parse field list into dict
-        parsed = {}
-        if isinstance(fields, list):
-            for j in range(0, len(fields), 2):
-                parsed[str_if_bytes(fields[j], errors="ignore")] = fields[j + 1]
-        
+    for doc_id, parsed in documents:
         # Extract and parse score
         score_str = str_if_bytes(parsed.get("score", b""), errors="ignore")
         try:
@@ -1144,7 +1172,7 @@ def _query_vector_db(redis_conn: redis.Redis, request: QueryVectorDBRequest) -> 
             score = score_str
         
         results.append({
-            "doc_id": doc_id,
+            "doc_id": str_if_bytes(doc_id, errors="ignore"),
             "score": score,
             "doc_path": str_if_bytes(parsed.get("doc_path", b""), errors="ignore"),
             "chunk_id": str_if_bytes(parsed.get("chunk_id", b""), errors="ignore"),

@@ -116,6 +116,7 @@ class SICApplication(object):
         self._active_connectors = weakref.WeakSet()
         self._active_devices = weakref.WeakSet()
         self._shutdown_handler_registered = False
+        self._atexit_registered = False
         self._services_compose_path = None
         self._services_compose_project = None
         self._services_compose_started = False
@@ -196,6 +197,10 @@ class SICApplication(object):
         if self._cleanup_in_progress:
             return
         self._active_devices.add(device)
+        # Python runs the newest atexit handler first. A device can import a library with its own handler, such as
+        # paramiko, which closes all SSH connections. Register again, so that the device is stopped before that.
+        if self._atexit_registered:
+            self._register_atexit()
 
     def set_log_level(self, level):
         """Set global log level for the application runtime."""
@@ -282,7 +287,7 @@ class SICApplication(object):
         self.check_health()
         with SICApplication._redis_lock:
             if self._redis is None:
-                # exit_handler() ends the process, also after this error. Do not report success then.
+                # If the program calls shutdown() after this error, do not report success.
                 self._exit_code = 1
                 settings = get_redis_settings()
                 connection = SICRedisConnection()
@@ -347,8 +352,32 @@ class SICApplication(object):
         pass
 
     def shutdown(self):
-        """Gracefully stop connectors and close Redis, then exit main thread."""
+        """
+        Gracefully stop connectors and close Redis, then end the process.
+
+        The exit code is 0. If this is called while an exception is on its way, as in ``finally: app.shutdown()``,
+        the exit code is the one of that exception: 1 with a traceback for an error, or the code of ``sys.exit()``.
+        """
+        if self._cleanup_in_progress:
+            return
+        self._use_exit_code_of_current_exception()
         self.exit_handler()
+
+    def _use_exit_code_of_current_exception(self):
+        """Do what Python does at the end of a program with an exception, because exit_handler() prevents that."""
+        # Python 2 also remembers exceptions that are already handled
+        if sys.version_info[0] < 3:
+            return
+        exc_type, exc, traceback = sys.exc_info()
+        if isinstance(exc, SystemExit):
+            if exc.code is None or isinstance(exc.code, int):
+                self._exit_code = exc.code or 0
+            else:
+                sys.stderr.write("{}\n".format(exc.code))
+                self._exit_code = 1
+        elif isinstance(exc, Exception):  # not KeyboardInterrupt, because Ctrl+C is a normal way to stop
+            sys.excepthook(exc_type, exc, traceback)
+            self._exit_code = 1
 
     def cleanup_resources(self, log_shutdown=True):
         """
@@ -461,25 +490,38 @@ class SICApplication(object):
             self._stop_services_compose(log_shutdown=log_shutdown)
 
     def exit_handler(self, signum=None, frame=None):
-        """Gracefully stop connectors and close Redis, then exit main thread.
+        """Gracefully stop connectors and close Redis, then end the process.
 
-        Called on SIGINT/SIGTERM and at process exit (atexit).
+        Called on SIGINT/SIGTERM and by :meth:`shutdown`.
         """
         if self._cleanup_in_progress:
             return
 
         self.cleanup_resources(log_shutdown=True)
 
-        try:
-            sys.exit(self._exit_code)
-        except SystemExit:
-            os._exit(self._exit_code)
+        # os._exit() does not write what is still in the buffers
+        for stream in (sys.stdout, sys.stderr):
+            try:
+                stream.flush()
+            except Exception:  # there is no stream, or it is closed
+                pass
+        os._exit(self._exit_code)
 
     def register_exit_handler(self):
         """Idempotently register signal and atexit shutdown handlers."""
         if self._shutdown_handler_registered:
             return
         self._shutdown_handler_registered = True
-        atexit.register(self.exit_handler)
+        self._atexit_registered = True
+        self._register_atexit()
         signal.signal(signal.SIGINT, self.exit_handler)
         signal.signal(signal.SIGTERM, self.exit_handler)
+
+    def _register_atexit(self):
+        """
+        Clean up at the end of the program. This can be registered more than once, because the cleanup runs once.
+
+        Only clean up and do not end the process here. Python then ends it with the exit code of the program, which
+        an atexit handler cannot know.
+        """
+        atexit.register(self.cleanup_resources)

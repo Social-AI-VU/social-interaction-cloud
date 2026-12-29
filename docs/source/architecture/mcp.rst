@@ -21,7 +21,7 @@ Robot-agnostic shared code lives at the top of ``sic_framework/mcp/``:
 * ``mcp_client.py`` — ``McpRobotClientConfig``, ``mcp_stdio_connection()``, robot IP resolution, spawn error hints.
 * ``expression_catalog.py`` — shared JSON shape for motion/expression catalogs (``get_expressions`` / ``play_expression`` tools).
 
-Each supported robot has its own package under ``sic_framework/mcp/<robot>/`` (server module, client helpers, and robot-specific catalogs). Demos mirror that layout under ``sic_applications/demos/mcp/<robot>/``.
+Each supported robot has its own package under ``sic_framework/mcp/<robot>/`` (server module, client helpers, and robot-specific catalogs). Demos mirror that layout under ``sic-demos/demos/mcp/<robot>/``.
 
 There are servers for the NAO and Pepper. They share their tools in ``sic_framework/mcp/naoqi/``. See `NAO and Pepper`_ below.
 
@@ -96,7 +96,7 @@ SIC's Redis client logger normally prints component and device lines to the term
 * The global client log threshold is raised so Redis-forwarded lines are not printed to stdout or stderr.
 * ``sic_logging.print`` is patched to append forwarded Redis messages to the log file, not the terminal.
 
-Demos typically pass a per-session directory under ``sic_applications/logs/mcp``. When you run a server entry point by hand, pass any writable directory, for example ``--log-dir /tmp/mcp-logs``.
+Demos typically pass a per-session directory under ``sic-demos/logs/mcp``. When you run a server entry point by hand, pass any writable directory, for example ``--log-dir /tmp/mcp-logs``.
 
 With stdio, the parent owns the child's stdout for JSON-RPC, so you will not see live SIC logs in the demo terminal unless you ``tail`` the log directory.
 
@@ -119,7 +119,7 @@ Install MCP support with the optional extra:
 
    pip install -e "social-interaction-cloud[mcp]"
 
-This includes the packages of the agent demos in ``sic_applications``: LangChain, LangGraph and ``langchain-mcp-adapters``. The demos also need API keys in ``conf/.env`` for the chosen model. Voice demos also need the extra ``google-stt``.
+This includes the packages of the agent demos in ``sic-demos``: LangChain, LangGraph and ``langchain-mcp-adapters``. The demos also need API keys in ``conf/.env`` for the chosen model. Voice demos also need the extra ``google-stt``.
 
 NAO and Pepper
 --------------
@@ -145,7 +145,7 @@ There is an MCP server for the NAO and one for Pepper. Both robots run NAOqi, so
    * - Expressions
      - ``nao_expressions.py``
      - ``pepper_expressions.py``
-   * - Demos in ``sic_applications``
+   * - Demos in ``sic-demos``
      - ``demos/mcp/nao/``
      - ``demos/mcp/pepper/``
    * - Model of the demos
@@ -177,7 +177,7 @@ An expression is a posture or an animation that is installed on the robot. ``pla
 Chat demo
 ~~~~~~~~~
 
-You type a command, and the agent uses the tools of the robot. From ``sic_applications``:
+You type a command, and the agent uses the tools of the robot. From ``sic-demos``:
 
 .. code-block:: bash
 

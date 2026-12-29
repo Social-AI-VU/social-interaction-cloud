@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-The Social Interaction Cloud (SIC) is a Python framework that connects robots, sensors and AI services. Every part runs as a component and they talk to each other over Redis. It is published on PyPI as `social-interaction-cloud` and imported as `sic_framework`. NarDialPy and sic_applications are built on it, so a change to a public class or message can break them.
+The Social Interaction Cloud (SIC) is a Python framework that connects robots, sensors and AI services. Every part runs as a component and they talk to each other over Redis. It is published on PyPI as `social-interaction-cloud` and imported as `sic_framework`. NarDialPy and sic-demos are built on it, so a change to a public class or message can break them.
 
 ## Commands
 
@@ -44,7 +44,7 @@ Application (SICApplication)
 
 - **Connector and component.** An application only uses the connector. The connector asks a component manager to start the component, and stops it again at the end. `component_class` and `component_group` connect the two. The group and the IP address form the channel of the manager, so the connector and the `SICComponentManager` must use the same `component_group`. If they differ, the connector waits until it times out.
 - **Devices.** `Nao`, `Pepper`, `Desktop` and others are device managers (`devices/device.py`). For a robot they install and start SIC over SSH. Their properties, such as `nao.mic`, return connectors. The robot gets the port and password of Redis as environment variables. The password goes through the standard input of SSH, because `ssh_command()` logs its commands.
-- **SICApplication** is shared by the whole process. It owns the Redis connection, the shutdown event and the cleanup of connectors and devices. It connects at the first `get_redis_instance()`, usually by the first device or connector, and not in `__init__`. So `load_env()` can still set the address and password. Until then, the logger shows its messages without Redis.
+- **SICApplication** is shared by the whole process. It owns the Redis connection, the shutdown event and the cleanup of connectors and devices. It connects at the first `get_redis_instance()`, usually by the first device or connector, and not in `__init__`. So `load_env()` can still set the address and password. Until then, the logger shows its messages without Redis. At a normal end it only cleans up, so that Python keeps the exit code. Ctrl+C and `shutdown()` end the process with `os._exit()`.
 - **Messages and requests.** `send_message()` and `output_message()` send without waiting. `request()` waits for a reply from `on_request()`. If `on_request()` raises an error, it is logged and the reply is a `SICFailureMessage`.
 - **Services.** `SICService` waits until it has one message of every input type with about the same `_timestamp`, and then calls `execute()`. It uses only the newest message and drops older ones. Set `PROCESS_ALL_MESSAGES = True` for a service with one input that needs every message, such as audio.
 - **Stopping.** Release resources in `_cleanup()`, not in `stop()`. A component with its own loop must check `_signal_to_stop` and set `_stopped` when the loop ends. Otherwise `_cleanup()` is skipped. An actuator with its own loop also needs `HAS_OWN_LOOP = True`. Other actuators stop at once. A device that runs a manager inside the application uses `hosted=True` and stops it in `stop_device()`.
@@ -83,7 +83,7 @@ A new sensor or actuator goes in the folder of its device in `devices/`. Add it 
 
 - Test as much as needed, but only commit tests that are worth keeping: they protect key functionality, or behavior whose failure would go unnoticed. Say in the pull request what else was checked.
 - GitHub runs all tests on every push and fails if one is skipped. If new tests need another extra, add it to the `test` extra in `setup.py` and to the table in `tests/README.md`.
-- Changes for a microphone, camera, robot or service with keys also need a live test. Give the user short steps: what to start, what to run, what to do and what a good result looks like. The demos in sic_applications are a good start.
+- Changes for a microphone, camera, robot or service with keys also need a live test. Give the user short steps: what to start, what to run, what to do and what a good result looks like. The demos in sic-demos are a good start.
 - To try unreleased code on a robot, use `Nao(ip, dev_test=True, test_repo=PATH_TO_THIS_REPOSITORY)`. `Pepper` has the same options. Without them, the robot installs a released version. The folder must be called `social-interaction-cloud`. Only the files in `REPOSITORY_INSTALL_FILES` (`core/utils.py`) are copied, so that keys stay on the computer. If the installation needs another file, add it there.
 
 ## The application template
@@ -92,4 +92,4 @@ New projects start from [sic-app-template](https://github.com/Social-AI-VU/sic-a
 
 ## Releases
 
-Raise `version` in `setup.py` in a separate commit. Pushing a tag publishes to PyPI after the tests pass. Release SIC before NarDialPy, sic-app-template and sic_applications. If they need the new version, raise their minimum version.
+Raise `version` in `setup.py` in a separate commit. Pushing a tag publishes to PyPI after the tests pass. Release SIC before NarDialPy, sic-app-template and sic-demos. If they need the new version, raise their minimum version.
