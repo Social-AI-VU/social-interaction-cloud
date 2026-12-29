@@ -125,7 +125,7 @@ These components are managed behind the scenes by:
 | LLM (Claude models of Anthropic, and all of the above) | Anthropic API | `pip install .[llm-anthropic]` |
 | LLM (OpenAI GPT), deprecated: use `[llm]` | OpenAI API | `pip install .[openai-gpt]` |
 | LLM (Nebula), deprecated: use `[llm]` | OpenAI-compatible API | `pip install .[nebula]` |
-| Face Detection | DNN / Haar Cascade | *(included by default)* |
+| Face Detection | YuNet (OpenCV) | *(included by default)* |
 | Object Detection | Ultralytics YOLO | `pip install .[object-detection]` |
 | Voice Activity Detection | PyTorch audio | `pip install .[voice-detection]` |
 | Echo Cancellation | LocalVQE | `pip install .[localvqe]` |
@@ -236,7 +236,7 @@ social-interaction-cloud/
     │   ├── elevenlabs_tts/         #   ElevenLabs Text-to-Speech
     │   ├── openai_whisper_stt/     #   Whisper Speech-to-Text
     │   ├── local_whisper_stt/      #   Local Whisper (faster-whisper/mlx)
-    │   ├── face_detection/         #   Face detection (DNN/Haar)
+    │   ├── face_detection/         #   Face detection (YuNet)
     │   ├── object_detection/       #   YOLO object detection
     │   ├── voice_detection/        #   Voice activity detection
     │   ├── streaming_sortformer/   #   Speaker diarization
