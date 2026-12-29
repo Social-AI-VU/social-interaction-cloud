@@ -129,6 +129,30 @@ class ExitCodeTests(unittest.TestCase):
     def test_shutdown_after_a_failed_redis_connection(self):
         self.check("try:\n    app.get_redis_instance()\nexcept Exception:\n    pass\napp.shutdown()", 1)
 
+    def test_shutdown_after_a_background_error(self):
+        end = (
+            "import threading\n"
+            "threading.Timer(0.1, app.report_background_exception, [RuntimeError('robot stopped')]).start()\n"
+            "app.shutdown_event.wait(20)\n"
+            "app.shutdown()"
+        )
+        self.assertIn("robot stopped", self.check(end, 1))
+
+    def test_shutdown_after_a_handled_background_error(self):
+        end = (
+            "app.report_background_exception(RuntimeError('robot stopped'))\n"
+            "try:\n    app.check_health()\nexcept RuntimeError:\n    print('HANDLED')\n"
+            "app.shutdown()"
+        )
+        self.assertIn("HANDLED", self.check(end, 0))
+
+    def test_shutdown_after_a_background_error_keeps_the_code_of_sys_exit(self):
+        end = (
+            "app.report_background_exception(RuntimeError('robot stopped'))\n"
+            "try:\n    sys.exit(3)\nfinally:\n    app.shutdown()"
+        )
+        self.check(end, 3)
+
     def test_robot_is_stopped_before_ssh_closes(self):
         start = START + SSH_DEVICE.format(server=SSH_SERVER)
         self.assertIn("SERVER GOT: stop the robot", self.check("sys.exit(3)", 3, start=start))

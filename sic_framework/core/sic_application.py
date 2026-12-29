@@ -325,6 +325,11 @@ class SICApplication(object):
         """
         Report an exception that occurred in a background thread (e.g. device monitor).
         This signals the main thread to stop.
+
+        If the program then calls :meth:`shutdown`, the exit code is 1. This does not happen when
+        :meth:`check_health` raised the exception before, because the program could then handle it.
+
+        :param exception: The exception. :meth:`check_health` raises it in the main program.
         """
         self.logger.error("Background exception reported: {}".format(exception))
         self._background_exception_queue.put(exception)
@@ -355,11 +360,15 @@ class SICApplication(object):
         """
         Gracefully stop connectors and close Redis, then end the process.
 
-        The exit code is 0. If this is called while an exception is on its way, as in ``finally: app.shutdown()``,
-        the exit code is the one of that exception: 1 with a traceback for an error, or the code of ``sys.exit()``.
+        The exit code is 0, or 1 after an error in the background that :meth:`check_health` did not raise yet.
+        If this is called while an exception is on its way, as in ``finally: app.shutdown()``, the exit code is the
+        one of that exception: 1 with a traceback for an error, or the code of ``sys.exit()``.
         """
         if self._cleanup_in_progress:
             return
+        # Nobody handled this error, or check_health() would have taken it out of the queue. It is already in the log.
+        if not self._background_exception_queue.empty():
+            self._exit_code = 1
         self._use_exit_code_of_current_exception()
         self.exit_handler()
 
