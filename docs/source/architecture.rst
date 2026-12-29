@@ -34,6 +34,13 @@ Connection settings
 
    architecture/connection_settings
 
+Run services on a shared machine
+--------------------------------
+
+.. toctree::
+
+   architecture/shared_machine
+
 Redis registries (multi-user)
 -----------------------------
 

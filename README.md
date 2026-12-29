@@ -309,6 +309,7 @@ run-nebula                  # Deprecated, use run-llm. Start Nebula LLM service
 run-redis                   # Start Redis datastore service
 run-sortformer              # Start SortFormer diarization
 run-local-whisper           # Start local Whisper STT
+run-local-node              # Host services for all users of a shared machine
 run-nao-mcp                 # Start NAO MCP server
 run-pepper-mcp              # Start Pepper MCP server
 ```

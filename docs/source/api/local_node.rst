@@ -3,6 +3,8 @@ Local Node
 
 The local node is one process that hosts several services for all users of a shared machine. Start it with ``run-local-node``.
 
+For the steps to start a node and connect to it, see :doc:`../architecture/shared_machine`.
+
 Host
 ----
 

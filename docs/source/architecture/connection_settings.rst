@@ -127,6 +127,8 @@ Redis can run on another computer, such as a GPU server that also runs the servi
 that computer, and ``DB_PASS`` to its password. Every application and service that works together needs the same
 settings. See also :doc:`redis_registries`.
 
+To host services there for everyone, and to connect to them from a laptop, see :doc:`shared_machine`.
+
 .. warning::
    Anyone who can reach your Redis server and knows its password can probably run programs on the computers that use
    it. Use a long password, and only use Redis in a network that you trust.
