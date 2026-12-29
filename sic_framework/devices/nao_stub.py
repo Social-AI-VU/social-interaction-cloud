@@ -110,6 +110,7 @@ class NaoStub(SICDeviceManager):
         )
         
         global _nao_stub_active
+        self.manager = None
         
         # Start component manager if not already running
         if not _nao_stub_active:
@@ -131,13 +132,18 @@ class NaoStub(SICDeviceManager):
                 NaoStubLookAtActuator,
             ]
             
+            # SICApplication stops this manager with stop_device(). Hosted, so that the manager
+            # does not stop earlier by itself and does not end the process.
             self.manager = SICComponentManager(
                 stub_components,
                 client_id=utils.get_ip_adress(),
                 auto_serve=False,
-                component_group="NaoStub"
+                component_group="NaoStub",
+                hosted=True,
             )
             
+            # SICApplication only has a weak reference to the device. The use of self in this thread keeps the
+            # device alive, so that it is also stopped when the program no longer uses it.
             def managed_serve():
                 try:
                     self.manager.serve()
@@ -157,6 +163,15 @@ class NaoStub(SICDeviceManager):
         
         self.logger.info("NaoStub initialized - using Desktop sensors/actuators with NAO interface")
     
+    def stop_device(self):
+        """Stop the stub and all its components."""
+        global _nao_stub_active
+
+        # Only the first NaoStub of a program has a manager
+        if self.manager is not None:
+            self.manager.stop_component_manager()
+            _nao_stub_active = False
+
     # Desktop-backed properties (actual functionality)
     @property
     def top_camera(self):

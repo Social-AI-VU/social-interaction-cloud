@@ -391,7 +391,15 @@ class SICApplication(object):
                                     connector_name, device.name
                                 )
                             )
-                        connector.stop_component()
+                        # Go on after an error, because stop_device() must always run
+                        try:
+                            connector.stop_component()
+                        except Exception as e:
+                            self.logger.error(
+                                "Error stopping component {} from device {}: {}".format(
+                                    connector_name, device.name, e
+                                )
+                            )
                     device.stop_device()
                 except Exception as e:
                     self.logger.error(

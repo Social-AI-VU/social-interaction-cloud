@@ -17,6 +17,25 @@ class SICActuator(SICComponent):
     Actuators must implement the execute method individually.
     """
 
+    HAS_OWN_LOOP = False
+    """
+    Whether the actuator runs a loop in its own thread.
+
+    Set this to True in an actuator with such a loop. The loop must then check ``_signal_to_stop``
+    and set ``_stopped`` when it ends, so that ``_cleanup()`` does not run while it is still busy.
+    """
+
+    def stop(self, *args):
+        """
+        Stop the actuator.
+
+        An actuator without its own loop has nothing to wait for, except the requests and messages
+        that it is still handling. See :meth:`SICComponent.stop`.
+        """
+        if not self.HAS_OWN_LOOP:
+            self._stopped.set()
+        super(SICActuator, self).stop(*args)
+
     def on_request(self, request):
         """
         Handle a request from the client. Calls the execute method.

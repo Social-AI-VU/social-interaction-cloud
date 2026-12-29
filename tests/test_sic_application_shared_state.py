@@ -48,6 +48,19 @@ class SharedApplicationStateTests(unittest.TestCase):
         connector.stop_component.assert_called_once_with()
         self.exit.assert_called_once_with(0)
 
+    def test_device_is_stopped_after_an_error_of_its_connector(self):
+        broken = MagicMock()
+        broken.stop_component.side_effect = TimeoutError
+        working = MagicMock()
+        device = MagicMock(connectors={"broken": broken, "working": working})
+
+        app = SICApplication()
+        app.register_device(device)
+        app.shutdown()
+
+        working.stop_component.assert_called_once_with()
+        device.stop_device.assert_called_once_with()
+
     def test_background_exception_reaches_the_app_subclass(self):
         class Demo(SICApplication):
             pass

@@ -4,7 +4,6 @@ franka.py
 This module provides the Franka device class and starts Franka-related components automatically.
 """
 
-import atexit
 import threading
 
 from sic_framework import SICComponentManager, utils
@@ -32,19 +31,23 @@ class Franka(SICDeviceManager):
         :param motion_conf: Configuration for the Franka motion component
         """
         super().__init__(ip="127.0.0.1")
+        self.manager = None
         self.configs[FrankaMotion] = motion_conf
 
         global franka_active
         if not franka_active:
+            # SICApplication stops this manager with stop_device(). Hosted, so that the manager
+            # does not stop earlier by itself and does not end the process.
             self.manager = SICComponentManager(
                 franka_component_list,
                 client_id=utils.get_ip_adress(),
                 auto_serve=False,
                 component_group="Franka",
+                hosted=True,
             )
-            # Prevent this embedded manager from force-exiting the whole process.
-            self.manager.is_main_thread = False
             
+            # SICApplication only has a weak reference to the device. The use of self in this thread keeps the
+            # device alive, so that it is also stopped when the program no longer uses it.
             def managed_serve():
                 try:
                     self.manager.serve()
@@ -61,6 +64,17 @@ class Franka(SICDeviceManager):
             self.thread.start()
 
             franka_active = True
+
+    def stop_device(self):
+        """
+        Stop the Franka device and all its components.
+        """
+        global franka_active
+
+        # Only the first Franka of a program has a manager
+        if self.manager is not None:
+            self.manager.stop_component_manager()
+            franka_active = False
 
     @property
     def motion_recorder(self):
