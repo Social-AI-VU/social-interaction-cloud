@@ -42,6 +42,12 @@ Providers
    * - ``huggingface``
      - Hugging Face Inference Providers, which passes the request on to a company that runs the model
      - ``api_key`` in the configuration, or ``HF_TOKEN`` on the machine that runs the service
+   * - ``mistral``
+     - Mistral
+     - ``api_key`` in the configuration, or ``MISTRAL_API_KEY`` on the machine that runs the service
+   * - ``mistral-eu``
+     - The server of Mistral that processes requests in the EU and EFTA countries. See `Mistral`_.
+     - The same as for ``mistral``
    * - ``custom``
      - The OpenAI-compatible server in ``base_url``
      - ``api_key`` in the configuration, if the server needs one
@@ -80,6 +86,9 @@ For the other providers only the configuration is different:
     conf = LLMConf(provider="huggingface", model="deepseek-ai/DeepSeek-V4.1-Flash:fastest", api_key=environ["HF_TOKEN"],
                    max_tokens=1000)
 
+    conf = LLMConf(provider="mistral", model="mistral-small-2603", api_key=environ["MISTRAL_API_KEY"],
+                   reasoning_effort="none")
+
     conf = LLMConf(provider="custom", model="my-model", base_url="http://192.168.0.10:8000/v1")
 
 Ask the server which models it has:
@@ -116,6 +125,8 @@ Many current models reason before they answer. You do not see that text, but it 
 - Leave ``temp`` empty for these models, because some reject it. The model then uses its own default.
 - ``"none"`` turns reasoning off for ``openai`` and ``anthropic``. Not every model allows that. Claude Haiku 5.5 does, but
   Claude Opus 5.6 and Claude Sonnet 5.6 always reason. The response then has an ``error``, and you can use ``"low"``.
+- For ``mistral`` and ``mistral-eu``, ``"none"`` works with Mistral Small 4 (``mistral-small-2603``). Mistral Large 4
+  always reasons and accepts ``"low"``, ``"medium"`` and ``"high"``.
 - The same value does not mean the same amount of reasoning for models of different companies.
 - For the other providers it depends on the model and the server. Some models need an option in ``extra_body``, as in the
   first example above.
@@ -157,6 +168,8 @@ does not tell, and usually 0 for the first request.
        that a tenth or less. The cache lasts at least 30 minutes.
    * - ``anthropic``
      - Only with ``cache_prompt=True`` in ``LLMConf``. See below.
+   * - ``mistral`` and ``mistral-eu``
+     - Works best with a ``prompt_cache_key``. See `Mistral`_.
    * - ``local`` and ``custom``
      - A setting of the server. vLLM has it on by default. Start vLLM with ``--enable-prompt-tokens-details`` to get
        ``cached_tokens``.
@@ -191,6 +204,43 @@ Check the rules on keeping data before you use these models in a study, certainl
 the prompts and answers of Claude Opus 5.6 and of the Claude Fable models for 30 days, except for organizations with a
 special agreement. Compare this with your data management plan, and see
 https://platform.claude.com/docs/en/manage-claude/api-and-data-retention.
+
+Mistral
+-------
+
+The settings and the answers are the same as for the other providers. ``mistral`` and ``mistral-eu`` use the same key,
+but not the same server:
+
+- ``mistral-eu`` processes the requests in the EU and EFTA countries. It costs 1.1 times the normal price, and its
+  models can differ. Use ``AvailableModelsRequest`` to see which ones it has.
+- This is about the processing of requests only. Mistral can store some data about your account in other places.
+
+The last message must come from the user. A request with an assistant message at the end and no ``prompt`` gives an
+``error``.
+
+Mistral Large 4 can use 100 tokens for reasoning alone, even with ``reasoning_effort="low"``. The answer is then empty,
+so set a higher ``max_tokens``.
+
+To make it more likely that Mistral uses its cache, give each conversation a name of its own:
+
+.. code-block:: python
+
+    conf = LLMConf(provider="mistral", model="mistral-small-2603", reasoning_effort="none",
+                   extra_body={"prompt_cache_key": "conversation-1"})
+
+Do not use the name of a person for this.
+
+Check the rules on data before you use these models in a study, certainly in one with children:
+
+- Mistral can use prompts and answers to train its models, unless you turn that off. The switch is in the admin panel,
+  under Privacy. Check it for a paid account too.
+- Mistral keeps prompts and answers for 30 days to look for abuse, according to its privacy policy of September 2026.
+- An organization with a paid account can ask Mistral to keep no prompts and answers. This is called zero data retention.
+  Using ``mistral-eu`` does not turn it on.
+
+Compare this with your data management plan. See the `privacy policy <https://legal.mistral.ai/terms/privacy-policy>`__,
+the `data processing agreement <https://legal.mistral.ai/terms/data-processing-addendum>`__ and
+`zero data retention <https://docs.mistral.ai/admin/monitor-comply/zero-data-retention>`__.
 
 Errors
 ------
