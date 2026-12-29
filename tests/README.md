@@ -18,6 +18,8 @@ pip install -e ".[test]"
 | --- | --- | --- |
 | `test_component_*.py`, `test_sic_application_shared_state.py` | Starting, stopping and shared state of components and applications | |
 | `test_local_device_exit.py` | Programs with a Desktop or NaoStub stop quickly and without errors | Redis |
+| `test_exit_code.py` | The exit code of a program, and that SSH is still open when a robot is stopped | |
+| `test_reachy_mini_daemon.py` | How long SIC waits for the Reachy Mini daemon, and its errors | |
 | `test_service_*.py` | How services process messages and what they log | `voice-detection` for one test |
 | `test_device_reservation.py` | Who may use a robot when several people share a Redis server | |
 | `test_face_detection.py` | That faces are found with the installed version of OpenCV, and the size settings | |
