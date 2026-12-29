@@ -3,6 +3,19 @@ Device Components
 
 Device components are reusable modules that provide specific functionalities for different robotic platforms. These components can be shared across multiple device types and provide a consistent interface for common capabilities like cameras, microphones, speakers, motion control, and more.
 
+Shared Components
+-----------------
+
+Audio Playback
+~~~~~~~~~~~~~~
+
+Use this class in a speaker component to play audio streams and to stop audio.
+
+.. automodule:: sic_framework.devices.audio_playback
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 NAOqi Components
 ----------------
 

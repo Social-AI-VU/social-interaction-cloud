@@ -1,11 +1,30 @@
+import numpy as np
+
 from sic_framework import SICActuator, SICComponentManager
 from sic_framework.core.connector import SICConnector
-from sic_framework.core.message_python2 import AudioMessage, SICConfMessage, SICMessage
+from sic_framework.core.message_python2 import (
+    AudioChunkMessage,
+    AudioMessage,
+    AudioPlaybackMessage,
+    SICConfMessage,
+    SICMessage,
+    StopAudioMessage,
+)
+from sic_framework.core.utils import is_sic_instance
+from sic_framework.devices.audio_playback import AudioPlayback
 
 
 class SpeakersConf(SICConfMessage):
     """
-    Parameters for speakers go here.
+    Settings of the desktop speakers.
+
+    :param sample_rate: The sample rate at the start. Audio with another rate opens the output again, which takes a
+        moment, so give the rate that you will use.
+    :type sample_rate: int
+    :param channels: The number of channels in the audio of an AudioRequest or AudioMessage
+    :type channels: int
+    :param device_index: The PortAudio index of the output device. None selects the default device.
+    :type device_index: int
     """
 
     def __init__(self, sample_rate=44100, channels=1, device_index=None):
@@ -15,10 +34,37 @@ class SpeakersConf(SICConfMessage):
 
 
 class DesktopSpeakersActuator(SICActuator):
+    """
+    Plays audio on the speakers of the computer, in the order in which it arrives.
+
+    - An AudioRequest gives a reply when its audio has been played or was stopped.
+    - An AudioMessage is played without a reply.
+    - AudioChunkMessages are played while the rest of the stream is still arriving. An AudioPlaybackMessage tells when
+      the stream starts and ends.
+    - A StopAudioMessage stops one stream or all audio.
+    """
+
+    HAS_OWN_LOOP = True
 
     def __init__(self, *args, **kwargs):
         super(DesktopSpeakersActuator, self).__init__(*args, **kwargs)
 
+        self.stream = None
+        self._stream_rate = None
+        self._open_stream(self.params.sample_rate)
+
+        self._playback = AudioPlayback(
+            write=self._write,
+            clear=self._clear,
+            get_delay=lambda: self.stream.latency if self.stream else 0,
+            output_message=self.output_message,
+            signal_to_stop=self._signal_to_stop,
+            stopped=self._stopped,
+            logger=self.logger,
+        )
+        self._playback.start()
+
+    def _open_stream(self, sample_rate):
         # Importing sounddevice starts the audio system, and fails on a computer without audio.
         # So import it here: then the rest of the desktop, such as the camera, still works there.
         import sounddevice as sd
@@ -26,13 +72,14 @@ class DesktopSpeakersActuator(SICActuator):
         # device_index is a PortAudio device index (same numbering as PyAudio);
         # None selects the default output device.
         self.stream = sd.RawOutputStream(
-            samplerate=self.params.sample_rate,
+            samplerate=sample_rate,
             channels=self.params.channels,
             dtype="int16",
             device=self.params.device_index,
             latency="low",  # the default of sounddevice doubles the delay
         )
         self.stream.start()
+        self._stream_rate = sample_rate
 
     @staticmethod
     def get_conf():
@@ -40,42 +87,68 @@ class DesktopSpeakersActuator(SICActuator):
 
     @staticmethod
     def get_inputs():
-        return [AudioMessage]
+        return [AudioMessage, AudioChunkMessage, StopAudioMessage]
 
     @staticmethod
     def get_output():
-        return SICMessage
+        return AudioPlaybackMessage
 
-    def _play(self, waveform):
+    def _write(self, waveform, sample_rate, channels):
         """
-        Write audio to the speakers, without an incomplete frame at the end.
-
-        A frame has one 16-bit sample per channel. sounddevice raises a ValueError for audio
-        that ends halfway a frame, which can happen when a stream is cut into chunks.
+        Write a block of audio to the speakers. Only called by the thread of the playback.
 
         :param waveform: 16-bit audio, with interleaved channels
         :type waveform: bytes
+        :param sample_rate: The sample rate of the audio
+        :type sample_rate: int
+        :param channels: The number of channels in the audio
+        :type channels: int
         """
-        incomplete = len(waveform) % (2 * self.params.channels)
-        if incomplete:
-            waveform = waveform[:-incomplete]
+        if self.stream is None or sample_rate != self._stream_rate:
+            self._close_stream()
+            self._open_stream(sample_rate)
+        if channels == 1 and self.params.channels > 1:
+            waveform = np.repeat(np.frombuffer(waveform, dtype=np.int16), self.params.channels).tobytes()
         self.stream.write(waveform)
 
+    def _clear(self):
+        """Drop the audio that sounddevice has received but not played yet."""
+        if self.stream is not None:
+            self.stream.abort()
+            self.stream.start()
+
+    def _close_stream(self):
+        """Close the output, after it has played the audio that it has."""
+        stream, self.stream = self.stream, None
+        if stream is not None:
+            stream.stop()
+            stream.close()
+
+    def _play(self, audio):
+        return self._playback.play(
+            audio.waveform, audio.sample_rate or self.params.sample_rate, self.params.channels
+        )
+
     def on_request(self, request):
-        self._play(request.waveform)
+        sound = self._play(request)
+        sound.done.wait()
+        if sound.error is not None:
+            raise sound.error
         return SICMessage()
 
     def on_message(self, message):
-        if hasattr(message, 'waveform'):
-            self._play(message.waveform)
+        # Never wait for audio here. Messages are handled one by one, so a stop would have to wait too.
+        if is_sic_instance(message, StopAudioMessage):
+            self._playback.stop(message.stream_id)
+        elif is_sic_instance(message, AudioChunkMessage):
+            self._playback.play_chunk(message)
         else:
-            self.logger.warning("Expecting a message with a waveform attribute but received none")
+            self._play(message)
 
     def _cleanup(self):
         self.logger.info("Stopped speakers")
         try:
-            self.stream.stop()
-            self.stream.close()
+            self._close_stream()
         except Exception:
             pass
 
