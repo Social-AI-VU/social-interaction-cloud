@@ -6,7 +6,7 @@ import time
 import posixpath
 import shlex
 
-from sic_framework.core import sic_redis, utils
+from sic_framework.core import utils
 from sic_framework.core.message_python2 import SICPingRequest, SICPongMessage, SICStopServerRequest
 from sic_framework.core.utils import MAGIC_STARTED_COMPONENT_MANAGER_TEXT
 from sic_framework.devices.common_naoqi.nao_motion_streamer import *
@@ -106,11 +106,9 @@ class Naoqi(SICDeviceManager):
             "pepper",
         ], "Robot type must be either 'nao' or 'pepper'"
 
-        redis_hostname, _ = sic_redis.get_redis_db_ip_password()
-
-        if redis_hostname == "127.0.0.1" or redis_hostname == "localhost":
-            # get own public ip address for the device to use
-            redis_hostname = utils.get_ip_adress()
+        redis_hostname = self._get_redis_host_for_device()
+        redis_port = self.app.get_connected_redis_settings()[1]
+        redis_environment, self._start_stdin = self._get_redis_environment()
 
         # set start and stop scripts
         if dev_test:
@@ -143,6 +141,8 @@ class Naoqi(SICDeviceManager):
         """
                 + self.start_cmd
             )
+
+        self.start_cmd = redis_environment + self.start_cmd
 
         self.stop_cmd = """
             echo 'Killing all previous robot wrapper processes';
@@ -177,8 +177,8 @@ class Naoqi(SICDeviceManager):
 
         # start SIC
         self.logger.info(
-            "Starting SIC on {} with redis ip {}".format(
-                self.robot_type, redis_hostname
+            "Starting SIC on {} with Redis at {}:{}".format(
+                self.robot_type, redis_hostname, redis_port
             )
         )
         self.run_sic()
@@ -201,7 +201,7 @@ class Naoqi(SICDeviceManager):
         """
         Starts SIC on the device.
         """
-        self.ssh_command(self.start_cmd, create_thread=True, get_pty=False)
+        self.ssh_command(self.start_cmd, create_thread=True, stdin_text=self._start_stdin, get_pty=False)
 
         self.logger.debug(
             "Attempting to ping remote ComponentManager to see if it has started"
@@ -224,7 +224,8 @@ class Naoqi(SICDeviceManager):
                 )
         else:
             raise RuntimeError(
-                "Could not start SIC on remote device\nSee sic.log for details"
+                "Could not start SIC on remote device\nSee sic.log for details. "
+                "If the robot cannot connect to Redis, check the firewall of the computer that runs Redis"
             )
 
         self.logger.debug("ComponentManager on ip {} has started!".format(self.device_ip))

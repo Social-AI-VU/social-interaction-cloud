@@ -21,7 +21,7 @@ try:
     import queue  # Python 3
 except ImportError:  # pragma: no cover
     import Queue as queue  # Python 2
-from sic_framework.core.sic_redis import SICRedisConnection, get_redis_settings
+from sic_framework.core.sic_redis import DEFAULT_PASSWORD, SICRedisConnection, get_redis_settings, is_this_computer
 
 if sys.version_info[0] >= 3:
     from sic_framework.core import sic_compose
@@ -110,6 +110,7 @@ class SICApplication(object):
         # Runtime state
         self._redis = None
         self._redis_settings = None
+        self._warned_about_default_password = False
         self._exit_code = 0
         self._cleanup_in_progress = False
         self._active_connectors = weakref.WeakSet()
@@ -289,7 +290,31 @@ class SICApplication(object):
                 self._redis_settings = settings
                 self._redis = connection
                 sic_logging.connect_client_logger(self.logger, connection, self.client_ip)
+                if not is_this_computer(settings[0]):
+                    self.warn_about_default_password()
             return self._redis
+
+    def get_connected_redis_settings(self):
+        """
+        Return the settings of the connection that this process uses. Connects if that did not happen yet.
+
+        They can differ from the environment, when :meth:`load_env` came after the connection.
+
+        :return: The host, port and password.
+        :rtype: tuple[str, int, str]
+        """
+        self.get_redis_instance()
+        return self._redis_settings
+
+    def warn_about_default_password(self):
+        """Warn once if Redis is used over the network with the default password of SIC."""
+        if self._warned_about_default_password or self._redis_settings[2] != DEFAULT_PASSWORD:
+            return
+        self._warned_about_default_password = True
+        self.logger.warning(
+            "Redis is used over the network with the default password of SIC, which is public. Choose your own "
+            "password. Put it after requirepass in conf/redis/redis.conf and after DB_PASS in conf/.env."
+        )
 
     def report_background_exception(self, exception):
         """
