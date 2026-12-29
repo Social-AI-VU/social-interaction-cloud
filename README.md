@@ -176,8 +176,10 @@ redis-server conf/redis/redis.conf
 ```bash
 # Download Redis from https://github.com/microsoftarchive/redis/releases
 # or use Docker:
-docker run -d -p 6379:6379 --name redis redis:latest
+docker run -d -p 127.0.0.1:6379:6379 --name redis redis:latest
 ```
+
+**With a robot:** the robot must be able to reach Redis. Choose your own password, and start Redis with `redis-server conf/redis/redis.conf --bind 0.0.0.0`. See [Connection settings](https://social-ai-vu.github.io/social-interaction-cloud/architecture/connection_settings.html).
 
 ### 3. Configure Environment
 

@@ -90,9 +90,35 @@ Changing the password
 Use the same password in two places: ``requirepass`` in ``conf/redis/redis.conf``, and ``DB_PASS`` in ``conf/.env``.
 Then start Redis again.
 
-.. warning::
-   Robots do not get the password and port yet. For NAO, Pepper and AlphaMini, keep the default password and port
-   6379.
+NAO, Pepper and AlphaMini get the password and port from your application. You do not have to set them on the robot.
+
+.. _redis-with-a-robot:
+
+With a robot
+------------
+
+SIC also runs on the robot, so the robot must be able to reach Redis on your computer. By default, Redis only accepts
+connections from your computer itself.
+
+1. Choose your own password, as described above. The default password is public.
+2. Start Redis so that it accepts connections from the network:
+
+   .. code-block:: bash
+
+      redis-server conf/redis/redis.conf --bind 0.0.0.0
+
+   For Redis in Docker, use ``run-redis --expose-to-network``.
+3. Allow Redis in the firewall of your computer.
+
+You do not have to change ``redis.conf``. Without ``--bind 0.0.0.0``, Redis only listens on your computer again.
+
+SIC checks step 2 before it changes anything on the robot. It cannot check the firewall. SIC shows a warning when you
+use the default password with a robot.
+
+The password goes to the robot through SSH. It is not in the log. The robot needs SIC 2.2.3 or newer for another
+password or port than the default.
+
+An AlphaMini gets the address of Redis from its ``redis_ip`` argument. Use the address of the computer that runs Redis.
 
 A shared Redis on another computer
 ----------------------------------
@@ -112,8 +138,11 @@ A Redis in Docker must listen on all addresses inside its container. With ``bind
 nothing outside the container can reach it. Add ``--bind 0.0.0.0`` to the command of the container to solve this. The
 ``-p`` option of Docker decides who can reach Redis from outside.
 
-``run-redis --redis-conf`` adds this for you. Without ``--redis-conf``, ``run-redis`` uses ``DB_PASS`` as the password
-of a new container. It does not change the password of a container that already exists.
+``run-redis`` and ``docker run -p 6379:6379`` are not the same. ``run-redis`` only lets your own computer connect,
+unless you add ``--expose-to-network``. With ``docker run``, write ``-p 127.0.0.1:6379:6379`` for that.
+
+``run-redis --redis-conf`` adds ``--bind 0.0.0.0`` for you. Without ``--redis-conf``, ``run-redis`` uses ``DB_PASS`` as the password
+of a new container. It does not change the password of a container that already exists, or who can connect to it.
 
 A Docker Compose stack that is started with ``services_compose`` has its own Redis. The application then keeps the
 settings from before ``load_env()``. See :doc:`docker`.
@@ -130,6 +159,8 @@ SIC tries to connect once and reports the problem within about 5 seconds. The er
      - What to do
    * - Redis is not running at this address
      - Start Redis. If it runs on another computer, check ``DB_IP`` and ``DB_PORT``
+   * - Redis only accepts connections from this computer, so the robot cannot use it
+     - Start Redis as described in :ref:`redis-with-a-robot`
    * - There is no answer
      - Check the address, the network and the firewall
    * - This host name is unknown
@@ -142,5 +173,7 @@ SIC tries to connect once and reports the problem within about 5 seconds. The er
      - Read the original error at the end of the message
    * - The server closes the connection
      - See "Redis in Docker" above. It can also be a Redis that uses TLS
+
+If SIC does not start on the robot, the firewall of your computer can block the robot. The log shows more.
 
 If the connection is lost later, SIC tries again by itself.
