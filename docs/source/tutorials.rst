@@ -46,7 +46,17 @@ Tutorial 4: Listen and Speak
 
    tutorials/listen_and_speak
 
-Tutorial 5: Robot Motion
+Tutorial 5: Talk with a Language Model
+--------------------------------------
+
+🧐 Let a large language model answer what you say, and have a conversation with your computer.
+
+.. toctree::
+   :maxdepth: 2
+
+   tutorials/language_model
+
+Tutorial 6: Robot Motion
 -------------------------------------
 
 🧐 How to play system motions, create, save, and replay custom motions.

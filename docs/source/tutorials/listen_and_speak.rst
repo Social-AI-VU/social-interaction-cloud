@@ -235,6 +235,6 @@ If it does not work
 What to do next
 ---------------
 
-- Continue with :doc:`4_motion` if you have a NAO.
+- Continue with :doc:`language_model`, and let a language model answer you.
 - :doc:`3_api_key` shows Dialogflow, another way to understand what people mean.
 - :doc:`How to use a service <../api/how_to_use_a_service>` lists the other services for listening and speaking.
