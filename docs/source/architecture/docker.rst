@@ -48,7 +48,7 @@ project name:
      redis:
        image: redis/redis-stack:latest
        ports:
-         - "6379:6379"
+         - "127.0.0.1:6379:6379"  # use "6379:6379" for a robot, with your own password
        environment:
          REDIS_ARGS: "--requirepass changemeplease --appendonly yes"
        healthcheck:

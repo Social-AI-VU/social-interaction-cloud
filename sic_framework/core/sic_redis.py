@@ -91,6 +91,11 @@ class CallbackThread:
 # keep track of all redis instances, so we can close them on exit
 _sic_redis_instances = []
 
+# The settings of a Redis server that was started with conf/redis/redis.conf
+DEFAULT_PORT = 6379
+DEFAULT_PASSWORD = "changemeplease"
+
+
 def get_redis_db_ip_password():
     """
     Get the Redis database IP and password from environment variables. If not set, use default values.
@@ -99,7 +104,7 @@ def get_redis_db_ip_password():
     :rtype: tuple[str, str]
     """
     host = os.getenv("DB_IP", "127.0.0.1")
-    password = os.getenv("DB_PASS", "changemeplease")
+    password = os.getenv("DB_PASS", DEFAULT_PASSWORD)
     return host, password
 
 
@@ -111,7 +116,17 @@ def get_redis_settings():
     :rtype: tuple[str, int, str]
     """
     host, password = get_redis_db_ip_password()
-    return host, int(os.getenv("DB_PORT", "6379")), password
+    return host, int(os.getenv("DB_PORT", str(DEFAULT_PORT))), password
+
+
+def is_this_computer(host):
+    """
+    :param host: The host of a Redis server
+    :type host: str
+    :return: True if the host is an address that only works on this computer itself
+    :rtype: bool
+    """
+    return host == "localhost" or host.startswith("127.")
 
 
 class SICRedisConnectionError(redis.exceptions.ConnectionError):
@@ -123,6 +138,17 @@ class SICRedisConnectionError(redis.exceptions.ConnectionError):
 
 
 _NO_ANSWER = "There is no answer. Check DB_IP and DB_PORT, the network and the firewall."
+
+_NOT_RUNNING = (
+    "Redis is not running at this address. Start it with: redis-server conf/redis/redis.conf. "
+    "If Redis runs somewhere else, check DB_IP and DB_PORT."
+)
+
+_ONLY_THIS_COMPUTER = (
+    "Redis only accepts connections from this computer, so the robot cannot use it. Stop Redis and start it with: "
+    "redis-server conf/redis/redis.conf --bind 0.0.0.0. For Redis in Docker, use: run-redis --expose-to-network. "
+    "Choose your own password first, because then everyone on your network can reach Redis."
+)
 
 
 def _connection_error(host, port, explanation, cause):
@@ -145,7 +171,7 @@ def _connection_error(host, port, explanation, cause):
     )
 
 
-def _check_address(host, port, timeout=5.0):
+def _check_address(host, port, timeout=5.0, refused=_NOT_RUNNING):
     """
     Check that something accepts connections at an address.
 
@@ -157,6 +183,8 @@ def _check_address(host, port, timeout=5.0):
     :type port: int
     :param timeout: Seconds to wait for an answer
     :type timeout: float
+    :param refused: The explanation when nothing listens at the address
+    :type refused: str
     :return: None if the address accepts connections, otherwise the error to raise
     :rtype: SICRedisConnectionError
     """
@@ -166,15 +194,26 @@ def _check_address(host, port, timeout=5.0):
         return _connection_error(host, port, "This host name is unknown. Check DB_IP.", e)
     except (socket.error, socket.timeout) as e:
         if e.errno == errno.ECONNREFUSED:
-            return _connection_error(
-                host,
-                port,
-                "Redis is not running at this address. Start it with: redis-server conf/redis/redis.conf. "
-                "If Redis runs somewhere else, check DB_IP and DB_PORT.",
-                e,
-            )
+            return _connection_error(host, port, refused, e)
         return _connection_error(host, port, _NO_ANSWER, e)
     return None
+
+
+def check_network_address(host, port):
+    """
+    Check that Redis on this computer also listens on the address that a robot uses.
+
+    This does not find a firewall that blocks the robot, because the check comes from this computer itself.
+
+    :param host: The address of this computer in the network
+    :type host: str
+    :param port: The port of the Redis server
+    :type port: int
+    :raises SICRedisConnectionError: If nothing listens there. The message says how to start Redis for a robot.
+    """
+    error = _check_address(host, port, refused=_ONLY_THIS_COMPUTER)
+    if error is not None:
+        raise error
 
 
 def _is_password_error(error):

@@ -125,7 +125,7 @@ These components are managed behind the scenes by:
 | LLM (Claude models of Anthropic, and all of the above) | Anthropic API | `pip install .[llm-anthropic]` |
 | LLM (OpenAI GPT), deprecated: use `[llm]` | OpenAI API | `pip install .[openai-gpt]` |
 | LLM (Nebula), deprecated: use `[llm]` | OpenAI-compatible API | `pip install .[nebula]` |
-| Face Detection | DNN / Haar Cascade | *(included by default)* |
+| Face Detection | YuNet (OpenCV) | *(included by default)* |
 | Object Detection | Ultralytics YOLO | `pip install .[object-detection]` |
 | Voice Activity Detection | PyTorch audio | `pip install .[voice-detection]` |
 | Echo Cancellation | LocalVQE | `pip install .[localvqe]` |
@@ -176,8 +176,10 @@ redis-server conf/redis/redis.conf
 ```bash
 # Download Redis from https://github.com/microsoftarchive/redis/releases
 # or use Docker:
-docker run -d -p 6379:6379 --name redis redis:latest
+docker run -d -p 127.0.0.1:6379:6379 --name redis redis:latest
 ```
+
+**With a robot:** the robot must be able to reach Redis. Choose your own password, and start Redis with `redis-server conf/redis/redis.conf --bind 0.0.0.0`. See [Connection settings](https://social-ai-vu.github.io/social-interaction-cloud/architecture/connection_settings.html).
 
 ### 3. Configure Environment
 
@@ -238,7 +240,7 @@ social-interaction-cloud/
     │   ├── elevenlabs_tts/         #   ElevenLabs Text-to-Speech
     │   ├── openai_whisper_stt/     #   Whisper Speech-to-Text
     │   ├── local_whisper_stt/      #   Local Whisper (faster-whisper/mlx)
-    │   ├── face_detection/         #   Face detection (DNN/Haar)
+    │   ├── face_detection/         #   Face detection (YuNet)
     │   ├── object_detection/       #   YOLO object detection
     │   ├── voice_detection/        #   Voice activity detection
     │   ├── streaming_sortformer/   #   Speaker diarization
