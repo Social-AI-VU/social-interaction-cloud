@@ -21,7 +21,7 @@ Robot-agnostic shared code lives at the top of ``sic_framework/mcp/``:
 * ``mcp_client.py`` — ``McpRobotClientConfig``, ``mcp_stdio_connection()``, robot IP resolution, spawn error hints.
 * ``expression_catalog.py`` — shared JSON shape for motion/expression catalogs (``get_expressions`` / ``play_expression`` tools).
 
-Each supported robot has its own package under ``sic_framework/mcp/<robot>/`` (server module, client helpers, and robot-specific catalogs). Demos mirror that layout under ``sic_applications/demos/mcp/<robot>/``.
+Each supported robot has its own package under ``sic_framework/mcp/<robot>/`` (server module, client helpers, and robot-specific catalogs). Demos mirror that layout under ``sic-demos/demos/mcp/<robot>/``.
 
 Today only NAO is implemented; see `NAO (reference implementation)`_ below. Additional robots should follow the same split: shared MCP runtime in ``sic_framework/mcp/``, robot tools and device wiring in ``sic_framework/mcp/<robot>/``.
 
@@ -96,7 +96,7 @@ SIC's Redis client logger normally prints component and device lines to the term
 * The global client log threshold is raised so Redis-forwarded lines are not printed to stdout or stderr.
 * ``sic_logging.print`` is patched to append forwarded Redis messages to the log file, not the terminal.
 
-Demos typically pass a per-session directory under ``sic_applications/logs/mcp``. When you run a server entry point by hand, pass any writable directory, for example ``--log-dir /tmp/mcp-logs``.
+Demos typically pass a per-session directory under ``sic-demos/logs/mcp``. When you run a server entry point by hand, pass any writable directory, for example ``--log-dir /tmp/mcp-logs``.
 
 With stdio, the parent owns the child's stdout for JSON-RPC, so you will not see live SIC logs in the demo terminal unless you ``tail`` the log directory.
 
@@ -119,7 +119,7 @@ Install MCP support with the optional extra:
 
    pip install -e "social-interaction-cloud[mcp]"
 
-Agent demos in ``sic_applications`` additionally need the ``mcp`` extra (LangChain, LangGraph, ``langchain-mcp-adapters``) and API keys in ``conf/.env`` as required by the chosen model.
+Agent demos in ``sic-demos`` additionally need the ``mcp`` extra (LangChain, LangGraph, ``langchain-mcp-adapters``) and API keys in ``conf/.env`` as required by the chosen model.
 
 NAO (reference implementation)
 ------------------------------
@@ -159,7 +159,7 @@ Stub mode (``--stub``) logs intended actions to the server log file instead of c
 Running the NAO demos
 ~~~~~~~~~~~~~~~~~~~~~
 
-From ``sic_applications``:
+From ``sic-demos``:
 
 .. code-block:: bash
 
@@ -196,9 +196,9 @@ NAO demos
 
    * - Demo
      - Role
-   * - ``sic_applications/demos/mcp/nao/nao_mcp_chat_client.py``
+   * - ``sic-demos/demos/mcp/nao/nao_mcp_chat_client.py``
      - Keyboard REPL; stdio MCP server; LangGraph agent calls robot tools.
-   * - ``sic_applications/demos/mcp/nao/nao_mcp_voice_client.py``
+   * - ``sic-demos/demos/mcp/nao/nao_mcp_voice_client.py``
      - Mic + Google STT in the MCP server; demo calls ``listen_for_speech`` then the agent.
 
 Checklist (NAO demos today)
@@ -206,5 +206,5 @@ Checklist (NAO demos today)
 
 #. Install ``social-interaction-cloud[mcp]``.
 #. Start ``run-google-stt`` before the voice demo.
-#. Set ``OPENAI_API_KEY`` in ``sic_applications/conf/.env`` (or pass ``--model`` for another provider).
+#. Set ``OPENAI_API_KEY`` in ``sic-demos/conf/.env`` (or pass ``--model`` for another provider).
 #. Pass ``--robot-ip`` or set ``ROBOT_IP`` / ``NAO_IP``.

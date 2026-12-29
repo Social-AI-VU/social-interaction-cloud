@@ -215,7 +215,7 @@ while True:
 Use the verification tool to get your agent configuration:
 
 ```bash
-cd sic_applications/utils
+cd sic-demos/utils
 python verify_dialogflow_cx_agent.py
 ```
 
@@ -298,6 +298,6 @@ from sic_framework.services.dialogflow_cx import DialogflowCX, DialogflowCXConf
 
 1. Run `verify_dialogflow_cx_agent.py` to diagnose configuration issues
 2. Check `README.md` for detailed documentation
-3. Review demo files in `sic_applications/demos/`
+3. Review demo files in `sic-demos/demos/`
 4. Consult [Dialogflow CX Documentation](https://cloud.google.com/dialogflow/cx/docs)
 
