@@ -16,8 +16,18 @@ Tutorial 1: Installation
 
    tutorials/1_installation
 
-Tutorial 2: Using a Service
------------------------------------------
+Tutorial 2: Your First Own Application
+--------------------------------------
+
+🧐 Read the application of your project, and change it in three small steps.
+
+.. toctree::
+   :maxdepth: 2
+
+   tutorials/first_application
+
+Tutorial 3: Using a Service
+---------------------------
 
 🧐 Start the face detection service, and draw a box around each face that your camera sees.
 
@@ -26,7 +36,7 @@ Tutorial 2: Using a Service
 
    tutorials/2_service
 
-Tutorial 3: Application with a Service Requiring an API key
+Tutorial 4: Application with a Service Requiring an API key
 -----------------------------------------------------------
 
 🧐 This tutorial covers the basics of building an application with a service that requires using an API key (Dialogflow).
@@ -37,7 +47,7 @@ Tutorial 3: Application with a Service Requiring an API key
    tutorials/3_api_key
 
 
-Tutorial 4: Robot Motion
+Tutorial 5: Robot Motion
 -------------------------------------
 
 🧐 How to play system motions, create, save, and replay custom motions.

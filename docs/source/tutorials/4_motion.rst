@@ -1,4 +1,4 @@
-4: Robot Motion
+5: Robot Motion
 =======================================
 
 This tutorial shows you how to play system motions, and how to create, save, and replay custom motions.
