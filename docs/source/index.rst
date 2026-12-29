@@ -27,9 +27,12 @@ The Social Interaction Cloud framework is designed to facilitate the development
 Quick Start
 -----------
 
-To get started with the Social Interaction Cloud framework, follow the :doc:`tutorials/1_installation` tutorial.
+**Start your own project.** Follow the :doc:`tutorials/1_installation` tutorial. You start from
+`sic-app-template <https://github.com/Social-AI-VU/sic-app-template>`_, and see your own camera at the end.
 
-For detailed examples and tutorials, see the demos in the `sic_applications repository <https://github.com/Social-AI-VU/sic_applications>`_ and the :ref:`tutorials` section.
+**Learn step by step.** Continue with the other :ref:`tutorials`.
+
+**Find an example.** `sic-demos <https://github.com/Social-AI-VU/sic-demos>`_ has a demo for every robot and most services.
 
 .. toctree::
    :maxdepth: 2

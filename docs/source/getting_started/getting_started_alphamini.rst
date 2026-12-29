@@ -156,11 +156,11 @@ installed but not currently running.
 
 Use the SIC helper script first:
 
-1. From the repository root, run:
+1. From the folder that contains ``sic-demos``, run:
 
    .. code-block:: bash
 
-      python sic_applications/utils/alphamini_restart_ssh.py --mini-id <mini-id>
+      python sic-demos/utils/alphamini_restart_ssh.py --mini-id <mini-id>
 
    This sends a lightweight command via ``Tool.run_py_pkg``. In environments
    where shell startup triggers ``sshd``, this restores SSH availability

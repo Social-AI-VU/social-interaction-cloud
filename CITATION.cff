@@ -27,7 +27,7 @@ authors:
     orcid: 'https://orcid.org/0000-0002-5707-5236'
 repository-code: 'https://github.com/Social-AI-VU/social-interaction-cloud'
 url: 'https://social-ai-vu.github.io/social-interaction-cloud/'
-repository: 'https://github.com/Social-AI-VU/sic_applications'
+repository: 'https://github.com/Social-AI-VU/sic-demos'
 abstract: >-
   The Social Interaction Cloud (SIC) is a Python framework
   for building social robot and human-AI interaction
