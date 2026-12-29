@@ -20,6 +20,7 @@ class DesktopCameraConf(SICConfMessage):
 
         See https://docs.opencv.org/3.4/d2/de8/group__core__array.html#gaca7be533e3dac7feb70fc60635adf441
         :param flip: flip code for vertical (0), horizontal (>0), or both (<0) flipping. Default is None (no flipping)
+        :param flip_rgb: Send RGB instead of BGR. Default is False, because all cameras in SIC send BGR.
         """
         SICConfMessage.__init__(self)
 
@@ -36,13 +37,9 @@ class DesktopCameraSensor(SICSensor):
         
         # Set default configuration values if not provided
         default_conf = self.get_conf()
-        for param in ['device_id', 'fx', 'fy', 'flip']:
+        for param in ['device_id', 'fx', 'fy', 'flip', 'flip_rgb']:
             if not hasattr(self.params, param):
                 setattr(self.params, param, getattr(default_conf, param))
-
-        # If it's a NaoStub, flip the image to RGB
-        if not hasattr(self.params, 'flip_rgb'):
-            setattr(self.params, 'flip_rgb', True)
 
         if platform.system() == "Windows":
             self.cam = cv2.VideoCapture(self.params.device_id, cv2.CAP_DSHOW)

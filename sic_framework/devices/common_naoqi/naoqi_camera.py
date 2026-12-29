@@ -94,7 +94,7 @@ class NaoqiCameraConf(SICConfMessage):
         self.port = port
         self.cam_id = cam_id
         self.res_id = res_id
-        self.color_id = 11  # RGB
+        self.color_id = 13  # BGR, the color order of all cameras in SIC
         self.fps = fps
         self.brightness = brightness
         self.contrast = contrast
@@ -218,7 +218,7 @@ class BaseNaoqiCameraSensor(SICSensor):
         """
         Grab one image frame from the NAOqi camera and return it.
 
-        :returns: Compressed image containing the RGB frame as a NumPy array.
+        :returns: Compressed image containing the BGR frame as a NumPy array.
         :rtype: CompressedImageMessage
         """
         try:
@@ -229,7 +229,7 @@ class BaseNaoqiCameraSensor(SICSensor):
             array = naoImage[6]
             image_string = str(bytearray(array))
 
-            # Create a PIL Image from our pixel array.
+            # Create a PIL Image from our pixel array. "RGB" only means three bytes per pixel here, the order stays BGR
             im = Image.frombytes("RGB", (imageWidth, imageHeight), image_string)
             return CompressedImageMessage(np.asarray(im))
         except Exception as e:

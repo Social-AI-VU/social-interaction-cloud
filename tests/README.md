@@ -24,6 +24,7 @@ pip install -e ".[test]"
 | `test_device_reservation.py` | Who may use a robot when several people share a Redis server | |
 | `test_face_detection.py` | That faces are found with the installed version of OpenCV, and the size settings | |
 | `test_image_messages.py` | That images arrive upright and with the right colors without TurboJPEG | |
+| `test_camera_colors.py` | That the cameras of the computer and Reachy Mini, and the NAO stub, send BGR by default | |
 | `test_robot_redis_settings.py` | How robots get the port and password of Redis, and that the password stays secret | bash |
 | `test_zip_repository.py` | Which files are copied to a robot with `test_repo`, so that keys are not | |
 | `test_redis_settings.py` | Which settings for Redis are used, and the errors when they are wrong | Redis for most tests |

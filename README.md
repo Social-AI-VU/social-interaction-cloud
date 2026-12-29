@@ -252,7 +252,7 @@ All data flows through `SICMessage` objects, serialized with Python's Pickle (pr
 
 - **SICMessage** — one-way broadcast (async)
 - **SICRequest → SICMessage** — request-reply (sync, with timeout)
-- **CompressedImageMessage** — JPEG-compressed image (via TurboJPEG)
+- **CompressedImageMessage** — JPEG-compressed image (via TurboJPEG), with the colors in the order BGR
 - **AudioMessage** — PCM 16-bit audio data
 - **TextMessage** — plain text
 - **BoundingBoxesMessage** — detection results with coordinates

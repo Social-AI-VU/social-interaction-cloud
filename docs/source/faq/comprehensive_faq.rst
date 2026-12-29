@@ -377,15 +377,16 @@ Image is tinted blue
 
 .. toggle::
 
-   **Problem:** Image is tinted blue when using cv2 library.
+   **Problem:** Red and blue are swapped, so people look blue.
 
    **Solution:**
 
-   Try adding the following line to the code:
+   All cameras send their colors in the order blue, green, red (BGR), and ``cv2.imshow`` expects that order.
+   Remove code that swaps the colors, such as ``img[..., ::-1]`` or ``cv2.cvtColor``, before ``cv2.imshow``.
 
-   .. code-block:: python
+   In SIC 2.6 and older, NAO, Pepper and Reachy Mini send RGB. Update SIC, also on the robot.
 
-      img = cv2.cvtColor(img, cv2.COLOR_RGB2BGR)
+   PIL and many models expect RGB. See :doc:`../architecture/message_system` for how to convert an image.
 
 
 Webcam output is flipped

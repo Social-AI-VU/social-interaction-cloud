@@ -9,10 +9,10 @@ from sic_framework.core.sensor_python2 import SICSensor
 class ReachyMiniCameraConf(SICConfMessage):
     """
     :param flip: cv2 flip code: 0 (vertical), >0 (horizontal), <0 (both). Default None (no flipping).
-    :param flip_rgb: Convert BGR to RGB. Default True (SDK returns BGR).
+    :param flip_rgb: Send RGB instead of BGR. Default False, because all cameras in SIC send BGR.
     """
 
-    def __init__(self, flip=None, flip_rgb=True):
+    def __init__(self, flip=None, flip_rgb=False):
         self.flip = flip
         self.flip_rgb = flip_rgb
 
@@ -22,8 +22,8 @@ class ReachyMiniCameraSensor(SICSensor):
 
     Uses the singleton Reachy Mini SDK instance created by `ReachyMiniDevice`
     (stored on `ReachyMiniDevice._mini_instance`) to grab frames from
-    `mini.media.get_frame()`, then applies optional flipping and BGR->RGB
-    conversion before emitting a `CompressedImageMessage`.
+    `mini.media.get_frame()`, which are in BGR. Then applies optional flipping
+    and BGR->RGB conversion before emitting a `CompressedImageMessage`.
     """
 
     def __init__(self, *args, **kwargs):
