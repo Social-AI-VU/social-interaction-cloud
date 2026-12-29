@@ -163,7 +163,7 @@ AlphaMini SSH connection refused
 
    .. code-block:: bash
 
-      python sic_applications/utils/alphamini_restart_ssh.py --mini-id <mini-id>
+      python sic-demos/utils/alphamini_restart_ssh.py --mini-id <mini-id>
 
    Then retry SSH:
 
@@ -175,7 +175,7 @@ AlphaMini SSH connection refused
 
    .. code-block:: bash
 
-      python sic_applications/utils/alphamini_restart_ssh.py --mini-id <mini-id> --kill-sshd
+      python sic-demos/utils/alphamini_restart_ssh.py --mini-id <mini-id> --kill-sshd
 
    Then run the helper again without ``--kill-sshd`` (or start an SIC app using ``Alphamini``)
    and verify that SSH becomes available again.

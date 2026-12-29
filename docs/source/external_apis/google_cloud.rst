@@ -79,7 +79,7 @@ Click "Create Key" and select "JSON" as the key type. Download the keyfile and s
 **Configuring your application**
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Place the service account keyfile in the `conf/google` folder of the sic_applications repository.
+Place the service account keyfile in the ``conf/google`` folder of your project, or of ``sic-demos`` if you use the demos.
 
 You can name the keyfile whatever you want, but we will use "google-key.json" for this tutorial.
 

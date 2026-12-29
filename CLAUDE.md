@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-The Social Interaction Cloud (SIC) is a Python framework that connects robots, sensors and AI services. Every part runs as a component and they talk to each other over Redis. It is published on PyPI as `social-interaction-cloud` and imported as `sic_framework`. NarDialPy and sic_applications are built on it, so a change to a public class or message can break them.
+The Social Interaction Cloud (SIC) is a Python framework that connects robots, sensors and AI services. Every part runs as a component and they talk to each other over Redis. It is published on PyPI as `social-interaction-cloud` and imported as `sic_framework`. NarDialPy and sic-demos are built on it, so a change to a public class or message can break them.
 
 ## Commands
 
@@ -83,7 +83,7 @@ A new sensor or actuator goes in the folder of its device in `devices/`. Add it 
 
 - Test as much as needed, but only commit tests that are worth keeping: they protect key functionality, or behavior whose failure would go unnoticed. Say in the pull request what else was checked.
 - GitHub runs all tests on every push and fails if one is skipped. If new tests need another extra, add it to the `test` extra in `setup.py` and to the table in `tests/README.md`.
-- Changes for a microphone, camera, robot or service with keys also need a live test. Give the user short steps: what to start, what to run, what to do and what a good result looks like. The demos in sic_applications are a good start.
+- Changes for a microphone, camera, robot or service with keys also need a live test. Give the user short steps: what to start, what to run, what to do and what a good result looks like. The demos in sic-demos are a good start.
 - To try unreleased code on a robot, use `Nao(ip, dev_test=True, test_repo=PATH_TO_THIS_REPOSITORY)`. `Pepper` has the same options. Without them, the robot installs a released version. The folder must be called `social-interaction-cloud`. Only the files in `REPOSITORY_INSTALL_FILES` (`core/utils.py`) are copied, so that keys stay on the computer. If the installation needs another file, add it there.
 
 ## The application template
@@ -92,4 +92,4 @@ New projects start from [sic-app-template](https://github.com/Social-AI-VU/sic-a
 
 ## Releases
 
-Raise `version` in `setup.py` in a separate commit. Pushing a tag publishes to PyPI after the tests pass. Release SIC before NarDialPy, sic-app-template and sic_applications. If they need the new version, raise their minimum version.
+Raise `version` in `setup.py` in a separate commit. Pushing a tag publishes to PyPI after the tests pass. Release SIC before NarDialPy, sic-app-template and sic-demos. If they need the new version, raise their minimum version.
