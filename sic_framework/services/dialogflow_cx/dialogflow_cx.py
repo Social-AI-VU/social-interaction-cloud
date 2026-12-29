@@ -20,6 +20,7 @@ from google.oauth2.service_account import Credentials
 from six.moves import queue
 
 from sic_framework import SICComponentManager
+from sic_framework.core.commands import service_command
 from sic_framework.core.service_python2 import SICService
 from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import (
@@ -495,6 +496,7 @@ class DialogflowCX(SICConnector):
     component_group = "DialogflowCX"
 
 
+@service_command
 def main():
     SICComponentManager([DialogflowCXComponent], component_group="DialogflowCX")
 

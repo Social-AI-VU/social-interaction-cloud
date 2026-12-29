@@ -11,6 +11,7 @@ import torch.amp
 from huggingface_hub import get_token as get_hf_token
 
 from sic_framework import SICComponentManager
+from sic_framework.core.commands import service_command
 from sic_framework.core.exceptions import SICModelFileNotFoundError
 from sic_framework.core.service_python2 import SICService
 from sic_framework.core.connector import SICConnector
@@ -611,6 +612,7 @@ class STMSortformer(SICConnector):
     component_group = "StreamingSortformer"
 
 
+@service_command
 def main():
     """
     Run a ComponentManager that can start the Streaming Sortformer diarization Component.

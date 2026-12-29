@@ -183,7 +183,10 @@ class SICRedisLogHandler(logging.Handler):
     """
     Facilities to log to Redis as a file-like object, to integrate with standard python logging facilities.
 
-    :param redis: The Redis instance to use for logging.
+    Without a Redis instance, messages go directly to ``SIC_CLIENT_LOG`` of this process. An application uses this
+    until it connects to Redis, see ``connect_client_logger``.
+
+    :param redis: The Redis instance to use for logging, or None.
     :type redis: SICRedisConnection
     :param client_id: The client id of the device that is logging
     :type client_id: str
@@ -201,8 +204,9 @@ class SICRedisLogHandler(logging.Handler):
         :param record: The log record to emit.
         :type record: logging.LogRecord
         """
+        redis = self.redis  # another thread can set it while we are busy
         try:
-            if self.redis.stopping:
+            if redis is not None and redis.stopping:
                 return # silently ignore messages if the application is stopping
 
             # Get the formatted message
@@ -210,6 +214,11 @@ class SICRedisLogHandler(logging.Handler):
             
             # Create the log message with client_id if it exists
             log_message = SICLogMessage(msg)
+
+            if redis is None:
+                log_message.level = record.levelno
+                SIC_CLIENT_LOG._handle_redis_log_message(log_message)
+                return
 
             # If additional client id is provided (as with the ComponentManager), use it to send the log message to the correct channel
             if hasattr(record, 'client_id') and self.client_id == "":
@@ -221,9 +230,9 @@ class SICRedisLogHandler(logging.Handler):
             log_message.level = record.levelno
 
             # Send over Redis
-            self.redis.send_message(log_channel, log_message)
+            redis.send_message(log_channel, log_message)
         except Exception:
-            if not self.redis.stopping:
+            if redis is None or not redis.stopping:
                 self.handleError(record)
 
     def readable(self):
@@ -355,8 +364,10 @@ def get_sic_logger(name="", client_id="", redis=None, client_logger=False):
     :type name: str
     :param client_id: The client id of the device that is logging
     :type client_id: str
-    :param redis: The SICRedisConnection object
+    :param redis: The SICRedisConnection object. Without it, messages are shown directly by this process.
     :type redis: SICRedisConnection
+    :param client_logger: Whether this process shows the messages of all components of this client
+    :type client_logger: bool
     :return: The logger.
     :rtype: logging.Logger
     """
@@ -370,11 +381,28 @@ def get_sic_logger(name="", client_id="", redis=None, client_logger=False):
     handler_redis.setFormatter(log_format)
     logger.addHandler(handler_redis)
 
-    if client_logger:
-        SIC_CLIENT_LOG.redis = redis
-        SIC_CLIENT_LOG.subscribe_to_redis_log(client_id)
+    if client_logger and redis is not None:
+        connect_client_logger(logger, redis, client_id)
 
     return logger
+
+def connect_client_logger(logger, redis, client_id=""):
+    """
+    Show the log messages of all components of this client, and send the messages of a logger over Redis from now on.
+
+    :param logger: A logger of get_sic_logger, that can be made without Redis
+    :type logger: logging.Logger
+    :param redis: The SICRedisConnection object
+    :type redis: SICRedisConnection
+    :param client_id: The client id of the device that is logging
+    :type client_id: str
+    """
+    # Subscribe first. A message that is sent before that would be lost.
+    SIC_CLIENT_LOG.redis = redis
+    SIC_CLIENT_LOG.subscribe_to_redis_log(client_id)
+    for handler in logger.handlers:
+        if isinstance(handler, SICRedisLogHandler):
+            handler.redis = redis
 
 # pseudo singleton object. Does nothing when this file is executed during the import, but can subscribe to the log
 # channel for the user with subscribe_to_redis_log once
