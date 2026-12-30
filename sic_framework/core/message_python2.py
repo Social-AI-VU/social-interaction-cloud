@@ -308,9 +308,8 @@ class SICMessage(object):
                 return pickle.loads(byte_string, encoding="latin1")
 
         except pickle.UnpicklingError as e:
-            print(byte_string)
             raise pickle.UnpicklingError(
-                "Byte string is likely not a SICMessage ({})".format(e)
+                "Byte string is likely not a SICMessage ({}). It starts with: {!r}".format(e, byte_string[:50])
             )
 
         except AttributeError as e:
@@ -321,8 +320,8 @@ class SICMessage(object):
             )
         except TypeError as e:
             raise TypeError(
-                "You tried to deserialize a wrong type of message, or sent unpickleable types such as numpy arrays nested in objects. \n Got message:\n\n{}\n\n(original error: {})".format(
-                    byte_string, e
+                "You tried to deserialize a wrong type of message, or sent unpickleable types such as numpy arrays nested in objects. \n The message starts with: {!r}\n(original error: {})".format(
+                    byte_string[:50], e
                 )
             )
 

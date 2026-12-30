@@ -105,6 +105,7 @@ class LocalVQEComponent(SICService):
             get_reference_channel(self.component_channel),
             self.on_reference,
             name="{}_reference_handler".format(self.component_endpoint),
+            logger=self.logger,
         )
         super(LocalVQEComponent, self).start()
 

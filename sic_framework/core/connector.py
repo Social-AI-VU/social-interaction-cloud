@@ -144,7 +144,7 @@ class SICConnector(object):
         """
 
         try:
-            ct = self._redis.register_message_handler(self.get_component_channel(), callback, name="{}_callback".format(self.component_endpoint))
+            ct = self._redis.register_message_handler(self.get_component_channel(), callback, name="{}_callback".format(self.component_endpoint), logger=self.logger)
         except Exception as e:
             self.logger.error("Error registering callback: {}".format(e))
             raise e
