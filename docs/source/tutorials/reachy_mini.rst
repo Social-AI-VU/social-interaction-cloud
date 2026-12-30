@@ -1,4 +1,4 @@
-7: Your Application on a Reachy Mini
+8: Your Application on a Reachy Mini
 ====================================
 
 In this tutorial you make an application for the Reachy Mini. It moves its head, plays an emotion, shows what its camera sees,
