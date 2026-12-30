@@ -56,17 +56,27 @@ Tutorial 5: Talk with a Language Model
 
    tutorials/language_model
 
-Tutorial 6: Robot Motion
+Tutorial 6: Your Application on a NAO
 -------------------------------------
 
-🧐 How to play system motions, create, save, and replay custom motions.
+🧐 Let a NAO speak, wave and show its camera. You try the application without the robot first.
+
+.. toctree::
+   :maxdepth: 2
+
+   tutorials/nao
+
+Tutorial 7: Motion of the NAO
+-----------------------------
+
+🧐 Let a NAO play movements, and record and replay your own.
 
 .. toctree::
    :maxdepth: 2
 
    tutorials/4_motion
 
-Tutorial 7: Your Application on a Reachy Mini
+Tutorial 8: Your Application on a Reachy Mini
 ---------------------------------------------
 
 🧐 Let a Reachy Mini move, show emotions, see and speak. You can start with a simulation.

@@ -242,7 +242,7 @@ If it does not work
 What to do next
 ---------------
 
-- Continue with :doc:`4_motion` if you have a NAO.
+- Continue with :doc:`nao` if you have a NAO, or with :doc:`reachy_mini` if you have a Reachy Mini.
 - :doc:`../api/llm` explains all settings, other providers, and how to use a model on your own server.
 - `demo_desktop_llm.py <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/desktop/demo_desktop_llm.py>`_ shows how to receive
   an answer while the model still writes it.
