@@ -7,6 +7,7 @@ This module contains the SICMessage class, which is the base class for all messa
 import io
 import os
 import random
+import re
 import time
 
 import numpy as np
@@ -26,6 +27,14 @@ if not six.PY3:
 else:
     lib_turbo_jpeg_path = None
     import pickle
+
+
+# Names of fields that hold a secret, such as api_key, keyfile_json, password or token. The words are between
+# underscores, so max_tokens, keys and bypass_install do not match.
+SECRET_FIELD_REGEX = re.compile(
+    r"(^|_)([a-z0-9]*(key|keyfile|passwords?|passwd|passphrase|token|secrets?|credentials?)|pass)(_|$)", re.IGNORECASE
+)
+HIDDEN_VALUE = "[hidden]"
 
 
 class FakeTurboJpeg(object):
@@ -342,7 +351,10 @@ class SICMessage(object):
 
     def __repr__(self):
         """
-        Get a string representation of this message.
+        Get a string representation of this message, for example for the logs.
+
+        Long values are cut off. The value of a field with a name such as ``api_key``, ``keyfile_json``, ``password``
+        or ``token`` is replaced by ``[hidden]``, unless it is empty.
 
         :return: The string representation of this message.
         :rtype: str
@@ -355,6 +367,9 @@ class SICMessage(object):
                 continue
 
             attr_value = str(getattr(self, attr))
+            # An empty value stays visible, to show that a key is missing
+            if attr_value not in ("", "None") and SECRET_FIELD_REGEX.search(attr):
+                attr_value = HIDDEN_VALUE
             out += " " + attr + ":" + attr_value[:max_len]
 
             if len(attr_value) > max_len:
