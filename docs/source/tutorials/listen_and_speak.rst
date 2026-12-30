@@ -229,8 +229,8 @@ speakers of the computer and the Reachy Mini can play the first part while the r
 .. note::
 
    Only the speakers of the computer and the Reachy Mini can do this now. The computer needs SIC 2.7.0 or newer, and the
-   Reachy Mini needs a version newer than 2.7.0. On a wireless Reachy Mini, the sound starts and
-   stops later than ``on_playback`` says. In our test, this was about 0.6 seconds after the application asked for it.
+   Reachy Mini needs SIC 2.7.2 or newer. On a wireless Reachy Mini, the sound starts and stops later than
+   ``on_playback`` says. In our test, this was about 0.6 seconds after the application asked for it.
 
 Save your work on GitHub
 ------------------------
