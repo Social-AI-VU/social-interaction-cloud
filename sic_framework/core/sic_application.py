@@ -190,6 +190,10 @@ class SICApplication(object):
         if self._cleanup_in_progress:
             return
         self._active_connectors.add(connector)
+        # A component in this process can also import such a library when it starts, as in register_device(). An
+        # example is sounddevice, which closes the audio system while the microphone still uses it.
+        if self._atexit_registered:
+            self._register_atexit()
 
     def register_device(self, device):
         """Track a device manager."""

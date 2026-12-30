@@ -380,6 +380,14 @@ Buttons
    :undoc-members:
    :show-inheritance:
 
+Camera, Microphone and Speakers
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. automodule:: sic_framework.devices.common_nao_stub.nao_stub_desktop
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 LEDs
 ~~~~
 

@@ -16,23 +16,10 @@ import threading
 from sic_framework.core.component_manager_python2 import SICComponentManager
 from sic_framework.core import utils, sic_logging
 from sic_framework.devices.device import SICDeviceManager
-from sic_framework.devices.common_desktop.desktop_camera import (
-    DesktopCamera,
-    DesktopCameraSensor,
-)
-from sic_framework.devices.common_desktop.desktop_microphone import (
-    DesktopMicrophone,
-    DesktopMicrophoneSensor,
-)
-from sic_framework.devices.common_desktop.desktop_speakers import (
-    DesktopSpeakers,
-    DesktopSpeakersActuator,
-)
-from sic_framework.devices.common_desktop.desktop_text_to_speech import (
-    DesktopTextToSpeech,
-    DesktopTextToSpeechActuator,
-)
 from sic_framework.devices.common_nao_stub import (
+    NaoStubCamera,
+    NaoStubMicrophone,
+    NaoStubSpeakers,
     NaoStubMotion,
     NaoStubMotionRecorder,
     NaoStubTTS,
@@ -43,6 +30,9 @@ from sic_framework.devices.common_nao_stub import (
     NaoStubTracker,
     NaoStubLookAt,
     # Actuator/Sensor classes
+    NaoStubCameraSensor,
+    NaoStubMicrophoneSensor,
+    NaoStubSpeakersActuator,
     NaoStubMotionActuator,
     NaoStubMotionRecorderActuator,
     NaoStubTTSActuator,
@@ -69,12 +59,11 @@ class NaoStub(SICDeviceManager):
     - top_camera, bottom_camera -> Desktop camera
     - mic -> Desktop microphone
     - speaker -> Desktop speakers
-    - tts -> Desktop text-to-speech (with actual functionality)
-    - motion, stiffness, autonomous, leds, buttons, tracker, look_at, motion_record -> Stub (logging only)
+    - tts, motion, stiffness, autonomous, leds, buttons, tracker, look_at, motion_record -> Stub (logging only)
     
     Example usage:
         nao = NaoStub()
-        nao.tts.request(NaoqiTextToSpeechRequest("Hello!"))  # Will use Desktop TTS
+        nao.tts.request(NaoqiTextToSpeechRequest("Hello!"))  # Will log the text
         nao.motion.request(NaoPostureRequest("Stand", 0.5))  # Will log the action
     """
     
@@ -83,23 +72,23 @@ class NaoStub(SICDeviceManager):
         Initialize the NaoStub device.
         
         Args:
-            camera_conf: Configuration for the desktop camera (optional)
+            top_camera_conf: Configuration for the desktop camera (optional)
+            bottom_camera_conf: The same. Both cameras are one desktop camera, so this replaces top_camera_conf (optional)
             mic_conf: Configuration for the desktop microphone (optional)
             speakers_conf: Configuration for the desktop speakers (optional)
-            tts_conf: Configuration for the desktop text-to-speech (optional)
+            tts_conf: Not used, because the text-to-speech only logs the text (optional)
         """
         # Initialize as a local device (like Desktop)
         super(NaoStub, self).__init__(ip="127.0.0.1")
         
         # Store configurations
         if top_camera_conf is not None:
-            self.configs[DesktopCamera] = top_camera_conf
+            self.configs[NaoStubCamera] = top_camera_conf
         if bottom_camera_conf is not None:
-            self.configs[DesktopCamera] = bottom_camera_conf
+            self.configs[NaoStubCamera] = bottom_camera_conf
 
-        self.configs[DesktopMicrophone] = mic_conf
-        self.configs[DesktopSpeakers] = speakers_conf
-        self.configs[DesktopTextToSpeech] = tts_conf
+        self.configs[NaoStubMicrophone] = mic_conf
+        self.configs[NaoStubSpeakers] = speakers_conf
         
         # Get logger
         self.logger = sic_logging.get_sic_logger(
@@ -114,13 +103,12 @@ class NaoStub(SICDeviceManager):
         
         # Start component manager if not already running
         if not _nao_stub_active:
-            # Create manager with both Desktop and Stub components
             stub_components = [
-                # Desktop components
-                DesktopMicrophoneSensor,
-                DesktopCameraSensor,
-                DesktopSpeakersActuator,
-                # Stub components (use custom TTS instead of Desktop TTS)
+                # Components that use the camera, microphone and speakers of the computer
+                NaoStubMicrophoneSensor,
+                NaoStubCameraSensor,
+                NaoStubSpeakersActuator,
+                # Stub components
                 NaoStubTTSActuator,
                 NaoStubMotionActuator,
                 NaoStubMotionRecorderActuator,
@@ -176,26 +164,26 @@ class NaoStub(SICDeviceManager):
     @property
     def top_camera(self):
         """Top camera (maps to Desktop camera)."""
-        return self._get_connector(DesktopCamera)
+        return self._get_connector(NaoStubCamera)
     
     @property
     def bottom_camera(self):
         """Bottom camera (maps to Desktop camera - same as top)."""
-        return self._get_connector(DesktopCamera)
+        return self._get_connector(NaoStubCamera)
     
     @property
     def mic(self):
         """Microphone (maps to Desktop microphone)."""
-        return self._get_connector(DesktopMicrophone)
+        return self._get_connector(NaoStubMicrophone)
     
     @property
     def speaker(self):
         """Speaker (maps to Desktop speakers)."""
-        return self._get_connector(DesktopSpeakers)
+        return self._get_connector(NaoStubSpeakers)
     
     @property
     def tts(self):
-        """Text-to-speech (uses stub TTS with actual pyttsx3 functionality)."""
+        """Text-to-speech (stub - logs the text)."""
         return self._get_connector(NaoStubTTS)
     
     # Stub properties (logging only)

@@ -9,6 +9,14 @@ from .nao_stub_motion import (
     NaoStubMotionActuator,
     NaoStubMotionRecorderActuator,
 )
+from .nao_stub_desktop import (
+    NaoStubCamera,
+    NaoStubMicrophone,
+    NaoStubSpeakers,
+    NaoStubCameraSensor,
+    NaoStubMicrophoneSensor,
+    NaoStubSpeakersActuator,
+)
 from .nao_stub_tts import NaoStubTTS, NaoStubTTSActuator
 from .nao_stub_stiffness import NaoStubStiffness, NaoStubStiffnessActuator
 from .nao_stub_autonomous import NaoStubAutonomous, NaoStubAutonomousActuator
@@ -23,6 +31,9 @@ from .nao_stub_tracker import (
 
 __all__ = [
     # Connectors
+    'NaoStubCamera',
+    'NaoStubMicrophone',
+    'NaoStubSpeakers',
     'NaoStubMotion',
     'NaoStubMotionRecorder',
     'NaoStubTTS',
@@ -33,6 +44,9 @@ __all__ = [
     'NaoStubTracker',
     'NaoStubLookAt',
     # Actuators/Sensors
+    'NaoStubCameraSensor',
+    'NaoStubMicrophoneSensor',
+    'NaoStubSpeakersActuator',
     'NaoStubMotionActuator',
     'NaoStubMotionRecorderActuator',
     'NaoStubTTSActuator',
