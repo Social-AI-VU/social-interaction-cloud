@@ -66,6 +66,16 @@ Tutorial 6: Robot Motion
 
    tutorials/4_motion
 
+Tutorial 7: Your Application on a Reachy Mini
+---------------------------------------------
+
+🧐 Let a Reachy Mini move, show emotions, see and speak. You can start with a simulation.
+
+.. toctree::
+   :maxdepth: 2
+
+   tutorials/reachy_mini
+
 Extra: Dialogflow
 -----------------
 
