@@ -10,6 +10,33 @@ The messaging system is based on the Redis database.
 
 The messaging system is used to send and receive messages between components.
 
+Keys and passwords in the logs
+------------------------------
+
+SIC logs messages to help you find problems. The logs are shown on the screen and can be saved in a file.
+SIC looks at the name of each field, and shows ``[hidden]`` instead of the value if the name has one of these words:
+
+- a word that ends in ``key``, such as ``key``, ``api_key`` or ``authkey``
+- ``keyfile``, ``password``, ``passwd``, ``pass`` or ``passphrase``
+- ``token``, ``secret`` or ``credentials``
+
+Put underscores between the words. ``openai_api_key`` and ``keyfile_json`` are hidden. ``max_tokens`` and ``keys`` are not.
+An empty field stays visible, so you can see that a key is missing.
+The component that receives the message still gets the real value.
+
+If you make your own message or configuration with a secret, give the field such a name:
+
+.. code-block:: python
+
+   class MyServiceConf(SICConfMessage):
+       def __init__(self, api_key=None):
+           super().__init__()
+           self.api_key = api_key
+
+.. warning::
+
+   SIC only hides whole fields of messages. It does not recognize a key in other text, in a dictionary in a field with another name, or in a line that you log yourself.
+
 Colors of images
 ----------------
 

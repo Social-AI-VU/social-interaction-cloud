@@ -157,8 +157,8 @@ class SICDeviceManager(object):
                     pass
             else:
                 raise DeviceAuthError(
-                    "Could not authenticate to device, please check ip adress and/or credentials. (Username: {} Passwords: {})".format(
-                        username, passwords
+                    "Could not authenticate to device, please check ip adress and/or credentials. (Username: {})".format(
+                        username
                     )
                 )
         

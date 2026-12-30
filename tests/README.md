@@ -21,6 +21,7 @@ pip install -e ".[test]"
 | `test_exit_code.py` | The exit code of a program, and that SSH is still open when a robot is stopped | |
 | `test_reachy_mini_daemon.py` | How long SIC waits for the Reachy Mini daemon, and its errors | |
 | `test_service_*.py` | How services process messages and what they log | `voice-detection` for one test |
+| `test_hidden_keys.py` | That keys and passwords do not appear on screen, in the log file or in errors | bash for one test |
 | `test_device_reservation.py` | Who may use a robot when several people share a Redis server | |
 | `test_face_detection.py` | That faces are found with the installed version of OpenCV, and the size settings | |
 | `test_image_messages.py` | That images arrive upright and with the right colors without TurboJPEG | |
