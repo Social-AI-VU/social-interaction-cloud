@@ -201,7 +201,7 @@ Extra: stream and stop audio
 ----------------------------
 
 ``say()`` waits until all speech is ready, and you cannot interrupt it. Some services send speech in small parts. The
-speakers of the computer can play the first part while the rest is still on its way:
+speakers of the computer and the Reachy Mini can play the first part while the rest is still on its way:
 
 .. code-block:: python
 
@@ -228,8 +228,9 @@ speakers of the computer can play the first part while the rest is still on its 
 
 .. note::
 
-   Only the speakers of the computer can do this now. The application and the device both need a SIC version newer than
-   2.6.4. An older version cannot read these messages.
+   Only the speakers of the computer and the Reachy Mini can do this now. The computer needs SIC 2.7.0 or newer, and the
+   Reachy Mini needs a version newer than 2.7.0. On a wireless Reachy Mini, the sound starts and
+   stops later than ``on_playback`` says. In our test, this was about 0.6 seconds after the application asked for it.
 
 Save your work on GitHub
 ------------------------

@@ -37,6 +37,7 @@ pip install -e ".[test]"
 | `test_voice_detection.py` | The voice detection service | `voice-detection` |
 | `test_webserver.py` | Which start page the webserver shows, and the errors when it cannot be shown | `webserver` |
 | `test_desktop_speakers.py` | Playing, streaming and stopping audio on the desktop speakers, with a fake audio device | |
+| `test_reachy_mini_speakers.py` | Playing, streaming and stopping audio on the Reachy Mini, with a fake SDK | |
 | `test_localvqe.py` | Timing of the echo cancellation service | |
 
 GitHub Actions runs all tests on every push. The job fails if a test is skipped. A new
