@@ -622,12 +622,14 @@ class Alphamini(SICDeviceManager):
                     "Generate one at https://login.tailscale.com/admin/settings/keys"
                 )
             self.logger.info("Authenticating Tailscale with auth key...")
+            # The key goes through the standard input, because commands are logged
             _, stdout, _, _ = self.ssh_command(
-                "~/tailscale/tailscale --socket ~/tailscale/tailscaled.sock up --authkey {key} 2>&1".format(
-                    key=self.tailscale_authkey
-                )
+                "IFS= read -r TS_KEY; "
+                '~/tailscale/tailscale --socket ~/tailscale/tailscaled.sock up --authkey "$TS_KEY" 2>&1',
+                stdin_text=self.tailscale_authkey + "\n",
             )
-            self.logger.info("tailscale up output: {}".format(stdout.read().decode()))
+            output = stdout.read().decode().replace(self.tailscale_authkey, "[hidden]")
+            self.logger.info("tailscale up output: {}".format(output))
             # Verify auth succeeded
             _, stdout, _, _ = self.ssh_command(
                 "~/tailscale/tailscale --socket ~/tailscale/tailscaled.sock status >/dev/null 2>&1 && echo ok"

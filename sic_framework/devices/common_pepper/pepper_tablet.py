@@ -169,7 +169,6 @@ class NaoqiTabletComponent(SICActuator):
         :raises RuntimeError: If the tablet service fails to configure Wi-Fi.
         """
         self.logger.debug("Connecting to Wi-Fi network: %s", network_name)
-        self.logger.debug("Network password: %s", network_password)
         self.logger.debug("Network type: %s", network_type)
 
         security_aliases = {
