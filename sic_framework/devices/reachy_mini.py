@@ -396,8 +396,10 @@ class ReachyMiniDevice(SICDeviceManager):
         """Stop the Reachy Mini device and all its components."""
         global reachy_mini_active
 
-        if self.manager is not None:
-            self.manager.stop_component_manager()
+        # The connection and the daemon belong to the device that has the running manager. Without a running manager,
+        # the start failed and they must still be closed.
+        if not self._stop_hosted_manager() and reachy_mini_active:
+            return
 
         if ReachyMiniDevice._mini_instance is not None:
             self.logger.info("Closing Reachy Mini SDK connection")

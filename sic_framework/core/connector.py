@@ -219,6 +219,17 @@ class SICConnector(object):
 
         self._stopped = True
 
+    def mark_stopped(self):
+        """
+        Close the connector without a request, because its ComponentManager has already stopped the component.
+        """
+        self._stopped = True
+        callback_threads, self._callback_threads = self._callback_threads, []
+        for ct in callback_threads:
+            try:
+                self._redis.unregister_callback(ct)
+            except Exception as e:
+                self.logger.warning("Error closing a callback of {}: {}".format(self.component_endpoint, e))
 
     def get_input_channel(self):
         """
