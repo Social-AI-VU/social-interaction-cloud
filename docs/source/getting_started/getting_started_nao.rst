@@ -41,5 +41,6 @@ and the documentation from the Nao manufacturer: http://doc.aldebaran.com/2-8/na
         
 Relevant Tutorials
 ----------------------------
-For information on how to get started with the Nao, please consult the tutorials section: :doc:`../tutorials/4_motion`
+- :doc:`../tutorials/nao` shows how to connect to the robot, and how to let it speak, wave and show its camera.
+- :doc:`../tutorials/4_motion` shows how to play, record and replay movements.
 

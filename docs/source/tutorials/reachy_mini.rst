@@ -1,4 +1,4 @@
-7: Your Application on a Reachy Mini
+8: Your Application on a Reachy Mini
 ====================================
 
 In this tutorial you make an application for the Reachy Mini. It moves its head, plays an emotion, shows what its camera sees,
@@ -278,6 +278,8 @@ Try it yourself
 - Let the robot find faces: use ``self.reachy.camera`` as the ``input_source`` of :doc:`the face detection service <2_service>`.
 - Have a conversation with the robot. Take ``talk.py`` from :doc:`language_model`, and use ``self.reachy.mic`` and
   ``self.reachy.speakers`` instead of those of ``self.desktop``.
+- Interrupt the robot while it speaks. The end of :doc:`listen_and_speak` shows how to stream and stop audio. Use
+  ``self.reachy.speakers`` there too.
 
 If it does not work
 -------------------

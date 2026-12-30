@@ -109,7 +109,7 @@ class ReachyMiniAutonomousActuator(SICActuator):
       :class:`ReachyMiniMotionActuator` are played inside the control loop, see
       :meth:`play_animation`.
 
-    The speakers report played audio via :meth:`notify_speech`.
+    The speakers report played audio via :meth:`notify_speech`, and stopped audio via :meth:`stop_speech`.
     """
 
     # _control_loop() sets _stopped when it ends
@@ -164,6 +164,8 @@ class ReachyMiniAutonomousActuator(SICActuator):
         self._frozen_antennas = None
         self._antenna_unfreeze = 1.0
 
+        # Not _lock: goto() can hold that one during a whole motion, and the speakers cannot wait for it
+        self._speech_lock = threading.Lock()
         self._speech_start = 0.0
         self._speech_end = 0.0
         self._tracking_paused = False
@@ -276,12 +278,17 @@ class ReachyMiniAutonomousActuator(SICActuator):
         :param duration: Duration of the queued audio in seconds.
         """
         now = time.time()
-        with self._lock:
+        with self._speech_lock:
             start = now + self.params.audio_latency
             if self._speech_end < start:
                 self._speech_start = start
                 self._speech_end = start
             self._speech_end += duration
+
+    def stop_speech(self):
+        """Register that the speakers dropped the audio that was still queued."""
+        with self._speech_lock:
+            self._speech_end = min(self._speech_end, time.time())
 
     def goto(self, head=None, antennas=None, body_yaw=None, duration=1.0, method="minjerk"):
         """Interpolated move, blending with the breathing if it is active.
@@ -498,7 +505,8 @@ class ReachyMiniAutonomousActuator(SICActuator):
         """Pause head tracking while speaking or animating, holding the head on the user."""
         if not self._head_tracking or not self._daemon_movements_active():
             return
-        speaking = self._speech_start <= now < self._speech_end
+        with self._speech_lock:
+            speaking = self._speech_start <= now < self._speech_end
         pause = speaking or self._animation is not None
         if pause == self._tracking_paused:
             return

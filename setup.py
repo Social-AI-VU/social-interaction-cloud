@@ -126,7 +126,6 @@ else:
         ],  # requires a flag to set the URL, e.g. pip install .[asr] --extra-index-url https://download.pytorch.org/whl/cu130
         "reachy-mini": [
             "reachy-mini[mujoco]>=1.14.0",
-            "scipy",  # used by the speakers component; reachy-mini no longer installs it since 1.11.0
         ],
         "elevenlabs-tts": [
             "requests",
@@ -167,7 +166,7 @@ else:
 
 setup(
     name="social-interaction-cloud",
-    version="2.7.1",
+    version="2.7.2",
     author="Mike Ligthart",
     author_email="m.e.u.ligthart@vu.nl",
     license="Apache-2.0",

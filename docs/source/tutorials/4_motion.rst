@@ -1,135 +1,175 @@
-6: Robot Motion
-=======================================
+7: Motion of the NAO
+====================
 
-This tutorial shows you how to play system motions, and how to create, save, and replay custom motions.
+In this tutorial the NAO plays movements that it already knows. Then you make your own movement: you move the arms of the
+robot by hand, record that, and let the robot repeat it.
 
-If you have two robots, `demo_nao_puppeteering.py <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/nao/demo_nao_puppeteering.py>`_ shows how to
-move one robot by moving the other.
+You need ``nao_app.py`` from :doc:`nao`, and a NAO that can reach your computer. See steps 3 and 4 of that tutorial. Put the
+robot on the floor with free space around it, and stay close so that you can catch it.
 
-📄 Nao Motion Tutorial
-----------------------------
+Step 1: play a movement
+-----------------------
 
-**Connecting to the Nao**
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Your computer must be connected to the same network as the Nao. 
-Make sure the Nao crouches safely in its resting position. Press on its chest button to turn it on. Once it is fully awake, press the chest button again to get its IP address.
-Replace "XXX" with this IP address in the demo script.
+There are two kinds of movements:
+
+- A *posture* is a position of the whole body, such as standing or sitting.
+- An *animation* is a movement, such as waving.
+
+Add this function above ``greet()`` in ``nao_app.py``:
 
 .. code-block:: python
 
-    self.nao_ip = "XXX"
+   def show_moves(self):
+       """Sit down, stand up and play an animation."""
+       self.nao.motion.request(NaoPostureRequest("Sit", 0.5))
+       self.nao.motion.request(NaoPostureRequest("Stand", 0.5))
+       self.nao.motion.request(NaoqiAnimationRequest("animations/Stand/Gestures/Enthusiastic_4"))
 
+Then use it in ``run()``. Replace the lines ``self.greet()`` and ``self.show_camera()`` by this one:
 
-The robot must also be able to reach Redis on your computer:
+.. code-block:: python
 
-1. Choose your own password. Put it in ``requirepass`` in ``conf/redis/redis.conf``, and in ``DB_PASS`` in ``conf/.env``.
-   The demos read the ``conf/.env`` in the folder of ``sic-demos``.
-2. Stop Redis, and start it with ``--bind 0.0.0.0`` at the end of the command:
+   self.show_moves()
 
-   .. list-table::
-      :header-rows: 1
-      :widths: 30 70
+Start ``python nao_app.py``.
 
-      * - **System**
-        - **Command**
-      * - Windows
-        - ``conf\redis\redis-server.exe conf/redis/redis.conf --bind 0.0.0.0``
-      * - macOS, Ubuntu and Debian
-        - ``redis-server conf/redis/redis.conf --bind 0.0.0.0``
+**What you should see:** the robot sits down, stands up, makes a gesture, and crouches.
 
-3. Allow Redis in the firewall of your computer.
+- The postures are ``"Stand"``, ``"StandInit"``, ``"StandZero"``, ``"Sit"``, ``"SitRelax"``, ``"Crouch"``, ``"LyingBack"`` and
+  ``"LyingBelly"``.
+- The number ``0.5`` is the speed. With a high speed, the robot can fall or give an error.
+- The `list of animations <http://doc.aldebaran.com/2-4/naoqi/motion/alanimationplayer-advanced.html#animationplayer-list-behaviors-nao>`_
+  has all names. Let the robot stand before an animation with ``Stand`` in its name, and sit before one with ``Sit``.
+
+Step 2: record your own movement
+--------------------------------
+
+First, add these lines at the top of the file:
+
+.. code-block:: python
+
+   import time
+
+   from sic_framework.devices.common_naoqi.naoqi_motion_recorder import (
+       NaoqiMotionRecorderConf,
+       NaoqiMotionRecording,
+       PlayRecording,
+       StartRecording,
+       StopRecording,
+   )
+   from sic_framework.devices.common_naoqi.naoqi_stiffness import Stiffness
+
+Second, replace the line with ``Nao(...)`` in ``setup()`` by this one. Use the IP address of your robot:
+
+.. code-block:: python
+
+   self.nao = Nao(ip="192.168.0.10", motion_record_conf=NaoqiMotionRecorderConf(use_sensors=True))
+
+Third, add this function above ``greet()``:
+
+.. code-block:: python
+
+   def record(self, filename, seconds=10):
+       """Record how somebody moves the arms of the robot, and save it in a file."""
+       arms = ["LArm", "RArm"]
+       self.nao.motion.request(NaoPostureRequest("Stand", 0.5))
+       self.nao.stiffness.request(Stiffness(stiffness=0.0, joints=arms))
+
+       self.nao.motion_record.request(StartRecording(arms))
+       self.logger.info("Move the arms of the robot now, and not too fast")
+       time.sleep(seconds)
+       recording = self.nao.motion_record.request(StopRecording())
+
+       self.nao.stiffness.request(Stiffness(stiffness=0.7, joints=arms))
+       recording.save(filename)
+
+Last, replace the line ``self.show_moves()`` in ``run()`` by this one:
+
+.. code-block:: python
+
+   self.record("my_wave.motion")
+
+Start ``python nao_app.py``. The robot stands up, and its arms become loose. Move them when the terminal says so. You have
+10 seconds.
+
+**What you should see:** the file ``my_wave.motion`` in the folder of your project.
+
+How it works
+------------
+
+- *Stiffness* is how strongly the motors hold a joint. With ``0.0`` you can move the arms by hand. With ``0.7`` the robot can
+  move them itself. Do not make the legs loose while the robot stands, because it then falls.
+- ``use_sensors=True`` records where the arms really are. Without it, SIC records where the robot wanted its arms to be, so your
+  own movement is not in the recording.
+- ``LArm`` and ``RArm`` are *chains*, groups of joints. The
+  `page about the body of the NAO <http://doc.aldebaran.com/2-8/family/nao_technical/bodyparts_naov6.html#nao-chains>`_ has all names.
+
+Step 3: replay your movement
+----------------------------
+
+Add this function above ``greet()``:
+
+.. code-block:: python
+
+   def replay(self, filename):
+       """Play a movement from a file."""
+       self.nao.motion.request(NaoPostureRequest("Stand", 0.5))
+       recording = NaoqiMotionRecording.load(filename)
+       self.nao.motion_record.request(PlayRecording(recording))
+
+Then replace the line ``self.record("my_wave.motion")`` in ``run()`` by this one:
+
+.. code-block:: python
+
+   self.replay("my_wave.motion")
+
+Keep your hands away from the arms, and start ``python nao_app.py``.
+
+**What you should see:** the robot stands up and repeats your movement. You can replay the file as often as you like.
 
 .. warning::
 
-    Everyone in the network can then try to connect to your Redis. Only do this on a network that you trust.
+   Only load recordings that you made yourself, or that you got from somebody you trust. A file from somebody else can run
+   programs on your computer.
 
-See :ref:`redis-with-a-robot` for more information.
+Save your work on GitHub
+------------------------
 
-If the robot cannot connect, see :ref:`faq-redis-connect`.
+.. code-block:: bash
 
-**Playing Animations and Setting Posture**
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-We're following the ``demo_nao_motion`` script which can be found `here <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/nao/demo_nao_motion.py>`_ and which contains more detailed comments.
-Make sure you are connected to your Nao.
+   git add nao_app.py my_wave.motion
+   git commit -m "Record and replay a movement"
+   git push
 
-Set posture or play animation:
+Try it yourself
+---------------
 
-**To set the posture**: Second argument is the speed (NOTE: setting the speed too high may result in an error)
+- Let the robot speak while it moves. Use ``block=False`` in the request to ``self.nao.tts``.
+- Play your recording slower: ``PlayRecording(recording, playback_speed=0.5)``.
+- Record the head with ``"Head"``.
 
-.. code-block:: python
+If it does not work
+-------------------
 
-    nao.motion.request(NaoPostureRequest("Stand", 0.5))
+- The arms stay stiff: wait until the terminal says that you can move them.
+- The robot does not repeat your movement: check that ``use_sensors=True`` is in ``setup()``, and record again.
+- ``No such file or directory: 'my_wave.motion'``: do step 2 first, and start the application in the folder of your project.
+- The robot cannot connect: see the end of :doc:`nao`.
 
-**To play an animation**: 
+Video
+-----
 
-.. note::
+This video shows the older demos `demo_nao_motion.py <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/nao/demo_nao_motion.py>`_
+and `demo_nao_motion_recorder.py <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/nao/demo_nao_motion_recorder.py>`_.
+They do the same as this tutorial.
 
-    If you are playing a standing animation, make sure you put the Nao in a standing posture beforehand
+.. raw:: html
 
-.. code-block:: python
+   <iframe width="560" height="315" src="https://www.youtube.com/embed/7FYppAlqSuE?si=uYDKxA4roJYFl_mp" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
-    nao.motion.request(NaoqiAnimationRequest("animations/Stand/Gestures/Hey_1"))
+What to do next
+---------------
 
-A list of all Nao animations can be found in the `Nao animation documentation <http://doc.aldebaran.com/2-4/naoqi/motion/alanimationplayer-advanced.html#animationplayer-list-behaviors-nao>`_.
-
-A complete script for this tutorial can be found here: `demo_nao_motion.py <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/nao/demo_nao_motion.py>`_
-
-
-**Recording and Playing Custom Animations**
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-We're following the ``demo_nao_motion_recorder`` script which can be found `here <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/nao/demo_nao_motion_recorder.py>`_ and which contains more detailed comments.
-Make sure you are connected to your Nao.
-
-Specify which Nao parts you want to record (NOTE: a 'chain' is a group of body parts, or a link of joints). The full list can be found in the `Nao body parts documentation <http://doc.aldebaran.com/2-8/family/nao_technical/bodyparts_naov6.html#nao-chains>`_.
-
-.. code-block:: python
-
-    chain = ["LArm", "RArm"]
-
-Set the stiffness of these parts to 0 so that you can move them:
-
-.. code-block:: python
-
-    nao.stiffness.request(Stiffness(stiffness=0.0, joints=chain))  
-
-Start the recording
-
-    1. Set a 'record_time' variable. This is how long it will record the Nao's motion before saving it.
-
-    2. It is recommended to include a message to indicate when to start moving the Nao
-
-.. code-block:: python
-
-    record_time = 10  
-    print("Start moving the robot! (not too fast)")  
-
-    nao.motion_record.request(StartRecording(chain))  
-
-    time.sleep(record_time)  
-
-Save the motion, give it a name:
-
-.. code-block:: python
-
-    recording = nao.motion_record.request(StopRecording())  
-    recording.save(MOTION_NAME)  
-
-Set the stiffness of the limbs to 0.7 so that the motors can move them. Play the recording back:
-
-.. code-block:: python
-
-    nao.stiffness.request(Stiffness(.7, chain))  
-
-    recording = NaoqiMotionRecording.load(MOTION_NAME)  
-    nao.motion_record.request(PlayRecording(recording))  
-
-📹: Video Tutorial
-----------------------------
-
-   .. raw:: html
-
-      <iframe width="560" height="315" src="https://www.youtube.com/embed/7FYppAlqSuE?si=uYDKxA4roJYFl_mp" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-
-**Further reading**
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-If you want some further reading, check out :doc:`this section <./further_reading>`.
+- `demo_nao_puppeteering.py <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/nao/demo_nao_puppeteering.py>`_ moves one
+  robot by moving the other. You need two robots.
+- :doc:`further_reading` has more demos.
