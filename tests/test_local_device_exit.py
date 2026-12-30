@@ -19,12 +19,36 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 # It needs a process of its own, because SICApplication ends its process. The fake sounddevice makes it work on a
 # computer without audio.
 PROGRAM = """
+import atexit
 import sys
 import time
 from unittest.mock import MagicMock
 
 sounddevice = sys.modules["sounddevice"] = MagicMock()
 sounddevice.RawOutputStream.return_value.close.side_effect = lambda: print("STREAM CLOSED", flush=True)
+
+
+def open_microphone(**kwargs):
+    # The real sounddevice is imported at this moment, and closes all audio when Python ends
+    closed = []
+
+    def close_audio():
+        closed.append(True)
+        time.sleep(0.3)
+
+    def read(frames):
+        time.sleep(0.02)
+        if closed:
+            raise RuntimeError("PortAudio not initialized")
+        return bytes(2 * frames), False
+
+    atexit.register(close_audio)
+    stream = MagicMock()
+    stream.read.side_effect = read
+    return stream
+
+
+sounddevice.RawInputStream.side_effect = open_microphone
 
 from sic_framework.devices.{module} import {device}
 
@@ -100,6 +124,10 @@ class LocalDeviceExitTests(unittest.TestCase):
     def test_desktop(self):
         output = self.check_exit(module="desktop", device="Desktop", component="speakers")
         self.assertIn("STREAM CLOSED", output)
+
+    def test_microphone(self):
+        # The microphone must stop before sounddevice closes the audio, or it logs an error for every read
+        self.check_exit(module="desktop", device="Desktop", component="mic")
 
     def test_nao_stub(self):
         self.check_exit(module="nao_stub", device="NaoStub", component="motion")
