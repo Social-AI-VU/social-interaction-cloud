@@ -74,8 +74,11 @@ class Desktop(SICDeviceManager):
         """
         Stops the desktop device and all its components.
         """
-        self.manager.stop_component_manager()
-        desktop_active = False
+        global desktop_active
+
+        # Another Desktop can have started a manager since this one stopped, so only reset the flag for our own
+        if self._stop_hosted_manager():
+            desktop_active = False
 
     @property
     def camera(self):

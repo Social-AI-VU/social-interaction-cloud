@@ -1,4 +1,4 @@
-"""Check that programs with a local device stop quickly and without errors, on an owned, temporary Redis server."""
+"""Check that local devices stop without errors and can start again, on an owned, temporary Redis server."""
 
 import os
 from pathlib import Path
@@ -64,6 +64,41 @@ def main():
 main()
 """
 
+RESTART_PROGRAM = """
+import sys
+import time
+from unittest.mock import MagicMock
+
+sounddevice = sys.modules["sounddevice"] = MagicMock()
+stream = sounddevice.RawOutputStream.return_value
+stream.latency = 0
+
+from sic_framework.core.message_python2 import AudioRequest
+from sic_framework.devices.{module} import {device}
+
+
+def play(device):
+    stream.write.reset_mock()
+    device.{component}.request(AudioRequest(bytes(8000), 44100), timeout=10)
+    assert stream.write.called, "No audio was played"
+
+
+first = {device}()
+second = {device}()
+play(second)
+second.stop_device()
+play(first)
+print("FIRST STILL WORKS", flush=True)
+first.stop_device()
+new = {device}()
+play(new)
+print("NEW DEVICE WORKS", flush=True)
+first.stop_device()
+assert {device}().manager is None, "A second manager was started"
+play(new)
+print("STOPPING {{}}".format(time.time()), flush=True)
+"""
+
 
 class LocalDeviceExitTests(unittest.TestCase):
     @classmethod
@@ -109,16 +144,20 @@ class LocalDeviceExitTests(unittest.TestCase):
         end = time.time()
 
         self.assertEqual(0, result.returncode, result.stdout)
-        begin = re.search(r"STOPPING ([\d.]+)", result.stdout)
-        self.assertIsNotNone(begin, result.stdout)
-        output = result.stdout[begin.end():]
+        output = self.check_stop(result.stdout, end)
+        self.assertIn("Stopping device " + program["device"], output)
+        self.assertRegex(output, "Component .* stopped successfully")
+        return output
+
+    def check_stop(self, output, end):
+        begin = re.search(r"STOPPING ([\d.]+)", output)
+        self.assertIsNotNone(begin, output)
+        output = output[begin.end():]
         self.assertNotRegex(output, "WARNING|ERROR|CRITICAL|Traceback")
         # One request without an answer already takes 5 seconds
         self.assertLess(end - float(begin.group(1)), 4, output)
         # The application stops everything itself. A manager that ends the process prevents that.
         self.assertIn("All components stopped", output)
-        self.assertIn("Stopping device " + program["device"], output)
-        self.assertRegex(output, "Component .* stopped successfully")
         return output
 
     def test_desktop(self):
@@ -131,6 +170,23 @@ class LocalDeviceExitTests(unittest.TestCase):
 
     def test_nao_stub(self):
         self.check_exit(module="nao_stub", device="NaoStub", component="motion")
+
+    def check_restart(self, **program):
+        result = subprocess.run(
+            [sys.executable, "-c", RESTART_PROGRAM.format(**program)], env=self.environment,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", timeout=100,
+        )
+        end = time.time()
+        self.assertEqual(0, result.returncode, result.stdout)
+        self.assertIn("FIRST STILL WORKS", result.stdout)
+        self.assertIn("NEW DEVICE WORKS", result.stdout)
+        self.check_stop(result.stdout, end)
+
+    def test_restart_desktop(self):
+        self.check_restart(module="desktop", device="Desktop", component="speakers")
+
+    def test_restart_nao_stub(self):
+        self.check_restart(module="nao_stub", device="NaoStub", component="speaker")
 
 
 if __name__ == "__main__":

@@ -195,6 +195,20 @@ class SICApplication(object):
         if self._atexit_registered:
             self._register_atexit()
 
+    def mark_connectors_stopped(self, component_manager_channel):
+        """
+        Mark all connectors of a component manager in this process as stopped.
+
+        A device calls this after it stopped its manager. Otherwise, the cleanup waits for an answer of a manager
+        that is gone.
+
+        :param component_manager_channel: The channel of the manager that was stopped.
+        :type component_manager_channel: str
+        """
+        for connector in list(self._active_connectors):
+            if connector.component_manager_channel == component_manager_channel:
+                connector.mark_stopped()
+
     def register_device(self, device):
         """Track a device manager."""
         # don't register devices if cleanup is in progress (maybe there was an error during startup)

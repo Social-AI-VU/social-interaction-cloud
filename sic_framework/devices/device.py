@@ -48,6 +48,11 @@ class SICDeviceManager(object):
     This way components of a device can easily be used without initializing all device components manually.
     """
 
+    # The component manager of a device that runs it inside the application, such as Desktop. Only the first device
+    # of its kind has one.
+    manager = None
+    _manager_stopped = False
+
     def __new__(cls, *args, **kwargs):
         """
         Choose specific imports dependend on the type of device.
@@ -545,6 +550,24 @@ class SICDeviceManager(object):
         Must be implemented by subclasses.
         """
         pass
+
+    def _stop_hosted_manager(self):
+        """
+        Stop the component manager that this device runs inside the application, and all its components.
+
+        :return: True if this call stopped the manager. False if this device has no manager, or already stopped it.
+        :rtype: bool
+        """
+        if self.manager is None or self._manager_stopped:
+            return False
+        self._manager_stopped = True
+
+        self.manager.stop_component_manager()
+        # Other devices of the same kind can have connectors to this manager too
+        self.app.mark_connectors_stopped(
+            utils.create_component_manager_channel(self.manager.component_group, self.manager.ip)
+        )
+        return True
 
     def _get_connector(self, component_connector, **kwargs):
         """

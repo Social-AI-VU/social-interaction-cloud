@@ -71,9 +71,8 @@ class Franka(SICDeviceManager):
         """
         global franka_active
 
-        # Only the first Franka of a program has a manager
-        if self.manager is not None:
-            self.manager.stop_component_manager()
+        # Another Franka can have started a manager since this one stopped, so only reset the flag for our own
+        if self._stop_hosted_manager():
             franka_active = False
 
     @property

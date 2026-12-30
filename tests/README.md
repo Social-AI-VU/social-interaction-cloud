@@ -17,7 +17,7 @@ pip install -e ".[test]"
 | Test files | What they check | Needs |
 | --- | --- | --- |
 | `test_component_*.py`, `test_sic_application_shared_state.py` | Starting, stopping and shared state of components and applications | |
-| `test_local_device_exit.py` | Programs with a Desktop or NaoStub stop quickly and without errors | Redis |
+| `test_local_device_exit.py` | Programs with a Desktop or NaoStub stop quickly and without errors, and can start the device again | Redis |
 | `test_nao_stub.py` | The camera, microphone and speakers of NaoStub, also next to a Desktop in the same program | Redis |
 | `test_exit_code.py` | The exit code of a program, and that SSH is still open when a robot is stopped | |
 | `test_reachy_mini_daemon.py` | How long SIC waits for the Reachy Mini daemon, and its errors | |

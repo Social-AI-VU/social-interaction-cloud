@@ -94,7 +94,10 @@ device it first stops the components and then calls ``stop_device()``.
 **Local devices**
     - The Component Manager of a local device, such as Desktop, runs inside the application
     - It is created with ``hosted=True``, so that it does not stop by itself or end the process
-    - The device must stop its manager in ``stop_device()``
+    - The device must stop its manager in ``stop_device()``, with ``_stop_hosted_manager()``. This also marks the
+      connectors to that manager as stopped, so that the application does not wait for them at the end
+    - Only the first device of a kind has a manager. When it stops, the parts of the other devices of that kind stop too
+    - After ``stop_device()``, make a new device to use its parts again. The old device and its connectors stay stopped
 
 **Components**
     - ``stop()`` waits until ``_stopped`` is set and the current requests and messages are finished. Then it calls ``_cleanup()``
