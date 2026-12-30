@@ -152,7 +152,8 @@ class SICComponent:
             return self._handle_message(message)
         
         self.message_handler_thread = self._redis.register_message_handler(
-            self.input_channel, message_handler, name="{}_message_handler".format(self.component_endpoint) 
+            self.input_channel, message_handler, name="{}_message_handler".format(self.component_endpoint),
+            logger=self.logger
         )
         
         self.logger.debug("Message handler registered")

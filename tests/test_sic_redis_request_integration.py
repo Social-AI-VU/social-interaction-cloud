@@ -2,6 +2,8 @@
 
 import os
 from pathlib import Path
+import pickle
+import queue
 import shutil
 import socket
 import subprocess
@@ -167,6 +169,32 @@ class RequestLifecycleIntegrationTests(unittest.TestCase):
 
         reply = self.client.request(self.channel, EchoRequest(b"hello"), timeout=5)
         self.assertEqual(b"hello", reply.payload)
+
+    def test_unreadable_messages_are_skipped_and_reported_once(self):
+        unreadable = [
+            b"\x80\x02cno_such_module\nUnknownMessage\n)\x81.",  # a class that this program does not have
+            b"\x0a\x05\xff not a pickle",
+            pickle.dumps({"not": "a SICMessage"}, protocol=2),
+        ]
+        received = queue.Queue()
+        logger = Mock()
+        messages = self.server.register_message_handler(self.channel, received.put, logger=logger)
+        requests = self.server.register_request_handler(
+            self.channel, lambda request: EchoReply(request.payload), logger=Mock()
+        )
+        for listener in (messages, requests):
+            self.addCleanup(listener.pubsub.close)
+            self.addCleanup(self.server.unregister_callback, listener)
+
+        for data in unreadable:
+            self.client._redis.publish(self.channel, data)
+        self.client.send_message(self.channel, EchoReply(b"hello"))
+
+        self.assertEqual(b"hello", received.get(timeout=5).payload)
+        self.assertEqual(b"again", self.client.request(self.channel, EchoRequest(b"again"), timeout=5).payload)
+        logger.error.assert_called_once()
+        self.assertIn(self.channel, logger.error.call_args[0][0])
+        self.assertIn("no_such_module", logger.error.call_args[0][0])
 
     def test_send_exception_cleans_up_a_real_listener(self):
         with patch.object(self.client, "send_message", side_effect=RuntimeError("publish failed")):

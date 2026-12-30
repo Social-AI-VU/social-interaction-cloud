@@ -95,6 +95,9 @@ _sic_redis_instances = []
 DEFAULT_PORT = 6379
 DEFAULT_PASSWORD = "changemeplease"
 
+# A camera can send 30 unreadable messages per second, so a listener reports them at most once in this many seconds
+UNREADABLE_MESSAGE_LOG_INTERVAL = 10
+
 
 def get_redis_db_ip_password():
     """
@@ -389,11 +392,13 @@ class SICRedisConnection:
 
         return None
 
-    def register_message_handler(self, channels, callback, name="", ignore_requests=True):
+    def register_message_handler(self, channels, callback, name="", ignore_requests=True, logger=None):
         """
         Subscribe a callback function to one or more channels, start a thread to monitor for new messages.
         
         By default, ignores SICRequests. Registering request handlers calls this function but sets ignore_requests to False.
+
+        A message that cannot be read is logged and skipped. The handler then continues with the next message.
 
         :param callback: a function expecting a SICMessage and a channel argument to process the messages received on `channel`
         :type callback: function
@@ -402,6 +407,9 @@ class SICRedisConnection:
         :param ignore_requests: Flag to control whether the message handler should also trigger the callback if the
                                 message is a SICRequest
         :type ignore_requests: bool
+        :param logger: logs the messages that cannot be read. By default the parent_logger of this connection, or
+                       stderr if there is none.
+        :type logger: logging.Logger
         :return: The CallbackThread object containing the the thread that is listening to the channel.
         """
 
@@ -415,11 +423,19 @@ class SICRedisConnection:
         # ignore subscribers messages as to not trigger the callback with useless information
         pubsub = self._redis.pubsub(ignore_subscribe_messages=True)
 
+        # when this listener last reported an unreadable message, and how many it skipped since then
+        unreadable = {"reported_at": None, "skipped": 0}
+
         # unpack pubsub message to SICMessage
         def wrapped_callback(pubsub_msg):
             try:
                 sic_message = self.parse_pubsub_message(pubsub_msg)
+            except Exception as e:
+                # An exception that leaves this function ends the thread, and then no message is received anymore.
+                self._report_unreadable_message(pubsub_msg["channel"], e, logger or self.parent_logger, unreadable)
+                return
 
+            try:
                 if ignore_requests and is_sic_instance(sic_message, SICRequest):
                     return
 
@@ -455,6 +471,45 @@ class SICRedisConnection:
         self._running_callbacks.append(c)
 
         return c
+
+    def _report_unreadable_message(self, channel, error, logger, unreadable):
+        """
+        Report a message that was skipped because it cannot be read, but not too often.
+
+        :param channel: The channel of the message
+        :type channel: str or bytes
+        :param error: Why the message cannot be read
+        :type error: Exception
+        :param logger: The logger to use, or None for stderr
+        :type logger: logging.Logger
+        :param unreadable: What the listener reported before. This function updates it.
+        :type unreadable: dict
+        """
+        if self.stopping:
+            return
+
+        now = time.time()
+        reported_at = unreadable["reported_at"]
+        # abs() because the clock of a robot can be set back
+        if reported_at is not None and abs(now - reported_at) < UNREADABLE_MESSAGE_LOG_INTERVAL:
+            unreadable["skipped"] += 1
+            return
+
+        text = (
+            "Skipped a message on channel {} because it cannot be read. The sender may use another version of SIC, "
+            "or this program must import the class of the message. Original error: {}".format(
+                utils.str_if_bytes(channel), "".join(traceback.format_exception_only(type(error), error)).strip()
+            )
+        )
+        if unreadable["skipped"]:
+            text += " ({} more were skipped since the last report)".format(unreadable["skipped"])
+        unreadable["reported_at"] = now
+        unreadable["skipped"] = 0
+
+        if logger:
+            logger.error(text)
+        else:
+            sys.stderr.write(text + "\n")
 
     def unregister_callback(self, callback_thread):
         """
@@ -581,7 +636,7 @@ class SICRedisConnection:
 
             if not done.is_set():
                 raise TimeoutError(
-                    "Waiting for reply to {} timed out".format(
+                    "Waiting for reply to {} timed out. If the other side could not read the request, its log says why.".format(
                         request.get_message_name()
                     )
                 )
@@ -605,7 +660,7 @@ class SICRedisConnection:
         :type channel: str
         :param callback: function to run upon receiving a SICRequest. Must return a SICMessage reply
         :type callback: function
-        :param logger: logs the errors of the callback. By default the parent_logger of this connection. A component
+        :param logger: logs the errors of the callback and requests that cannot be read. By default the parent_logger of this connection. A component
                        gives its own, because only that one reaches the application that uses the component.
         :type logger: logging.Logger
         """
@@ -633,7 +688,7 @@ class SICRedisConnection:
                 self._reply(channel, request, reply)
 
         return self.register_message_handler(
-            channel, wrapped_callback, name=name, ignore_requests=False
+            channel, wrapped_callback, name=name, ignore_requests=False, logger=logger
         )
 
     def time(self):

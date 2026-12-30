@@ -26,7 +26,10 @@ Thread Types
 ------------
 
 **Redis Subscriber Threads**
-    These threads listen to Redis channels and handle incoming messages:
+    These threads listen to Redis channels and handle incoming messages. A message that cannot be read is logged and
+    skipped, for example when the sender has another SIC version. An error in a callback of an application still ends
+    the thread of that callback.
+
 
     **Component Handler Threads**
         - Handle incoming messages and requests for components
