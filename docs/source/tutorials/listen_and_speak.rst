@@ -201,7 +201,7 @@ Extra: stream and stop audio
 ----------------------------
 
 ``say()`` waits until all speech is ready, and you cannot interrupt it. Some services send speech in small parts. The
-speakers of the computer and the Reachy Mini can play the first part while the rest is still on its way:
+speakers of the computer, the Reachy Mini and the NAO can play the first part while the rest is still on its way:
 
 .. code-block:: python
 
@@ -228,9 +228,17 @@ speakers of the computer and the Reachy Mini can play the first part while the r
 
 .. note::
 
-   Only the speakers of the computer and the Reachy Mini can do this now. The computer needs SIC 2.7.0 or newer, and the
-   Reachy Mini needs SIC 2.7.2 or newer. On a wireless Reachy Mini, the sound starts and stops later than
-   ``on_playback`` says. In our test, this was about 0.6 seconds after the application asked for it.
+   Only these speakers can do this now. The computer needs SIC 2.7.0 or newer, and the Reachy Mini needs SIC 2.7.2 or
+   newer. The NAO needs SIC 2.7.3 or newer, on the computer and on the robot.
+
+   - On a wireless Reachy Mini, the sound starts and stops later than ``on_playback`` says. In our test, this was about
+     0.6 seconds after the application asked for it.
+   - On a NAO with NAOqi 2.8, you hear the sound 0.11 to 0.14 seconds after the application sends the first chunk. After a
+     stop, it is silent within 0.14 seconds.
+   - Pepper uses the same code, but nobody has tested this on a Pepper. If it does not work on a robot, the log says so,
+     and the stream is ``stopped`` at once. An ``AudioRequest`` still works.
+   - On NAO and Pepper, ``AudioRequest(..., is_stream=True)`` is an older way to send stereo audio. If you send it in
+     small parts, it starts after about a second. ``StopAudioMessage()`` needs about 0.8 seconds to stop it.
 
 Save your work on GitHub
 ------------------------
