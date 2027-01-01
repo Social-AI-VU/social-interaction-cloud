@@ -103,6 +103,8 @@ class AudioPlayback(object):
     :type stopped: threading.Event
     :param logger: The logger of the speaker
     :type logger: logging.Logger
+    :param finish: Called when the device has all audio of a sound, for a device that must know this. It must not wait.
+    :type finish: function
     """
 
     BLOCK_SECONDS = 0.03
@@ -118,7 +120,7 @@ class AudioPlayback(object):
 
     _POLL_SECONDS = 0.1
 
-    def __init__(self, write, clear, get_delay, output_message, signal_to_stop, stopped, logger):
+    def __init__(self, write, clear, get_delay, output_message, signal_to_stop, stopped, logger, finish=None):
         self._write = write
         self._clear = clear
         self._get_delay = get_delay
@@ -126,6 +128,7 @@ class AudioPlayback(object):
         self._signal_to_stop = signal_to_stop
         self._stopped = stopped
         self._logger = logger
+        self._finish = finish
 
         # Protects everything below, and wakes up the thread
         self._changed = threading.Condition()
@@ -293,6 +296,11 @@ class AudioPlayback(object):
                     self._ending.append((_now() + delay, sound))
 
         if block is None:
+            if self._finish is not None:
+                try:
+                    self._finish()
+                except Exception as e:
+                    self._logger.error("Could not finish the audio of the speaker: {}".format(e))
             if sound.stream_id is None:
                 self._end(sound)
             return
