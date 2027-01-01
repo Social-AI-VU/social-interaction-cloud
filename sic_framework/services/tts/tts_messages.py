@@ -23,6 +23,8 @@ class TTSConf(SICConfMessage):
     :param model: Name of the model. None lets the server use its own model.
     :type model: str
     :param sample_rate: Ask the server for audio with this sample rate. None uses the rate of the model.
+        Not every model can make audio with another sample rate. Higgs Audio v3 always gives 24,000 Hz. vLLM-Omni then
+        refuses the request, and the reply has an error. Leave sample_rate out for that model.
     :type sample_rate: int
     """
 
@@ -56,7 +58,9 @@ class TTSRequest(SICRequest):
     :type provider: str
     :param model: The model, or None for the one in the configuration
     :type model: str
-    :param sample_rate: The sample rate, or None for the one in the configuration
+    :param sample_rate: The sample rate, or None for the one in the configuration.
+        Not every model can make audio with another sample rate. Higgs Audio v3 always gives 24,000 Hz. vLLM-Omni then
+        refuses the request, and the reply has an error. Leave sample_rate out for that model.
     :type sample_rate: int
     :param seed: Another seed gives another reading of the same text
     :type seed: int

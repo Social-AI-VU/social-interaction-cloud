@@ -84,6 +84,9 @@ Enter:
 - ``tts.request()`` returns when all speech has been made. That is earlier than when it has been played. The speakers tell
   when they are finished, see :doc:`../tutorials/listen_and_speak`.
 - The reply always has all audio in ``waveform`` and ``sample_rate``. Leave out ``stream=True`` if you only need that.
+- ``sample_rate`` in ``TTSConf`` or ``TTSRequest`` asks for audio with another sample rate. Not every model can make that.
+  Higgs Audio v3 always gives 24,000 Hz. vLLM-Omni then refuses the request, and the reply has an ``error``. Leave
+  ``sample_rate`` out for that model.
 - Only the speakers of the computer and the Reachy Mini can play speech in pieces.
 
 Voices
@@ -110,6 +113,9 @@ The service keeps a voice in its memory until the application stops, and never w
   and choose the voice with ``TTSRequest(text, voice="robin")``.
 
 Registering can take longer than speaking, because the server prepares the voice. Do it before the conversation starts.
+
+After a restart of the speech server, the first sentence with each voice takes longer, because the server prepares the
+recording again (about 5 seconds longer with Higgs Audio v3). You do not have to register the voice again.
 
 Text
 ----
