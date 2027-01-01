@@ -200,6 +200,7 @@ setup(
             "run-webserver=sic_framework.services.webserver.webserver_service:main",
             "run-google-tts=sic_framework.services.google_tts.google_tts:main",
             "run-elevenlabs-tts=sic_framework.services.elevenlabs_tts.elevenlabs_tts:main",
+            "run-tts=sic_framework.services.tts.tts_service:main",
             "run-google-stt=sic_framework.services.google_stt.google_stt:main",
             "run-object-detection=sic_framework.services.object_detection:main",
             "run-voice-detection=sic_framework.services.voice_detection:main",

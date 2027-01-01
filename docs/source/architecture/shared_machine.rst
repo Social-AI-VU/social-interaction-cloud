@@ -11,14 +11,14 @@ What it is
 ----------
 
 The local node is one process that hosts services for everyone. Applications use the normal connectors, such as
-``LLM``. The address and the key of the model server stay on the shared machine.
+``LLM`` and ``TTS``. The addresses and the key of the model servers stay on the shared machine.
 
 .. code-block:: text
 
    application on a laptop  ->  Redis on the shared machine  ->  local node  ->  model server
 
-Today the node can host one service: ``llm``. The list is in ``sic_framework/node/registry.py``. See also
-:doc:`../api/local_node`.
+Today the node can host two services: ``llm`` for language models, and ``tts`` for speech. The list is in
+``sic_framework/node/registry.py``. See also :doc:`../api/local_node`.
 
 What you need
 -------------
@@ -29,6 +29,7 @@ On the shared machine:
 - A running Redis with its own long password. See :doc:`connection_settings`. Use only letters and digits, because
   Docker Compose changes a password with a ``$`` in it.
 - For ``llm``: a model server that is OpenAI-compatible, such as vLLM
+- For ``tts``: a speech server that can copy a voice from a recording, such as vLLM-Omni. See :doc:`../api/tts`
 
 Laptops must be able to reach Redis. By default, Redis only accepts connections from its own computer.
 :ref:`redis-with-a-robot` explains how to change that. You can also leave it closed and use `SSH <Test from home
@@ -49,6 +50,9 @@ Start a node
 
       services:
         - llm
+        - tts
+
+   Leave out a service if the machine has no model server for it.
 
 3. Make the file ``conf/.env``. It holds passwords, so do not share it or put it in Git:
 
@@ -59,9 +63,11 @@ Start a node
       # Redis runs on this same machine
       DB_IP=127.0.0.1
       DB_PASS=the-password-of-redis
-      # The address of the model server
+      # The address of the model server for llm
       LOCAL_LLM_URL=http://127.0.0.1:8000/v1
-      # The key of the model server. Leave this line out if it needs no key
+      # The address of the speech server for tts
+      LOCAL_TTS_URL=http://127.0.0.1:8001/v1
+      # The key of both servers. Leave this line out if they need no key
       LOCAL_MODEL_KEY=the-key-of-the-model-server
 
 4. Start the node:
@@ -78,9 +84,10 @@ A good start ends with lines like these. The real lines start with the date and 
    ...
    INFO The node is ready. SIC 2.7.0, SIC_IP lab-server
    INFO Group LLM: LLMComponent on channel sic:cm:LLM:lab-server
+   INFO Group TTS: TTSComponent on channel sic:cm:TTS:lab-server
 
-The node does not contact the model server when it starts. So a mistake in ``LOCAL_LLM_URL`` only shows when an
-application sends a request.
+The node does not contact the model servers when it starts. So a mistake in ``LOCAL_LLM_URL`` or ``LOCAL_TTS_URL`` only
+shows when an application uses the service.
 
 .. note::
    ``SIC_IP`` **is a name, not a network address.** SIC uses it to find the node in Redis, and never opens a connection
@@ -146,6 +153,8 @@ Two settings are easy to mix up:
 
 Set ``temp`` yourself, because the default of a model can be too high for a robot. Some models that reason do not
 accept ``temp``. See :doc:`../api/llm` for this, for streaming and for all other settings.
+
+For speech, see the example in :doc:`../api/tts`. Use the same ``ip=`` there.
 
 .. _shared-machine-own-name:
 
@@ -303,7 +312,7 @@ If it does not work
      - See "When the connection fails" in :doc:`connection_settings`
    * - ``SIC_IP is not set`` or ``SIC_IP is localhost, ...``
      - Set a name in ``conf/.env`` of the node
-   * - ``unknown service ... Valid names: llm``
+   * - ``unknown service ... Valid names: llm, tts``
      - ``node.yaml`` has a service that this version of SIC cannot host
    * - ``NotFoundError`` with ``The model ... does not exist`` in ``reply.error``
      - The server uses another name for the model. Ask for the names with ``AvailableModelsRequest``. See

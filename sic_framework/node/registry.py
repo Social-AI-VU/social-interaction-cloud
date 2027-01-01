@@ -10,6 +10,7 @@ from importlib import import_module
 # To add a service, add its name in node.yaml and the import path of its connector.
 SERVICES = {
     "llm": "sic_framework.services.llm.llm_service:LLM",
+    "tts": "sic_framework.services.tts.tts_service:TTS",
 }
 
 

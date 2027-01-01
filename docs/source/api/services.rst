@@ -80,6 +80,21 @@ Local Whisper
 Text-to-Speech Services
 -----------------------
 
+TTS
+~~~
+
+See :doc:`tts` for how to use this service.
+
+.. automodule:: sic_framework.services.tts.tts_service
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: sic_framework.services.tts.tts_messages
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 Google Text-to-Speech
 ~~~~~~~~~~~~~~~~~~~~~
 
