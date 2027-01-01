@@ -38,4 +38,5 @@ How to use a service
 
    api/how_to_use_a_service 
    api/llm
+   api/tts
  

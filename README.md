@@ -121,6 +121,7 @@ These components are managed behind the scenes by:
 | Speech-to-Text (Local Whisper) | faster-whisper / mlx-whisper | `pip install .[local-whisper-stt]` |
 | Text-to-Speech (Google) | Google Cloud TTS | `pip install .[google-tts]` |
 | Text-to-Speech (ElevenLabs) | ElevenLabs API | `pip install .[elevenlabs-tts]` |
+| Text-to-Speech (local) | Speech server of your own, such as vLLM-Omni | *(included by default)* |
 | LLM (local, OpenAI, Google, Nebula, Hugging Face or custom server) | OpenAI-compatible API | `pip install .[llm]` |
 | LLM (Claude models of Anthropic, and all of the above) | Anthropic API | `pip install .[llm-anthropic]` |
 | LLM (OpenAI GPT), deprecated: use `[llm]` | OpenAI API | `pip install .[openai-gpt]` |
@@ -204,6 +205,7 @@ social-interaction-cloud/
     │   ├── google_stt/             #   Google Speech-to-Text
     │   ├── google_tts/             #   Google Text-to-Speech
     │   ├── elevenlabs_tts/         #   ElevenLabs Text-to-Speech
+    │   ├── tts/                    #   Text-to-Speech in pieces, from a local speech server
     │   ├── openai_whisper_stt/     #   Whisper Speech-to-Text
     │   ├── local_whisper_stt/      #   Local Whisper (faster-whisper/mlx)
     │   ├── face_detection/         #   Face detection (YuNet)
@@ -299,6 +301,7 @@ run-whisper                 # Start Whisper STT service
 run-google-tts              # Start Google TTS service
 run-google-stt              # Start Google STT service
 run-elevenlabs-tts          # Start ElevenLabs TTS service
+run-tts                     # Start TTS service with a local speech server
 run-object-detection        # Start YOLO object detection service
 run-voice-detection         # Start voice activity detection
 run-localvqe                # Start echo cancellation, so that a robot does not hear itself

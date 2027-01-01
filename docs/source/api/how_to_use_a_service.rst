@@ -43,6 +43,12 @@ The social interaction cloud has many components available for you to speed up c
      - `demo_desktop_google_tts.py <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/desktop/demo_desktop_google_tts.py>`_ 
      - ``pip install social-interaction-cloud[google-tts]``
      - A credential keyfile has to be configured\: See https://console.cloud.google.com/apis/api/texttospeech.googleapis.com/. A credit card is required.
+   * - **TTS** for speech from a model on your own server. The speech arrives in pieces, and you can stop it at any moment.
+     - ``run-tts``
+     - `tts <https://github.com/Social-AI-VU/social-interaction-cloud/tree/main/sic_framework/services/tts>`_
+     - See the example in :doc:`tts`
+     - None, no extra dependencies are needed
+     - Needs a speech server, such as vLLM-Omni, and a recording of the voice.
    * - Natural language understanding (**NLU**), a joint learning model of intent and slot classification with BERT.
      -  
      - `nlu <https://github.com/Social-AI-VU/social-interaction-cloud/tree/nlu_component/sic_framework/services/nlu>`_ 
