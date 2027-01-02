@@ -17,6 +17,7 @@ pip install -e ".[test]"
 | Test files | What they check | Needs |
 | --- | --- | --- |
 | `test_component_*.py`, `test_sic_application_shared_state.py` | Starting, stopping and shared state of components and applications | |
+| `test_forgotten_connector.py` | That a program stops its components at the end, also without their connectors | Redis |
 | `test_last_log_messages.py` | That a stop shows all log messages that were sent before it, and does not hang | Redis |
 | `test_local_device_exit.py` | Programs with a Desktop or NaoStub stop quickly and without errors, and can start the device again | Redis |
 | `test_nao_stub.py` | The camera, microphone and speakers of NaoStub, also next to a Desktop in the same program | Redis |
