@@ -86,13 +86,13 @@ Tutorial 8: Your Application on a Reachy Mini
 
    tutorials/reachy_mini
 
-Tutorial 9: A Structured Conversation with NarDial
+Tutorial 9: A Structured Conversation with Nardial
 --------------------------------------------------
 
 🧐 Write an interactive story for a robot, in which the listener decides what happens. You need no robot and no keys. You need
 Python 3.12 or newer.
 
-This tutorial is on the GitHub page of NarDial: `Tell a story with NarDial <https://github.com/Social-AI-VU/nardial/tree/main/docs/tutorial>`_.
+This tutorial is on the GitHub page of Nardial: `Tell a story with Nardial <https://github.com/Social-AI-VU/nardial/tree/main/docs/tutorial>`_.
 
 Extra: Dialogflow
 -----------------

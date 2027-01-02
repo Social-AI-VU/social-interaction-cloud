@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-The Social Interaction Cloud (SIC) is a Python framework that connects robots, sensors and AI services. Every part runs as a component and they talk to each other over Redis. It is published on PyPI as `social-interaction-cloud` and imported as `sic_framework`. NarDialPy and sic-demos are built on it, so a change to a public class or message can break them.
+The Social Interaction Cloud (SIC) is a Python framework that connects robots, sensors and AI services. Every part runs as a component and they talk to each other over Redis. It is published on PyPI as `social-interaction-cloud` and imported as `sic_framework`. Nardial and sic-demos are built on it, so a change to a public class or message can break them.
 
 ## Commands
 
@@ -92,4 +92,4 @@ New projects start from [sic-app-template](https://github.com/Social-AI-VU/sic-a
 
 ## Releases
 
-Raise `version` in `setup.py` in a separate commit. Pushing a tag publishes to PyPI after the tests pass. Release SIC before NarDialPy, sic-app-template and sic-demos. If they need the new version, raise their minimum version.
+Raise `version` in `setup.py` in a separate commit. Pushing a tag publishes to PyPI after the tests pass. Release SIC before Nardial, sic-app-template and sic-demos. If they need the new version, raise their minimum version.

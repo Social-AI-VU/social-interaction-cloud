@@ -243,7 +243,7 @@ What to do next
 ---------------
 
 - Continue with :doc:`nao` if you have a NAO, or with :doc:`reachy_mini` if you have a Reachy Mini.
-- Do you want to decide yourself what the robot says, and when? `Tell a story with NarDial <https://github.com/Social-AI-VU/nardial/tree/main/docs/tutorial>`_
+- Do you want to decide yourself what the robot says, and when? `Tell a story with Nardial <https://github.com/Social-AI-VU/nardial/tree/main/docs/tutorial>`_
   shows how to write a structured conversation.
 - :doc:`../api/llm` explains all settings, other providers, and how to use a model on your own server.
 - `demo_desktop_llm.py <https://github.com/Social-AI-VU/sic-demos/blob/main/demos/desktop/demo_desktop_llm.py>`_ shows how to receive
