@@ -166,13 +166,8 @@ class WhisperComponent(SICService):
             return
         if not self.parameters_are_inferred:
             self.source.SAMPLE_RATE = message.sample_rate
-            self.source.CHUNK = min(len(message.waveform), self.source.CHUNK)
             self.parameters_are_inferred = True
-            self.logger.info(
-                "Inferred sample rate: {} and chunk size: {}".format(
-                    self.source.SAMPLE_RATE, self.source.CHUNK
-                )
-            )
+            self.logger.info("Inferred sample rate: {}".format(self.source.SAMPLE_RATE))
 
         self.source.stream.write(message.waveform)
 

@@ -40,6 +40,7 @@ pip install -e ".[test]"
 | `test_dialogflow_errors.py` | Errors of the Dialogflow service | `dialogflow` |
 | `test_mcp_servers.py` | The MCP servers of NAO and Pepper in stub mode, their tools and expressions, and connecting again | `mcp`, and Redis for one test |
 | `test_voice_detection.py` | The voice detection service | `voice-detection` |
+| `test_phrase_recognizer.py` | That the Whisper services notice short words, ignore clicks and do not cut off long sentences | `SpeechRecognition` |
 | `test_webserver.py` | Which start page the webserver shows, and the errors when it cannot be shown | `webserver` |
 | `test_desktop_speakers.py` | Playing, streaming and stopping audio on the desktop speakers, with a fake audio device | |
 | `test_reachy_mini_speakers.py` | Playing, streaming and stopping audio on the Reachy Mini, with a fake SDK | |
