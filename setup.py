@@ -167,7 +167,7 @@ else:
 
 setup(
     name="social-interaction-cloud",
-    version="2.7.4",
+    version="2.7.5",
     author="Mike Ligthart",
     author_email="m.e.u.ligthart@vu.nl",
     license="Apache-2.0",
