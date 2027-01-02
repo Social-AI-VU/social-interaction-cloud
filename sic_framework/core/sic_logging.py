@@ -9,7 +9,10 @@ from __future__ import print_function
 import io
 import logging
 import re
+import sys
 import threading
+import time
+from collections import deque
 from datetime import datetime
 import os
 
@@ -25,6 +28,12 @@ except NameError:
 
 # The most seconds that a stop waits for log messages that were already sent but are not shown yet
 LAST_MESSAGES_TIMEOUT = 2.0
+
+# The most seconds to wait until another thread is done with the log file
+FILE_LOCK_TIMEOUT = 0.5
+
+# Every log message can fail for the same reason, so report this at most once in this many seconds
+ERROR_REPORT_INTERVAL = 10
 
 ANSI_CODE_REGEX = re.compile(r'\033\[[0-9;]*m')
 
@@ -74,6 +83,10 @@ class SICClientLog(object):
         self.log_dir = None
         self.write_to_logfile = False
         self.lock = threading.Lock()
+        # Only for the logfile and log_dir, so that a slow disk does not block the start or stop of the listener
+        self.file_lock = threading.Lock()
+        self._waiting_lines = deque()  # lines that are not in the logfile yet
+        self._error_reported_at = None
         self.threshold = DEBUG
         self.file_log_threshold = DEBUG
         self.callback_thread = None
@@ -104,7 +117,6 @@ class SICClientLog(object):
             redis, callback_thread = self.redis, self.callback_thread
             self.callback_thread = None
 
-        # Do not hold the lock here, because the thread needs it to write the last messages to the logfile
         if callback_thread and redis:
             try:
                 redis.unregister_callback(callback_thread, drain_timeout=LAST_MESSAGES_TIMEOUT)
@@ -112,10 +124,13 @@ class SICClientLog(object):
                 # Ignore errors during shutdown (Redis might already be closed)
                 pass
 
-        with self.lock:
-            if self.logfile:
-                self.logfile.close()
-                self.logfile = None
+        if self._acquire_file_lock():
+            try:
+                self._close_logfile()
+            finally:
+                self.file_lock.release()
+        else:
+            self._report_error("close the log file", "it is still in use, so the last lines can be missing")
 
     def set_log_file_path(self, path):
         """
@@ -124,13 +139,11 @@ class SICClientLog(object):
         :param path: The path to the log file.
         :type path: str
         """
-        with self.lock:
+        with self.file_lock:
+            self._close_logfile()
             self.log_dir = os.path.normpath(path)
             if not os.path.exists(self.log_dir):
                 os.makedirs(self.log_dir)
-            if self.logfile is not None:
-                self.logfile.close()
-                self.logfile = None
 
 
     def _handle_redis_log_message(self, message):
@@ -139,54 +152,133 @@ class SICClientLog(object):
 
         If it surpasses the threshold, it will be printed to the terminal and written to the logfile (if enabled).
 
+        An error is reported on stderr and not raised, because it would end the listener and lose all later messages.
+
         :param message: The message to handle.
         :type message: SICLogMessage
         """
         level = getattr(message, "level", logging.INFO)
         file_threshold = getattr(self, "file_log_threshold", self.threshold)
         if self.write_to_logfile and level >= file_threshold:
-            self._write_to_logfile(message.msg)
+            try:
+                self._write_to_logfile(message.msg)
+            except Exception as e:
+                self._report_error("write to the log file", e)
         if level >= self.threshold:
             try:
-                print(message.msg, end="\n")
+                self._show(message.msg)
             except BrokenPipeError:
                 pass
-    
+            except Exception as e:
+                self._report_error("show a log message", e)
+
+    @staticmethod
+    def _show(text):
+        """
+        Print a message. Characters that the terminal does not support are replaced.
+
+        :param text: The message
+        :type text: str
+        """
+        try:
+            print(text, end="\n")
+        except UnicodeEncodeError:
+            encoding = getattr(sys.stdout, "encoding", None) or "ascii"
+            print(text.encode(encoding, "replace").decode(encoding), end="\n")
+
     def _write_to_logfile(self, message):
         """
         Write a message to the logfile.
 
+        If another thread uses the file for too long, the message waits. It is written before the next message, or when
+        the file is closed.
+
         :param message: The message to write to the logfile.
         :type message: str
         """
-        acquired = self.lock.acquire(timeout=0.5)
-        if not acquired:
+        if self.log_dir is None:
+            # on remote devices the log_dir is set to None. We don't want to write to a logfile on remote devices
             return
+
+        if isinstance(message, bytes):  # a normal string in Python 2
+            message = message.decode("utf-8", "replace")
+        # strip ANSI codes and add a timestamp before writing to logfile
+        clean_message = u"[{}] {}".format(datetime.now().strftime("%H:%M:%S"), ANSI_CODE_REGEX.sub("", message))
+        if clean_message[-1] != "\n":
+            clean_message += "\n"
+
+        self._waiting_lines.append(clean_message)
+        if not self._acquire_file_lock():
+            return  # the next message or the stop writes this line
         try:
-            if self.log_dir is None:
-                # on remote devices the log_dir is set to None. We don't want to write to a logfile on remote devices
-                return
+            self._write_waiting_lines()
+        finally:
+            self.file_lock.release()
+
+    def _acquire_file_lock(self):
+        """
+        Wait a limited time for the lock of the logfile, so that a slow disk cannot hang a stop.
+
+        :return: True if this thread now has the lock
+        :rtype: bool
+        """
+        start = time.time()
+        # Python 2 has no timeout for acquire()
+        while not self.file_lock.acquire(False):
+            # abs() because the clock of a robot can be set back
+            if abs(time.time() - start) >= FILE_LOCK_TIMEOUT:
+                return False
+            time.sleep(0.01)
+        return True
+
+    def _write_waiting_lines(self):
+        """
+        Write all waiting lines to the logfile, and open it if needed. The caller must have the lock of the file.
+        """
+        while self._waiting_lines:
+            line = self._waiting_lines.popleft()
             if self.logfile is None:
                 if not os.path.exists(self.log_dir):
                     os.makedirs(self.log_dir)
                 current_date = datetime.now().strftime("%Y-%m-%d")
                 log_path = os.path.join(self.log_dir, "sic_{current_date}.log".format(current_date=current_date))
-                self.logfile = open(log_path, "a")
-
-            # strip ANSI codes before writing to logfile
-            clean_message = ANSI_CODE_REGEX.sub("", message)
-
-            # add timestamp to the log message
-            timestamp = datetime.now().strftime("%H:%M:%S")
-            clean_message = "[{timestamp}] {clean_message}".format(timestamp=timestamp, clean_message=clean_message)
-            if clean_message[-1] != "\n":
-                clean_message += "\n"
-
-            # write to logfile
-            self.logfile.write(clean_message)
+                # Without an encoding, Windows cannot write all characters
+                self.logfile = io.open(log_path, "a", encoding="utf-8", errors="replace")
+            self.logfile.write(line)
             self.logfile.flush()
+
+    def _close_logfile(self):
+        """
+        Write the waiting lines and close the logfile. The caller must have the lock of the file.
+        """
+        try:
+            self._write_waiting_lines()
+            if self.logfile:
+                self.logfile.close()
+        except Exception as e:
+            self._report_error("write to the log file", e)
         finally:
-            self.lock.release()
+            self.logfile = None
+
+    def _report_error(self, action, error):
+        """
+        Report on stderr that a log message was not handled, but not too often. Logging it could fail in the same way.
+
+        :param action: What did not work
+        :type action: str
+        :param error: The reason
+        :type error: Exception or str
+        """
+        now = time.time()
+        # abs() because the clock of a robot can be set back
+        if self._error_reported_at is not None and abs(now - self._error_reported_at) < ERROR_REPORT_INTERVAL:
+            return
+        self._error_reported_at = now
+        try:
+            sys.stderr.write("WARNING: SIC could not {}: {!r}\n".format(action, error))
+            sys.stderr.flush()
+        except Exception:  # there is no stderr, or it is closed
+            pass
 
 class SICRedisLogHandler(logging.Handler):
     """

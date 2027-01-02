@@ -28,7 +28,8 @@ Thread Types
 **Redis Subscriber Threads**
     These threads listen to Redis channels and handle incoming messages. A message that cannot be read is logged and
     skipped, for example when the sender has another SIC version. An error in a callback of an application still ends
-    the thread of that callback.
+    the thread of that callback. The thread that shows the log messages continues after an error, and reports it on
+    stderr. Log files use UTF-8. Characters that the terminal does not support are replaced.
 
 
     **Component Handler Threads**
