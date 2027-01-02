@@ -351,7 +351,7 @@ class AnthropicTests(unittest.TestCase):
 
     def test_the_time_limit_also_works_while_the_model_reasons(self):
         # The server then only sends pings, which the client hides
-        with mock.patch.object(LLMComponent, "_get_deadline", return_value=0), \
+        with mock.patch("sic_framework.services.llm.llm_service.get_deadline", return_value=0), \
                 mock.patch.object(LLMComponent, "_get_time_left", return_value=5):
             reply = self.ask(LLMRequest("Hi", stream=True), self.stream({"type": "ping"}))
 

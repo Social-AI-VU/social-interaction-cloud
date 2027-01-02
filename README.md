@@ -124,6 +124,7 @@ These components are managed behind the scenes by:
 | Text-to-Speech (local) | Speech server of your own, such as vLLM-Omni | *(included by default)* |
 | LLM (local, OpenAI, Google, Nebula, Hugging Face or custom server) | OpenAI-compatible API | `pip install .[llm]` |
 | LLM (Claude models of Anthropic, and all of the above) | Anthropic API | `pip install .[llm-anthropic]` |
+| NLU, for intents and entities in text | Language model of your own, such as vLLM | `pip install .[nlu]` |
 | LLM (OpenAI GPT), deprecated: use `[llm]` | OpenAI API | `pip install .[openai-gpt]` |
 | LLM (Nebula), deprecated: use `[llm]` | OpenAI-compatible API | `pip install .[nebula]` |
 | Face Detection | YuNet (OpenCV) | *(included by default)* |
@@ -202,6 +203,7 @@ social-interaction-cloud/
     │   └── common_*/               #   Platform-specific sensors & actuators
     ├── services/                   # ← AI & processing services
     │   ├── llm/                    #   LLM, with GPT and Nebula as deprecated aliases
+    │   ├── nlu/                    #   Intents and entities in text, with a local language model
     │   ├── google_stt/             #   Google Speech-to-Text
     │   ├── google_tts/             #   Google Text-to-Speech
     │   ├── elevenlabs_tts/         #   ElevenLabs Text-to-Speech
@@ -296,6 +298,7 @@ SIC provides command-line shortcuts to start services:
 ```bash
 run-face-detection          # Start face detection service
 run-llm                     # Start LLM service (local, OpenAI, Anthropic, Google, Nebula, Hugging Face or custom server)
+run-nlu                     # Start NLU service, for intents and entities, with a local language model
 run-gpt                     # Deprecated, use run-llm. Start OpenAI GPT service
 run-whisper                 # Start Whisper STT service
 run-google-tts              # Start Google TTS service

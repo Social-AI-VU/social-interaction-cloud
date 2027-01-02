@@ -49,12 +49,12 @@ The social interaction cloud has many components available for you to speed up c
      - See the example in :doc:`tts`
      - None, no extra dependencies are needed
      - Needs a speech server, such as vLLM-Omni, and a recording of the voice.
-   * - Natural language understanding (**NLU**), a joint learning model of intent and slot classification with BERT.
-     -  
-     - `nlu <https://github.com/Social-AI-VU/social-interaction-cloud/tree/nlu_component/sic_framework/services/nlu>`_ 
-     - a simple demo with ASR+NLU pipeline `demo_desktop_asr_nlu.py <https://github.com/Social-AI-VU/sic-demos/blob/d50347aea5ae08c8665a5dbb558332f47126f878/demos/desktop/demo_desktop_asr_nlu.py>`_.
-     - git clone & checkout the development branch **nlu_component** ``pip install ."[whisper-speech-to-text,nlu]"``
-     -  
+   * - **NLU** to find the meaning of an answer in its text: the intent, and the entities. It uses a language model on your own server.
+     - ``run-nlu``
+     - `nlu <https://github.com/Social-AI-VU/social-interaction-cloud/tree/main/sic_framework/services/nlu>`_
+     - See the example in :doc:`nlu`
+     - ``pip install social-interaction-cloud[nlu]``
+     - Needs a model server that supports ``structured_outputs``, such as vLLM.
    * - **Templates** for creating your own components
      -  
      - `templates <https://github.com/Social-AI-VU/social-interaction-cloud/tree/main/sic_framework/services/templates>`_ 

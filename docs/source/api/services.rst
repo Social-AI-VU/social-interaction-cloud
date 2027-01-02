@@ -21,6 +21,21 @@ See :doc:`llm` for how to use this service.
    :undoc-members:
    :show-inheritance:
 
+NLU
+~~~
+
+See :doc:`nlu` for how to use this service.
+
+.. automodule:: sic_framework.services.nlu.nlu_service
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: sic_framework.services.nlu.nlu_messages
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 GPT and Nebula (deprecated)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

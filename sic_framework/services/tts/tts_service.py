@@ -20,6 +20,7 @@ from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import AudioChunkMessage, SICFailureMessage, StopAudioMessage
 from sic_framework.core.service_python2 import SICService
 from sic_framework.core.utils import is_sic_instance
+from sic_framework.services.deadline import get_deadline
 from sic_framework.services.tts.providers import PROVIDERS, resolve_endpoint
 from sic_framework.services.tts.speech_server import SpeechError, SpeechStopped, SpeechStream
 from sic_framework.services.tts.speech_text import clean_text
@@ -284,7 +285,7 @@ class TTSComponent(SICService):
         :raises SpeechStopped: If the request was stopped, also if that was before its turn
         """
         base_url, api_key = endpoint
-        stream = SpeechStream(base_url, api_key, first_audio_limit, self._get_deadline(request))
+        stream = SpeechStream(base_url, api_key, first_audio_limit, get_deadline(self, request))
         with self._lock:
             # Check this under the lock. Otherwise a stop can come after the check and before there is a stream to close.
             if self._signal_to_stop.is_set() or self._is_stopped(request):
@@ -330,21 +331,6 @@ class TTSComponent(SICService):
         """Take a setting from the request, or else from the configuration."""
         value = getattr(request, name)
         return value if value is not None else getattr(self.params, name)
-
-    def _get_deadline(self, request):
-        """
-        Find the moment at which the application stops waiting for the reply.
-
-        The time that the request waited behind another one counts too.
-
-        :return: A value of time.monotonic(), or None if there is no limit
-        :rtype: float
-        """
-        if request._timeout is None:
-            return None
-        now, sent = self._get_timestamp(), request._timestamp  # tuples of (seconds, microseconds)
-        waited = now[0] - sent[0] + (now[1] - sent[1]) / 1e6
-        return time.monotonic() + request._timeout - waited
 
     def _report_error(self, error):
         """

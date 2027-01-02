@@ -13,6 +13,7 @@ from sic_framework.core.connector import SICConnector
 from sic_framework.core.message_python2 import SICFailureMessage
 from sic_framework.core.service_python2 import SICService
 from sic_framework.core.utils import is_sic_instance
+from sic_framework.services.deadline import get_deadline
 from sic_framework.services.llm.adapter import INVALID_ANSWER, NoAnswerError
 from sic_framework.services.llm.llm_messages import (
     AvailableModels,
@@ -202,22 +203,6 @@ class LLMComponent(SICService):
             "cache_prompt": self._get_param("cache_prompt"),
         })
 
-    def _get_deadline(self, request):
-        """
-        Find the moment at which the application stops waiting for the reply.
-
-        The time that the request waited behind another one counts too. Both timestamps come from Redis, so the clocks
-        of the two machines do not have to be equal.
-
-        :return: A value of time.monotonic(), or None if there is no limit
-        """
-        timeout = getattr(request, "_timeout", None)
-        if timeout is None:
-            return None
-        now, sent = self._get_timestamp(), request._timestamp  # tuples of (seconds, microseconds)
-        waited = now[0] - sent[0] + (now[1] - sent[1]) / 1e6
-        return time.monotonic() + timeout - waited
-
     @staticmethod
     def _get_time_left(deadline):
         """
@@ -257,7 +242,7 @@ class LLMComponent(SICService):
         """
         try:
             answer = self._call_server(
-                self.adapter.create, self._get_deadline(request), **self._build_arguments(request)
+                self.adapter.create, get_deadline(self, request), **self._build_arguments(request)
             )
         except self.request_errors as e:
             return self.response_class("", 0, error=self._report_error(e))
@@ -290,7 +275,7 @@ class LLMComponent(SICService):
         try:
             arguments = self._build_arguments(request)
             piece = None
-            deadline = self._get_deadline(request)
+            deadline = get_deadline(self, request)
             stream = self._call_server(self.adapter.open_stream, deadline, **arguments)
             for piece in self.adapter.read_stream(stream):
                 if deadline is not None and time.monotonic() >= deadline:
@@ -340,7 +325,7 @@ class LLMComponent(SICService):
         :return: AvailableModels, with an empty list and an error if the server gives none
         """
         try:
-            return AvailableModels(self._call_server(self.adapter.get_models, self._get_deadline(request)))
+            return AvailableModels(self._call_server(self.adapter.get_models, get_deadline(self, request)))
         except self.request_errors as e:
             return AvailableModels([], error=self._report_error(e))
 

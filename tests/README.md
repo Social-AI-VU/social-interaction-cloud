@@ -36,6 +36,7 @@ pip install -e ".[test]"
 | `test_sic_redis_request*.py` | Requests over Redis | Redis for the integration tests |
 | `test_local_node*.py` | The local node | `local-node`, and Redis for the integration tests |
 | `test_llm_service.py` | The LLM service and its providers | `llm`, and `llm-anthropic` for the Anthropic tests |
+| `test_nlu_service.py` | The NLU service: intents, entities, checks on the answer, time limits and errors | `nlu` |
 | `test_tts_service.py` | The TTS service: streaming, stopping, time limits and errors, with a fake speech server | |
 | `test_dialogflow_errors.py` | Errors of the Dialogflow service | `dialogflow` |
 | `test_mcp_servers.py` | The MCP servers of NAO and Pepper in stub mode, their tools and expressions, and connecting again | `mcp`, and Redis for one test |

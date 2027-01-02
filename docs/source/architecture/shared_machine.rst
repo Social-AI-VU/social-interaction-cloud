@@ -17,8 +17,8 @@ The local node is one process that hosts services for everyone. Applications use
 
    application on a laptop  ->  Redis on the shared machine  ->  local node  ->  model server
 
-Today the node can host two services: ``llm`` for language models, and ``tts`` for speech. The list is in
-``sic_framework/node/registry.py``. See also :doc:`../api/local_node`.
+Today the node can host three services: ``llm`` for language models, ``nlu`` for the meaning of an answer, and ``tts`` for
+speech. The list is in ``sic_framework/node/registry.py``. See also :doc:`../api/local_node`.
 
 What you need
 -------------
@@ -29,6 +29,8 @@ On the shared machine:
 - A running Redis with its own long password. See :doc:`connection_settings`. Use only letters and digits, because
   Docker Compose changes a password with a ``$`` in it.
 - For ``llm``: a model server that is OpenAI-compatible, such as vLLM
+- For ``nlu``: the same model server as for ``llm``. It must support ``structured_outputs``, as vLLM does. See
+  :doc:`../api/nlu`
 - For ``tts``: a speech server that can copy a voice from a recording, such as vLLM-Omni. See :doc:`../api/tts`
 
 Laptops must be able to reach Redis. By default, Redis only accepts connections from its own computer.
@@ -50,6 +52,7 @@ Start a node
 
       services:
         - llm
+        - nlu
         - tts
 
    Leave out a service if the machine has no model server for it.
@@ -63,7 +66,7 @@ Start a node
       # Redis runs on this same machine
       DB_IP=127.0.0.1
       DB_PASS=the-password-of-redis
-      # The address of the model server for llm
+      # The address of the model server for llm and nlu
       LOCAL_LLM_URL=http://127.0.0.1:8000/v1
       # The address of the speech server for tts
       LOCAL_TTS_URL=http://127.0.0.1:8001/v1
@@ -84,6 +87,7 @@ A good start ends with lines like these. The real lines start with the date and 
    ...
    INFO The node is ready. SIC 2.7.0, SIC_IP lab-server
    INFO Group LLM: LLMComponent on channel sic:cm:LLM:lab-server
+   INFO Group NLU: NLUComponent on channel sic:cm:NLU:lab-server
    INFO Group TTS: TTSComponent on channel sic:cm:TTS:lab-server
 
 The node does not contact the model servers when it starts. So a mistake in ``LOCAL_LLM_URL`` or ``LOCAL_TTS_URL`` only
@@ -154,7 +158,7 @@ Two settings are easy to mix up:
 Set ``temp`` yourself, because the default of a model can be too high for a robot. Some models that reason do not
 accept ``temp``. See :doc:`../api/llm` for this, for streaming and for all other settings.
 
-For speech, see the example in :doc:`../api/tts`. Use the same ``ip=`` there.
+For speech, see the example in :doc:`../api/tts`. Use the same ``ip=`` there. For the meaning of an answer, see :doc:`../api/nlu`.
 
 .. _shared-machine-own-name:
 
@@ -312,7 +316,7 @@ If it does not work
      - See "When the connection fails" in :doc:`connection_settings`
    * - ``SIC_IP is not set`` or ``SIC_IP is localhost, ...``
      - Set a name in ``conf/.env`` of the node
-   * - ``unknown service ... Valid names: llm, tts``
+   * - ``unknown service ... Valid names: llm, nlu, tts``
      - ``node.yaml`` has a service that this version of SIC cannot host
    * - ``NotFoundError`` with ``The model ... does not exist`` in ``reply.error``
      - The server uses another name for the model. Ask for the names with ``AvailableModelsRequest``. See

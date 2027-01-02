@@ -66,6 +66,9 @@ else:
         "llm": [
             "openai>=1.58.0",
         ],
+        "nlu": [
+            "openai>=1.58.0",
+        ],
         "llm-anthropic": [
             "openai>=1.58.0",
             "anthropic>=2.0.0,<3",  # a new major version can use a new version of the API
@@ -196,6 +199,7 @@ setup(
             "run-dialogflow-cx=sic_framework.services.dialogflow_cx:main",
             "run-face-detection=sic_framework.services.face_detection:main",
             "run-llm=sic_framework.services.llm.llm_service:main",
+            "run-nlu=sic_framework.services.nlu.nlu_service:main",
             "run-gpt=sic_framework.services.llm.openai_gpt:main",
             "run-whisper=sic_framework.services.openai_whisper_stt:main",
             "run-webserver=sic_framework.services.webserver.webserver_service:main",
