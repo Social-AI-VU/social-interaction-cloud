@@ -1,0 +1,338 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TTS service &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../_static/sic_mini_logo.svg"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="FAQ" href="../faq.html" />
+    <link rel="prev" title="LLM service" href="llm.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../api.html#core-framework">Core Framework</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#devices">Devices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#services">Services</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../api.html#how-to-use-a-service">How to use a service</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="how_to_use_a_service.html">How to use a service</a></li>
+<li class="toctree-l3"><a class="reference internal" href="llm.html">LLM service</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">TTS service</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#install-and-start">Install and start</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#example">Example</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#voices">Voices</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#text">Text</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#stop">Stop</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#errors">Errors</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#classes">Classes</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../api.html">API Reference</a></li>
+      <li class="breadcrumb-item active">TTS service</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/api/tts.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="tts-service">
+<h1>TTS service<a class="headerlink" href="#tts-service" title="Link to this heading"></a></h1>
+<p>The TTS service turns text into speech. It sends the speech in pieces while it is being made, so a robot can start to
+speak before the whole sentence is ready. Your application can stop the speech at any moment.</p>
+<p>The service can work with several speech servers, called providers. Today there is one: <code class="docutils literal notranslate"><span class="pre">local</span></code>, a speech server on a
+machine of your own. For the voices of ElevenLabs and Google, use the services in <a class="reference internal" href="services.html"><span class="doc">Services</span></a>.</p>
+<section id="install-and-start">
+<h2>Install and start<a class="headerlink" href="#install-and-start" title="Link to this heading"></a></h2>
+<p>The service needs no extra packages. Install SIC, set the address of the speech server, and start the service:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>social-interaction-cloud
+run-tts<span class="w"> </span>--env-file<span class="w"> </span>conf/.env
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">conf/.env</span></code> has these settings, on the machine that runs the service:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># The address of the speech server. It ends in /v1</span>
+<span class="nv">LOCAL_TTS_URL</span><span class="o">=</span>http://127.0.0.1:8001/v1
+<span class="c1"># The key of the speech server. Leave this line out if it needs no key</span>
+<span class="nv">LOCAL_MODEL_KEY</span><span class="o">=</span>the-key-of-the-speech-server
+</pre></div>
+</div>
+<p>Your application never needs the address or the key. To run the service for everyone in a lab, see
+<a class="reference internal" href="../architecture/shared_machine.html"><span class="doc">Run services on a shared machine</span></a>.</p>
+<p>The speech server must accept a recording of the voice with every request, in <code class="docutils literal notranslate"><span class="pre">ref_audio</span></code> and <code class="docutils literal notranslate"><span class="pre">ref_text</span></code>. vLLM-Omni
+does this, for example with the model Higgs Audio v3. This is not part of the API of OpenAI, so many other servers cannot do
+it.</p>
+</section>
+<section id="example">
+<h2>Example<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<p>This application makes a voice from a recording, says a sentence on the speakers of the computer, and stops it when you press
+Enter:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">wave</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">StopAudioMessage</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.sic_application</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICApplication</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_desktop.desktop_speakers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpeakersConf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.desktop</span><span class="w"> </span><span class="kn">import</span> <span class="n">Desktop</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.services.tts</span><span class="w"> </span><span class="kn">import</span> <span class="n">TTS</span><span class="p">,</span> <span class="n">RegisterVoiceRequest</span><span class="p">,</span> <span class="n">TTSConf</span><span class="p">,</span> <span class="n">TTSRequest</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">SICApplication</span><span class="p">()</span>
+<span class="n">app</span><span class="o">.</span><span class="n">load_env</span><span class="p">(</span><span class="s2">"conf/.env"</span><span class="p">)</span>  <span class="c1"># before the first device or connector</span>
+
+<span class="n">desktop</span> <span class="o">=</span> <span class="n">Desktop</span><span class="p">(</span><span class="n">speakers_conf</span><span class="o">=</span><span class="n">SpeakersConf</span><span class="p">(</span><span class="n">sample_rate</span><span class="o">=</span><span class="mi">24000</span><span class="p">))</span>
+<span class="c1"># Add ip="lab-server" if the service runs on a shared machine with that name</span>
+<span class="n">tts</span> <span class="o">=</span> <span class="n">TTS</span><span class="p">(</span><span class="n">conf</span><span class="o">=</span><span class="n">TTSConf</span><span class="p">(</span><span class="n">provider</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">voice</span><span class="o">=</span><span class="s2">"robin"</span><span class="p">))</span>
+<span class="n">tts</span><span class="o">.</span><span class="n">register_callback</span><span class="p">(</span><span class="n">desktop</span><span class="o">.</span><span class="n">speakers</span><span class="o">.</span><span class="n">send_message</span><span class="p">)</span>  <span class="c1"># play each piece as soon as it arrives</span>
+
+<span class="c1"># Make the voice</span>
+<span class="k">with</span> <span class="n">wave</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"robin.wav"</span><span class="p">)</span> <span class="k">as</span> <span class="n">clip</span><span class="p">:</span>  <span class="c1"># 16-bit mono, about 10 seconds</span>
+    <span class="n">waveform</span><span class="p">,</span> <span class="n">rate</span> <span class="o">=</span> <span class="n">clip</span><span class="o">.</span><span class="n">readframes</span><span class="p">(</span><span class="n">clip</span><span class="o">.</span><span class="n">getnframes</span><span class="p">()),</span> <span class="n">clip</span><span class="o">.</span><span class="n">getframerate</span><span class="p">()</span>
+<span class="n">reply</span> <span class="o">=</span> <span class="n">tts</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">RegisterVoiceRequest</span><span class="p">(</span><span class="s2">"robin"</span><span class="p">,</span> <span class="n">waveform</span><span class="p">,</span> <span class="n">rate</span><span class="p">,</span> <span class="n">transcript</span><span class="o">=</span><span class="s2">"The exact text of the recording."</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">reply</span><span class="o">.</span><span class="n">error</span> <span class="ow">or</span> <span class="s2">"The voice is ready"</span><span class="p">)</span>
+
+<span class="c1"># Say a sentence</span>
+<span class="n">request</span> <span class="o">=</span> <span class="n">TTSRequest</span><span class="p">(</span><span class="s2">"Hello! Shall we begin? I know a long story about a robot and a very small bird."</span><span class="p">,</span> <span class="n">stream</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">speak</span><span class="p">():</span>
+    <span class="n">reply</span> <span class="o">=</span> <span class="n">tts</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">reply</span><span class="o">.</span><span class="n">error</span> <span class="ow">or</span> <span class="s2">"All speech has been made"</span><span class="p">)</span>
+
+
+<span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">speak</span><span class="p">)</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+
+<span class="nb">input</span><span class="p">(</span><span class="s2">"Press Enter to stop the speech</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">tts</span><span class="o">.</span><span class="n">send_message</span><span class="p">(</span><span class="n">StopAudioMessage</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">stream_id</span><span class="p">))</span>  <span class="c1"># stop making it</span>
+<span class="n">desktop</span><span class="o">.</span><span class="n">speakers</span><span class="o">.</span><span class="n">send_message</span><span class="p">(</span><span class="n">StopAudioMessage</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">stream_id</span><span class="p">))</span>  <span class="c1"># stop playing it</span>
+
+<span class="n">app</span><span class="o">.</span><span class="n">shutdown</span><span class="p">()</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">tts.request()</span></code> returns when all speech has been made. That is earlier than when it has been played. The speakers tell
+when they are finished, see <a class="reference internal" href="../tutorials/listen_and_speak.html"><span class="doc">4: Listen and Speak</span></a>.</p></li>
+<li><p>The reply always has all audio in <code class="docutils literal notranslate"><span class="pre">waveform</span></code> and <code class="docutils literal notranslate"><span class="pre">sample_rate</span></code>. Leave out <code class="docutils literal notranslate"><span class="pre">stream=True</span></code> if you only need that.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sample_rate</span></code> in <code class="docutils literal notranslate"><span class="pre">TTSConf</span></code> or <code class="docutils literal notranslate"><span class="pre">TTSRequest</span></code> asks for audio with another sample rate. Not every model can make that.
+Higgs Audio v3 always gives 24,000 Hz. vLLM-Omni then refuses the request, and the reply has an <code class="docutils literal notranslate"><span class="pre">error</span></code>. Leave
+<code class="docutils literal notranslate"><span class="pre">sample_rate</span></code> out for that model.</p></li>
+<li><p>Only the speakers of the computer and the Reachy Mini can play speech in pieces.</p></li>
+</ul>
+</section>
+<section id="voices">
+<h2>Voices<a class="headerlink" href="#voices" title="Link to this heading"></a></h2>
+<p>The service makes a voice from a recording of somebody who speaks. Choose it with care, because the result sounds like it:</p>
+<ul class="simple">
+<li><p>Use about 10 seconds. The service accepts 1 to 30 seconds.</p></li>
+<li><p>Record one person in a quiet room, in the language and the tone that the robot must have.</p></li>
+<li><p>Save it as 16-bit mono WAV.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">transcript</span></code> must be exactly what the person says.</p></li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>A recording of a voice is personal data. Only use one of an adult who gave written consent for this use. Never use the
+voice of a child, and never put a recording in a public repository.</p>
+</div>
+<p>The service keeps a voice in its memory until the application stops, and never writes the recording to disk. So:</p>
+<ul class="simple">
+<li><p>Register your voices each time your application starts, and again after a new <code class="docutils literal notranslate"><span class="pre">TTS(...)</span></code>.</p></li>
+<li><p>The voices of your application are not available to others. But two applications with the same <code class="docutils literal notranslate"><span class="pre">SIC_IP</span></code> share one
+service, with its voices and settings. See <a class="reference internal" href="../architecture/shared_machine.html#shared-machine-own-name"><span class="std std-ref">Give every laptop its own name</span></a>.</p></li>
+<li><p>A second <code class="docutils literal notranslate"><span class="pre">TTS(...)</span></code> in the same application with the same <code class="docutils literal notranslate"><span class="pre">ip</span></code> replaces the first one. Use one for all your voices,
+and choose the voice with <code class="docutils literal notranslate"><span class="pre">TTSRequest(text,</span> <span class="pre">voice=&quot;robin&quot;)</span></code>.</p></li>
+</ul>
+<p>Registering can take longer than speaking, because the server prepares the voice. Do it before the conversation starts.</p>
+<p>After a restart of the speech server, the first sentence with each voice takes longer, because the server prepares the
+recording again (about 5 seconds longer with Higgs Audio v3). You do not have to register the voice again.</p>
+</section>
+<section id="text">
+<h2>Text<a class="headerlink" href="#text" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Send one sentence at a time, or a few short ones.</p></li>
+<li><p>The service removes emojis, because a model can read them aloud or stumble over them. Nothing else in your text changes.</p></li>
+<li><p>Some models understand tags such as <code class="docutils literal notranslate"><span class="pre">&lt;|emotion:amusement|&gt;</span></code>. The provider <code class="docutils literal notranslate"><span class="pre">local</span></code> gets them as they are.</p></li>
+<li><p>The same sentence can sound a little different each time. Use <code class="docutils literal notranslate"><span class="pre">seed</span></code> to choose a reading: the same number normally
+gives the same one.</p></li>
+</ul>
+</section>
+<section id="stop">
+<h2>Stop<a class="headerlink" href="#stop" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">StopAudioMessage(stream_id)</span></code> stops one request. Send the same message to the speakers, because they can still have audio
+that was not played yet. Every <code class="docutils literal notranslate"><span class="pre">TTSRequest</span></code> has its own <code class="docutils literal notranslate"><span class="pre">stream_id</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">StopAudioMessage()</span></code> without an ID stops the request that is running, and all requests that were sent before it. Requests
+that you send later work normally. A <code class="docutils literal notranslate"><span class="pre">RegisterVoiceRequest</span></code> always continues.</p>
+<p>The reply of a stopped request has <code class="docutils literal notranslate"><span class="pre">stopped=True</span></code> and the audio so far.</p>
+<ul class="simple">
+<li><p>Make a new <code class="docutils literal notranslate"><span class="pre">TTSRequest</span></code> for every sentence. The service and the speakers remember the ID of a stopped request, so the
+same object gives no sound when you send it again.</p></li>
+<li><p>The service handles requests one by one. The reply to a stopped request that was still waiting comes when the request
+before it has ended.</p></li>
+</ul>
+</section>
+<section id="errors">
+<h2>Errors<a class="headerlink" href="#errors" title="Link to this heading"></a></h2>
+<p>A problem with the speech does not raise an exception in your application. The reply then has a description in <code class="docutils literal notranslate"><span class="pre">error</span></code>,
+and the audio that did arrive:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">reply</span> <span class="o">=</span> <span class="n">tts</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">TTSRequest</span><span class="p">(</span><span class="s2">"Hello!"</span><span class="p">,</span> <span class="n">stream</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<span class="k">if</span> <span class="n">reply</span><span class="o">.</span><span class="n">error</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"No complete speech:"</span><span class="p">,</span> <span class="n">reply</span><span class="o">.</span><span class="n">error</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>With <code class="docutils literal notranslate"><span class="pre">stream=True</span></code>, the last chunk has <code class="docutils literal notranslate"><span class="pre">is_last=True</span></code>, also after an error or a stop.</p>
+<p>A wrong provider, or a <code class="docutils literal notranslate"><span class="pre">LOCAL_TTS_URL</span></code> that is not set, already gives an error at <code class="docutils literal notranslate"><span class="pre">TTS(...)</span></code>.</p>
+<p>The service waits at most:</p>
+<ul class="simple">
+<li><p>10 seconds for the first audio, and then 10 seconds for each next piece</p></li>
+<li><p>30 seconds for a new voice</p></li>
+</ul>
+<p>It also stops when your application stops waiting, so that a robot does not say something that is no longer relevant. The
+time that a request waits behind others counts too. Set that time with <code class="docutils literal notranslate"><span class="pre">timeout</span></code>, which is 100 seconds by default:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">try</span><span class="p">:</span>
+    <span class="n">reply</span> <span class="o">=</span> <span class="n">tts</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">TTSRequest</span><span class="p">(</span><span class="s2">"Hello!"</span><span class="p">,</span> <span class="n">stream</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">TimeoutError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Not ready within 20 seconds"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The service gives up at the same moment. So instead of a <code class="docutils literal notranslate"><span class="pre">TimeoutError</span></code>, you can also get a reply with an <code class="docutils literal notranslate"><span class="pre">error</span></code>.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 45.0%" />
+<col style="width: 55.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Error</p></th>
+<th class="head"><p>Cause and solution</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">This</span> <span class="pre">machine</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">local</span> <span class="pre">speech</span> <span class="pre">server:</span> <span class="pre">LOCAL_TTS_URL</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">set</span></code></p></td>
+<td><p>Set it on the machine that runs the service, or use <code class="docutils literal notranslate"><span class="pre">ip=</span></code> to connect to a machine that has a speech server</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Voice</span> <span class="pre">...</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">registered</span></code></p></td>
+<td><p>Send a <code class="docutils literal notranslate"><span class="pre">RegisterVoiceRequest</span></code> first, also after you start your application again</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">answer</span> <span class="pre">from</span> <span class="pre">the</span> <span class="pre">speech</span> <span class="pre">server</span></code></p></td>
+<td><p>The speech server does not run, or <code class="docutils literal notranslate"><span class="pre">LOCAL_TTS_URL</span></code> is wrong</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">speech</span> <span class="pre">server</span> <span class="pre">sent</span> <span class="pre">no</span> <span class="pre">audio</span> <span class="pre">within</span> <span class="pre">10</span> <span class="pre">seconds</span></code></p></td>
+<td><p>The speech server is starting or too busy</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">speech</span> <span class="pre">server</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">accept</span> <span class="pre">the</span> <span class="pre">key</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">LOCAL_MODEL_KEY</span></code> is not the key of the speech server</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">connection</span> <span class="pre">to</span> <span class="pre">the</span> <span class="pre">speech</span> <span class="pre">server</span> <span class="pre">broke</span> <span class="pre">before</span> <span class="pre">the</span> <span class="pre">speech</span> <span class="pre">was</span> <span class="pre">complete</span></code></p></td>
+<td><p>The speech server stopped or had an error halfway. Look in its log</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="classes">
+<h2>Classes<a class="headerlink" href="#classes" title="Link to this heading"></a></h2>
+<p>See “Text-to-Speech Services” in <a class="reference internal" href="services.html"><span class="doc">Services</span></a> for all classes and settings.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="llm.html" class="btn btn-neutral float-left" title="LLM service" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../faq.html" class="btn btn-neutral float-right" title="FAQ" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

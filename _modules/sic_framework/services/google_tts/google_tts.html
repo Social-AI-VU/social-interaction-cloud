@@ -1,0 +1,409 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.services.google_tts.google_tts &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.services.google_tts.google_tts</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.services.google_tts.google_tts</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Google Text-to-Speech service.</span>
+
+<span class="sd">This service uses the Google Text-to-Speech API to convert text to speech.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">wave</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">google.cloud</span><span class="w"> </span><span class="kn">import</span> <span class="n">texttospeech</span> <span class="k">as</span> <span class="n">tts</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">google.oauth2.service_account</span><span class="w"> </span><span class="kn">import</span> <span class="n">Credentials</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICComponentManager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.commands</span><span class="w"> </span><span class="kn">import</span> <span class="n">service_command</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.service_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICService</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.connector</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICConnector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">AudioMessage</span><span class="p">,</span>
+    <span class="n">SICConfMessage</span><span class="p">,</span>
+    <span class="n">SICRequest</span><span class="p">,</span>
+<span class="p">)</span>
+
+<div class="viewcode-block" id="Text2SpeechConf">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.google_tts.google_tts.Text2SpeechConf">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Text2SpeechConf</span><span class="p">(</span><span class="n">SICConfMessage</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Configuration message for Google Text-to-Speech.</span>
+
+<span class="sd">    Options for language_code, voice_name, and ssml_gender can be found at:</span>
+<span class="sd">    https://cloud.google.com/text-to-speech/docs/voices</span>
+
+<span class="sd">    :param keyfile_json: Path to a google service account json key file, which has access to your dialogflow agent.</span>
+<span class="sd">    :type keyfile_json: dict</span>
+<span class="sd">    :param language_code: code to determine the language, as per Google's docs</span>
+<span class="sd">    :type language_code: str</span>
+<span class="sd">    :param ssml_gender: code to determine the voice's gender, per Google's docs</span>
+<span class="sd">    :type ssml_gender: int</span>
+<span class="sd">    :param voice_name: string that corresponds to one of Google's voice options</span>
+<span class="sd">    :type voice_name: str</span>
+<span class="sd">    :param speaking_rate: float that sets the speaking rate of the voice (e.g. 1.0 is normal, 0.5 is slow, 2.0 is fast)</span>
+<span class="sd">    :type speaking_rate: float</span>
+<span class="sd">    """</span>
+<div class="viewcode-block" id="Text2SpeechConf.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.google_tts.google_tts.Text2SpeechConf.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">keyfile_json</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
+        <span class="n">language_code</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"en-US"</span><span class="p">,</span>
+        <span class="n">ssml_gender</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">tts</span><span class="o">.</span><span class="n">SsmlVoiceGender</span><span class="o">.</span><span class="n">NEUTRAL</span><span class="p">,</span>
+        <span class="n">voice_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+        <span class="n">speaking_rate</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
+    <span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">Text2SpeechConf</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">keyfile_json</span> <span class="o">=</span> <span class="n">keyfile_json</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">language_code</span> <span class="o">=</span> <span class="n">language_code</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ssml_gender</span> <span class="o">=</span> <span class="n">ssml_gender</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">voice_name</span> <span class="o">=</span> <span class="n">voice_name</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">speaking_rate</span> <span class="o">=</span> <span class="n">speaking_rate</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="GetSpeechRequest">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.google_tts.google_tts.GetSpeechRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GetSpeechRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    SICRequest to send to SIC Google Text-to-Speech Component.</span>
+
+<span class="sd">    The request embeds the text to synthesize and optionally Google voice parameters.</span>
+
+<span class="sd">    :param text: the text to synthesize</span>
+<span class="sd">    :type text: str</span>
+<span class="sd">    :param language_code: see Text2SpeechConf</span>
+<span class="sd">    :type language_code: str</span>
+<span class="sd">    :param voice_name: see Text2SpeechConf</span>
+<span class="sd">    :type voice_name: str</span>
+<span class="sd">    :param ssml_gender: see Text2SpeechConf</span>
+<span class="sd">    :type ssml_gender: int</span>
+<span class="sd">    :param speaking_rate: see Text2SpeechConf</span>
+<span class="sd">    :type speaking_rate: float</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="GetSpeechRequest.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.google_tts.google_tts.GetSpeechRequest.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">language_code</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">voice_name</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">ssml_gender</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">speaking_rate</span><span class="o">=</span><span class="kc">None</span>
+    <span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">GetSpeechRequest</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">text</span> <span class="o">=</span> <span class="n">text</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">language_code</span> <span class="o">=</span> <span class="n">language_code</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">voice_name</span> <span class="o">=</span> <span class="n">voice_name</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ssml_gender</span> <span class="o">=</span> <span class="n">ssml_gender</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">speaking_rate</span> <span class="o">=</span> <span class="n">speaking_rate</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="SpeechResult">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.google_tts.google_tts.SpeechResult">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SpeechResult</span><span class="p">(</span><span class="n">AudioMessage</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Audio message containing the synthesized audio from Google Text-to-Speech.</span>
+
+<span class="sd">    :param wav_audio: the synthesized audio</span>
+<span class="sd">    :type wav_audio: bytes</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="SpeechResult.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.google_tts.google_tts.SpeechResult.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wav_audio</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">wav_audio</span> <span class="o">=</span> <span class="n">wav_audio</span>
+
+        <span class="c1"># Convert the audio</span>
+        <span class="n">audio</span> <span class="o">=</span> <span class="n">wave</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">wav_audio</span><span class="p">))</span>
+        <span class="n">sample_rate</span> <span class="o">=</span> <span class="n">audio</span><span class="o">.</span><span class="n">getframerate</span><span class="p">()</span>
+        <span class="n">audio_bytes</span> <span class="o">=</span> <span class="n">audio</span><span class="o">.</span><span class="n">readframes</span><span class="p">(</span><span class="n">audio</span><span class="o">.</span><span class="n">getnframes</span><span class="p">())</span>
+
+        <span class="nb">super</span><span class="p">(</span><span class="n">SpeechResult</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">waveform</span><span class="o">=</span><span class="n">audio_bytes</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span>
+        <span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="Text2SpeechService">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.google_tts.google_tts.Text2SpeechService">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Text2SpeechService</span><span class="p">(</span><span class="n">SICService</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Transforms text into a synthesized speech audio.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="Text2SpeechService.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.google_tts.google_tts.Text2SpeechService.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">Text2SpeechService</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+        <span class="c1"># setup session client using keyfile json</span>
+        <span class="n">credentials</span> <span class="o">=</span> <span class="n">Credentials</span><span class="o">.</span><span class="n">from_service_account_info</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">keyfile_json</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">client</span> <span class="o">=</span> <span class="n">tts</span><span class="o">.</span><span class="n">TextToSpeechClient</span><span class="p">(</span><span class="n">credentials</span><span class="o">=</span><span class="n">credentials</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Text2SpeechService.get_inputs">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.google_tts.google_tts.Text2SpeechService.get_inputs">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_inputs</span><span class="p">():</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">GetSpeechRequest</span><span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="Text2SpeechService.get_output">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.google_tts.google_tts.Text2SpeechService.get_output">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_output</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">SpeechResult</span></div>
+
+
+<div class="viewcode-block" id="Text2SpeechService.get_conf">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.google_tts.google_tts.Text2SpeechService.get_conf">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_conf</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">Text2SpeechConf</span><span class="p">()</span></div>
+
+    
+<div class="viewcode-block" id="Text2SpeechService.on_message">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.google_tts.google_tts.Text2SpeechService.on_message">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_message</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Handle input messages.</span>
+
+<span class="sd">        The Text2SpeechService doesn't handle any messages.</span>
+
+<span class="sd">        :param message: The message to handle.</span>
+<span class="sd">        :type message: SICMessage</span>
+<span class="sd">        """</span>
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="Text2SpeechService.on_request">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.google_tts.google_tts.Text2SpeechService.on_request">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Handle requests.</span>
+
+<span class="sd">        The Text2SpeechService only handles GetSpeechRequests.</span>
+
+<span class="sd">        :param request: The request to handle.</span>
+<span class="sd">        :type request: SICRequest</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">GetSpeechRequest</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid request type: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">request</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid request type: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">request</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Text2SpeechService.execute">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.google_tts.google_tts.Text2SpeechService.execute">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Build the synthesized audio from text within the request.</span>
+<span class="sd">        </span>
+<span class="sd">        Calls Google's API and returns the audio in MP3 format within a SpeechResult.</span>
+
+<span class="sd">        NOTE: if the GetSpeechRequest does not set a voice parameters, the service's default parameters will be used.</span>
+
+<span class="sd">        :param request: GetSpeechRequest, the request with the text to synthesize and optionally voice paramters</span>
+<span class="sd">        :return: SpeechResult, the response with the synthesized text as audio (MP3 format)</span>
+<span class="sd">        """</span>
+        <span class="c1"># Set the text input to be synthesized</span>
+        <span class="n">synthesis_input</span> <span class="o">=</span> <span class="n">tts</span><span class="o">.</span><span class="n">SynthesisInput</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+
+        <span class="c1"># Build the voice request based on request parameters, fall back on service config parameters</span>
+        <span class="n">lang_code</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">request</span><span class="o">.</span><span class="n">language_code</span>
+            <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">language_code</span>
+            <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">language_code</span>
+        <span class="p">)</span>
+        <span class="n">voice_name</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">request</span><span class="o">.</span><span class="n">voice_name</span> <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">voice_name</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">voice_name</span>
+        <span class="p">)</span>
+        <span class="n">ssml_gender</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">request</span><span class="o">.</span><span class="n">ssml_gender</span> <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">ssml_gender</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">ssml_gender</span>
+        <span class="p">)</span>
+
+        <span class="n">voice</span> <span class="o">=</span> <span class="n">tts</span><span class="o">.</span><span class="n">VoiceSelectionParams</span><span class="p">(</span>
+            <span class="n">language_code</span><span class="o">=</span><span class="n">lang_code</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">voice_name</span><span class="p">,</span> <span class="n">ssml_gender</span><span class="o">=</span><span class="n">ssml_gender</span>
+        <span class="p">)</span>
+
+        <span class="n">speaking_rate</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">request</span><span class="o">.</span><span class="n">speaking_rate</span> <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">speaking_rate</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">speaking_rate</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Select the type of audio file you want returned</span>
+        <span class="n">audio_config</span> <span class="o">=</span> <span class="n">tts</span><span class="o">.</span><span class="n">AudioConfig</span><span class="p">(</span>
+            <span class="n">audio_encoding</span><span class="o">=</span><span class="n">tts</span><span class="o">.</span><span class="n">AudioEncoding</span><span class="o">.</span><span class="n">LINEAR16</span><span class="p">,</span>
+            <span class="n">speaking_rate</span><span class="o">=</span><span class="n">speaking_rate</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Perform the text-to-speech request</span>
+        <span class="n">response</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">synthesize_speech</span><span class="p">(</span>
+            <span class="nb">input</span><span class="o">=</span><span class="n">synthesis_input</span><span class="p">,</span> <span class="n">voice</span><span class="o">=</span><span class="n">voice</span><span class="p">,</span> <span class="n">audio_config</span><span class="o">=</span><span class="n">audio_config</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">SpeechResult</span><span class="p">(</span><span class="n">wav_audio</span><span class="o">=</span><span class="n">response</span><span class="o">.</span><span class="n">audio_content</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Text2SpeechService.stop">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.google_tts.google_tts.Text2SpeechService.stop">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Stop the Text2SpeechService.</span>
+<span class="sd">        """</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">Text2SpeechService</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">stop</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_cleanup</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">client</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"client"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">client</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">client</span><span class="p">,</span> <span class="s2">"close"</span><span class="p">):</span>
+                <span class="n">client</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">pass</span></div>
+
+
+
+<div class="viewcode-block" id="Text2Speech">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.google_tts.google_tts.Text2Speech">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Text2Speech</span><span class="p">(</span><span class="n">SICConnector</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Connector for the SIC Google Text-to-Speech Component.</span>
+<span class="sd">    """</span>
+    <span class="n">component_class</span> <span class="o">=</span> <span class="n">Text2SpeechService</span>
+    <span class="n">component_group</span> <span class="o">=</span> <span class="s2">"GoogleTTS"</span></div>
+
+
+
+<div class="viewcode-block" id="main">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.google_tts.google_tts.main">[docs]</a>
+<span class="nd">@service_command</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Run a ComponentManager that can start the Google Text-to-Speech Component.</span>
+<span class="sd">    """</span>
+    <span class="n">SICComponentManager</span><span class="p">([</span><span class="n">Text2SpeechService</span><span class="p">],</span> <span class="n">component_group</span><span class="o">=</span><span class="s2">"GoogleTTS"</span><span class="p">)</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

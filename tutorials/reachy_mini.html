@@ -1,0 +1,424 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8: Your Application on a Reachy Mini &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../_static/sic_mini_logo.svg"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Extra: Using the Dialogflow Service" href="3_api_key.html" />
+    <link rel="prev" title="7: Motion of the NAO" href="4_motion.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../tutorials.html">Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-1-installation">Tutorial 1: Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-2-your-first-own-application">Tutorial 2: Your First Own Application</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-3-using-a-service">Tutorial 3: Using a Service</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-4-listen-and-speak">Tutorial 4: Listen and Speak</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-5-talk-with-a-language-model">Tutorial 5: Talk with a Language Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-6-your-application-on-a-nao">Tutorial 6: Your Application on a NAO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-7-motion-of-the-nao">Tutorial 7: Motion of the NAO</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../tutorials.html#tutorial-8-your-application-on-a-reachy-mini">Tutorial 8: Your Application on a Reachy Mini</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">8: Your Application on a Reachy Mini</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#step-1-install-the-packages">Step 1: install the packages</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-2-move-the-head">Step 2: move the head</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#how-it-works">How it works</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-3-play-an-emotion">Step 3: play an emotion</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-4-see-what-the-robot-sees">Step 4: see what the robot sees</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-5-let-it-speak">Step 5: let it speak</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-6-use-a-real-robot">Step 6: use a real robot</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#save-your-work-on-github">Save your work on GitHub</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#try-it-yourself">Try it yourself</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#if-it-does-not-work">If it does not work</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-to-do-next">What to do next</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-9-a-structured-conversation-with-nardial">Tutorial 9: A Structured Conversation with Nardial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#extra-dialogflow">Extra: Dialogflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#further-reading">Further reading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../tutorials.html">Tutorials</a></li>
+      <li class="breadcrumb-item active">8: Your Application on a Reachy Mini</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorials/reachy_mini.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="your-application-on-a-reachy-mini">
+<h1>8: Your Application on a Reachy Mini<a class="headerlink" href="#your-application-on-a-reachy-mini" title="Link to this heading"></a></h1>
+<p>In this tutorial you make an application for the Reachy Mini. It moves its head, plays an emotion, shows what its camera sees,
+and speaks. You start with a simulation, so you do not need the robot for most steps.</p>
+<p>You need the project from <a class="reference internal" href="1_installation.html"><span class="doc">1: Installation</span></a>. It helps to do <a class="reference internal" href="first_application.html"><span class="doc">2: Your First Own Application</span></a> first. For the speaking part you
+need the Google key of <a class="reference internal" href="listen_and_speak.html"><span class="doc">4: Listen and Speak</span></a>.</p>
+<section id="step-1-install-the-packages">
+<h2>Step 1: install the packages<a class="headerlink" href="#step-1-install-the-packages" title="Link to this heading"></a></h2>
+<p>The Reachy Mini needs Python 3.11, 3.12 or 3.13. Check the version in the environment of your project:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>--version
+</pre></div>
+</div>
+<p>On Ubuntu and Debian, install GStreamer first. See <a class="reference internal" href="../getting_started/getting_started_reachymini.html"><span class="doc">Getting started with the Reachy Mini</span></a>.</p>
+<p>Open <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> in your project. Add <code class="docutils literal notranslate"><span class="pre">reachy-mini</span></code> to the names between the brackets. For example:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>social-interaction-cloud[local-whisper-stt,google-tts,llm,reachy-mini]&gt;=2.6.3
+</pre></div>
+</div>
+<p>If you did not do the earlier tutorials, use <code class="docutils literal notranslate"><span class="pre">social-interaction-cloud[reachy-mini]&gt;=2.6.3</span></code>. Then activate the environment, and
+install the packages:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+</pre></div>
+</div>
+<p>This installs about 1 GB, so it can take ten minutes or more.</p>
+</section>
+<section id="step-2-move-the-head">
+<h2>Step 2: move the head<a class="headerlink" href="#step-2-move-the-head" title="Link to this heading"></a></h2>
+<p>Make a new file <code class="docutils literal notranslate"><span class="pre">robot.py</span></code> next to <code class="docutils literal notranslate"><span class="pre">app.py</span></code>, with this code:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">sic_logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.sic_application</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICApplication</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_reachy_mini.reachy_mini_motion</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ReachyMiniAnimationRequest</span><span class="p">,</span>
+    <span class="n">ReachyMiniHeadRequest</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.reachy_mini</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReachyMiniDevice</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">RobotApp</span><span class="p">(</span><span class="n">SICApplication</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Lets a Reachy Mini move."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_log_level</span><span class="p">(</span><span class="n">sic_logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">load_env</span><span class="p">(</span><span class="s2">"conf/.env"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setup</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">setup</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Start the robot. This is a simulation."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reachy</span> <span class="o">=</span> <span class="n">ReachyMiniDevice</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"sim"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">look_around</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"The application stopped because of an error: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">error</span><span class="p">))</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">shutdown</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">look_around</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Look left, look right, and look ahead again."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reachy</span><span class="o">.</span><span class="n">motion</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">ReachyMiniHeadRequest</span><span class="p">(</span><span class="n">yaw</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reachy</span><span class="o">.</span><span class="n">motion</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">ReachyMiniHeadRequest</span><span class="p">(</span><span class="n">yaw</span><span class="o">=-</span><span class="mi">30</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reachy</span><span class="o">.</span><span class="n">motion</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">ReachyMiniHeadRequest</span><span class="p">(</span><span class="n">yaw</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">RobotApp</span><span class="p">()</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Start Redis, as in <a class="reference internal" href="1_installation.html"><span class="doc">1: Installation</span></a>. Open a second terminal, activate the environment, and start the application:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>robot.py
+</pre></div>
+</div>
+<p><strong>What you should see:</strong> the start can take up to two minutes. Then a window opens with the simulated robot.
+It wakes up, looks to its left and right, and the application stops.</p>
+<p>Messages such as <code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">Reachy</span> <span class="pre">Mini</span> <span class="pre">Audio</span> <span class="pre">Sink</span> <span class="pre">card</span> <span class="pre">found</span></code> are not a problem in the simulation. It uses the speakers of your
+computer.</p>
+</section>
+<section id="how-it-works">
+<h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ReachyMiniDevice</span></code> stands for the robot, like <code class="docutils literal notranslate"><span class="pre">Desktop</span></code> stands for your computer. With <code class="docutils literal notranslate"><span class="pre">mode=&quot;sim&quot;</span></code>, SIC starts a
+simulation.</p></li>
+<li><p>Each movement is a <em>request</em>. The application waits until the movement is finished, and then does the next one.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">yaw</span></code> is how far the head turns, in degrees. A positive number is to the left of the robot. <code class="docutils literal notranslate"><span class="pre">pitch</span></code> lets it look down or
+up, and <code class="docutils literal notranslate"><span class="pre">roll</span></code> tilts the head.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">duration</span></code> is how many seconds the movement takes. A larger number is slower.</p></li>
+<li><p>The robot also makes small movements by itself, as if it breathes.</p></li>
+</ul>
+</section>
+<section id="step-3-play-an-emotion">
+<h2>Step 3: play an emotion<a class="headerlink" href="#step-3-play-an-emotion" title="Link to this heading"></a></h2>
+<p>The Reachy Mini has more than 80 emotions and some dances. Add this line below <code class="docutils literal notranslate"><span class="pre">self.look_around()</span></code> in <code class="docutils literal notranslate"><span class="pre">run()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">reachy</span><span class="o">.</span><span class="n">motion</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">ReachyMiniAnimationRequest</span><span class="p">(</span><span class="s2">"cheerful1"</span><span class="p">))</span>
+</pre></div>
+</div>
+<p><strong>What you should see:</strong> the robot looks around, and then moves cheerfully and makes a sound. The first time, it downloads the
+emotions from the internet.</p>
+<p>Other names are <code class="docutils literal notranslate"><span class="pre">&quot;sad1&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;surprised1&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;dances/simple_nod&quot;</span></code>.
+<a class="reference external" href="https://github.com/Social-AI-VU/sic-demos/blob/main/demos/reachy_mini/demo_reachy_mini_animations.py">demo_reachy_mini_animations.py</a>
+shows how to get all names.</p>
+</section>
+<section id="step-4-see-what-the-robot-sees">
+<h2>Step 4: see what the robot sees<a class="headerlink" href="#step-4-see-what-the-robot-sees" title="Link to this heading"></a></h2>
+<p>Now you show the camera of the robot, and move its head with keys. First, add these lines at the top of the file:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">queue</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_reachy_mini.reachy_mini_camera</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReachyMiniCameraConf</span>
+</pre></div>
+</div>
+<p>Second, replace the line with <code class="docutils literal notranslate"><span class="pre">ReachyMiniDevice(mode=&quot;sim&quot;)</span></code> in <code class="docutils literal notranslate"><span class="pre">setup()</span></code> by these lines:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">images</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="c1"># flip_rgb=False gives the order of colours that the window of OpenCV expects</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">reachy</span> <span class="o">=</span> <span class="n">ReachyMiniDevice</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"sim"</span><span class="p">,</span> <span class="n">camera_conf</span><span class="o">=</span><span class="n">ReachyMiniCameraConf</span><span class="p">(</span><span class="n">flip_rgb</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">reachy</span><span class="o">.</span><span class="n">camera</span><span class="o">.</span><span class="n">register_callback</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">on_image</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Third, add these two functions above <code class="docutils literal notranslate"><span class="pre">look_around()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">on_image</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""SIC calls this for every new image."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">images</span><span class="o">.</span><span class="n">full</span><span class="p">():</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">images</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">image</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">show_camera</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Show the camera, and turn the head with the keys l (left), r (right) and m (middle)."""</span>
+    <span class="n">directions</span> <span class="o">=</span> <span class="p">{</span><span class="nb">ord</span><span class="p">(</span><span class="s2">"l"</span><span class="p">):</span> <span class="mi">30</span><span class="p">,</span> <span class="nb">ord</span><span class="p">(</span><span class="s2">"r"</span><span class="p">):</span> <span class="o">-</span><span class="mi">30</span><span class="p">,</span> <span class="nb">ord</span><span class="p">(</span><span class="s2">"m"</span><span class="p">):</span> <span class="mi">0</span><span class="p">}</span>
+    <span class="k">while</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">shutdown_event</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">image</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">images</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">queue</span><span class="o">.</span><span class="n">Empty</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">cv2</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="s2">"What the robot sees"</span><span class="p">,</span> <span class="n">image</span><span class="p">)</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">waitKey</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="nb">ord</span><span class="p">(</span><span class="s2">"q"</span><span class="p">):</span>
+            <span class="k">break</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">directions</span><span class="p">:</span>
+            <span class="n">request</span> <span class="o">=</span> <span class="n">ReachyMiniHeadRequest</span><span class="p">(</span><span class="n">yaw</span><span class="o">=</span><span class="n">directions</span><span class="p">[</span><span class="n">key</span><span class="p">],</span> <span class="n">duration</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">reachy</span><span class="o">.</span><span class="n">motion</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">block</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">cv2</span><span class="o">.</span><span class="n">destroyAllWindows</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Last, add this line in <code class="docutils literal notranslate"><span class="pre">run()</span></code>, below the line with the emotion:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">show_camera</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>What you should see:</strong> after the emotion, a second window opens with the view of the robot. The simulated robot stands in an
+empty room, so you only see a floor with squares. Click on that window, and press <code class="docutils literal notranslate"><span class="pre">l</span></code>, <code class="docutils literal notranslate"><span class="pre">r</span></code> and <code class="docutils literal notranslate"><span class="pre">m</span></code> to turn the head. Press <code class="docutils literal notranslate"><span class="pre">q</span></code>
+to stop.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">block=False</span></code>, the application does not wait for the movement. Without it, the image would stand still while the head
+turns.</p>
+</section>
+<section id="step-5-let-it-speak">
+<h2>Step 5: let it speak<a class="headerlink" href="#step-5-let-it-speak" title="Link to this heading"></a></h2>
+<p>The Reachy Mini has speakers, but no voice of its own. You use the voice of Google from <a class="reference internal" href="listen_and_speak.html"><span class="doc">4: Listen and Speak</span></a>. Add these
+lines at the top of the file:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">AudioRequest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.services.google_tts.google_tts</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">GetSpeechRequest</span><span class="p">,</span>
+    <span class="n">Text2Speech</span><span class="p">,</span>
+    <span class="n">Text2SpeechConf</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>Add these lines at the end of <code class="docutils literal notranslate"><span class="pre">setup()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">key_file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"conf"</span> <span class="o">/</span> <span class="s2">"google"</span> <span class="o">/</span> <span class="s2">"google-key.json"</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">voice</span> <span class="o">=</span> <span class="n">Text2Speech</span><span class="p">(</span>
+    <span class="n">conf</span><span class="o">=</span><span class="n">Text2SpeechConf</span><span class="p">(</span>
+        <span class="n">keyfile_json</span><span class="o">=</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">key_file</span><span class="o">.</span><span class="n">read_text</span><span class="p">()),</span>
+        <span class="n">voice_name</span><span class="o">=</span><span class="s2">"en-US-Standard-C"</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>Add a function above <code class="docutils literal notranslate"><span class="pre">look_around()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">say</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Say a text with the speakers of the robot, and wait until it is finished."""</span>
+    <span class="n">speech</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">voice</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">GetSpeechRequest</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">reachy</span><span class="o">.</span><span class="n">speakers</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">AudioRequest</span><span class="p">(</span><span class="n">speech</span><span class="o">.</span><span class="n">waveform</span><span class="p">,</span> <span class="n">speech</span><span class="o">.</span><span class="n">sample_rate</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Then use it in <code class="docutils literal notranslate"><span class="pre">run()</span></code>, above <code class="docutils literal notranslate"><span class="pre">self.look_around()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">say</span><span class="p">(</span><span class="s2">"Hello, I am Reachy Mini."</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Start <code class="docutils literal notranslate"><span class="pre">run-google-tts</span></code> in its own terminal, and start <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">robot.py</span></code> again.</p>
+<p><strong>What you should hear:</strong> the robot says hello, and moves its head while it speaks. In the simulation, the sound comes from
+your computer.</p>
+</section>
+<section id="step-6-use-a-real-robot">
+<h2>Step 6: use a real robot<a class="headerlink" href="#step-6-use-a-real-robot" title="Link to this heading"></a></h2>
+<p>There are two kinds of Reachy Mini. Change only the part <code class="docutils literal notranslate"><span class="pre">mode=&quot;sim&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">setup()</span></code>:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p><strong>Robot</strong></p></th>
+<th class="head"><p><strong>Replace mode=”sim” by</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Reachy Mini, with a battery and wifi</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mode=&quot;wireless&quot;,</span> <span class="pre">robot_ip=&quot;192.168.0.10&quot;</span></code>, with the IP address of your robot</p></td>
+</tr>
+<tr class="row-odd"><td><p>Reachy Mini Lite, with a USB cable</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mode=&quot;local&quot;</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Also let the robot go to its rest position at the end. Add this line in <code class="docutils literal notranslate"><span class="pre">run()</span></code>, below <code class="docutils literal notranslate"><span class="pre">self.show_camera()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">reachy</span><span class="o">.</span><span class="n">rest</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Then prepare the robot:</p>
+<ol class="arabic simple">
+<li><p>Put it on a table, with free space around its head and antennas.</p></li>
+<li><p>Turn it on. <a class="reference internal" href="../getting_started/getting_started_reachymini.html"><span class="doc">Getting started with the Reachy Mini</span></a> shows how, and where you find the IP address.</p></li>
+<li><p>For a robot with wifi, connect your computer to the same network as the robot.</p></li>
+</ol>
+<p>Start <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">robot.py</span></code> again. The robot now does what you saw in the simulation. You do not have to change the settings of
+Redis, because all parts of SIC run on your computer.</p>
+</section>
+<section id="save-your-work-on-github">
+<h2>Save your work on GitHub<a class="headerlink" href="#save-your-work-on-github" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>add<span class="w"> </span>robot.py<span class="w"> </span>requirements.txt
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Move a Reachy Mini"</span>
+git<span class="w"> </span>push
+</pre></div>
+</div>
+</section>
+<section id="try-it-yourself">
+<h2>Try it yourself<a class="headerlink" href="#try-it-yourself" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Move the antennas with <code class="docutils literal notranslate"><span class="pre">ReachyMiniAntennaRequest</span></code>.</p></li>
+<li><p>Give each emotion that you like its own key.</p></li>
+<li><p>Let the robot find faces: use <code class="docutils literal notranslate"><span class="pre">self.reachy.camera</span></code> as the <code class="docutils literal notranslate"><span class="pre">input_source</span></code> of <a class="reference internal" href="2_service.html"><span class="doc">the face detection service</span></a>.</p></li>
+<li><p>Have a conversation with the robot. Take <code class="docutils literal notranslate"><span class="pre">talk.py</span></code> from <a class="reference internal" href="language_model.html"><span class="doc">5: Talk with a Language Model</span></a>, and use <code class="docutils literal notranslate"><span class="pre">self.reachy.mic</span></code> and
+<code class="docutils literal notranslate"><span class="pre">self.reachy.speakers</span></code> instead of those of <code class="docutils literal notranslate"><span class="pre">self.desktop</span></code>.</p></li>
+<li><p>Interrupt the robot while it speaks. The end of <a class="reference internal" href="listen_and_speak.html"><span class="doc">4: Listen and Speak</span></a> shows how to stream and stop audio. Use
+<code class="docutils literal notranslate"><span class="pre">self.reachy.speakers</span></code> there too.</p></li>
+</ul>
+</section>
+<section id="if-it-does-not-work">
+<h2>If it does not work<a class="headerlink" href="#if-it-does-not-work" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">Reachy</span> <span class="pre">Mini</span> <span class="pre">daemon</span> <span class="pre">was</span> <span class="pre">not</span> <span class="pre">ready</span></code>: start the application again. The first start is the slowest. The page
+<a class="reference internal" href="../getting_started/getting_started_reachymini.html"><span class="doc">Getting started with the Reachy Mini</span></a> shows how to wait longer.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">Reachy</span> <span class="pre">Mini</span> <span class="pre">daemon</span> <span class="pre">stopped</span> <span class="pre">by</span> <span class="pre">itself</span></code>: close the Reachy Mini app, and other applications that use the robot.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reachy-mini-daemon</span> <span class="pre">not</span> <span class="pre">found</span> <span class="pre">on</span> <span class="pre">PATH</span></code>: activate the environment of your project in this terminal.</p></li>
+<li><p>The camera window stays away in the simulation: do not use <code class="docutils literal notranslate"><span class="pre">headless=True</span></code>. The simulation then has no camera.</p></li>
+<li><p>Nothing happens when you press a key: click on the window with the view of the robot first.</p></li>
+<li><p>The application cannot find the real robot: check the IP address and the network. Look whether the button on the robot is
+pushed in.</p></li>
+<li><p>For errors about Redis, see the end of <a class="reference internal" href="1_installation.html"><span class="doc">1: Installation</span></a>. For the voice, see the end of <a class="reference internal" href="listen_and_speak.html"><span class="doc">4: Listen and Speak</span></a>.</p></li>
+</ul>
+</section>
+<section id="what-to-do-next">
+<h2>What to do next<a class="headerlink" href="#what-to-do-next" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/Social-AI-VU/sic-demos/tree/main/demos/reachy_mini">More demos for the Reachy Mini</a> show listening, face
+detection and the lights in its eyes.</p></li>
+<li><p><a class="reference internal" href="../api/devices.html"><span class="doc">Devices</span></a> lists all parts of the robot that you can use.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="4_motion.html" class="btn btn-neutral float-left" title="7: Motion of the NAO" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="3_api_key.html" class="btn btn-neutral float-right" title="Extra: Using the Dialogflow Service" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

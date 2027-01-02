@@ -1,0 +1,615 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.devices.reachy_mini &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.devices.reachy_mini</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.devices.reachy_mini</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICComponentManager</span><span class="p">,</span> <span class="n">utils</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_reachy_mini.reachy_mini_camera</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ReachyMiniCamera</span><span class="p">,</span>
+    <span class="n">ReachyMiniCameraSensor</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_reachy_mini.reachy_mini_daemon</span><span class="w"> </span><span class="kn">import</span> <span class="n">wait_for_daemon</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_reachy_mini.reachy_mini_microphone</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ReachyMiniMicrophone</span><span class="p">,</span>
+    <span class="n">ReachyMiniMicrophoneSensor</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_reachy_mini.reachy_mini_speakers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ReachyMiniSpeakers</span><span class="p">,</span>
+    <span class="n">ReachyMiniSpeakersActuator</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_reachy_mini.reachy_mini_motion</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ReachyMiniMotion</span><span class="p">,</span>
+    <span class="n">ReachyMiniMotionActuator</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_reachy_mini.reachy_mini_imu</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ReachyMiniIMU</span><span class="p">,</span>
+    <span class="n">ReachyMiniIMUSensor</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_reachy_mini.reachy_mini_autonomous</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ReachyMiniAutonomous</span><span class="p">,</span>
+    <span class="n">ReachyMiniAutonomousActuator</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_reachy_mini.reachy_mini_eyes</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ReachyMiniEyes</span><span class="p">,</span>
+    <span class="n">ReachyMiniEyesActuator</span><span class="p">,</span>
+    <span class="n">ReachyMiniEyesConf</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.device</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICDeviceManager</span>
+
+<span class="n">reachy_mini_active</span> <span class="o">=</span> <span class="kc">False</span>
+
+
+<div class="viewcode-block" id="ReachyMiniDevice">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.reachy_mini.ReachyMiniDevice">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniDevice</span><span class="p">(</span><span class="n">SICDeviceManager</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Device manager for the Reachy Mini robot.</span>
+
+<span class="sd">    Runs all SIC components locally and connects to the Reachy Mini daemon</span>
+<span class="sd">    via the SDK over HTTP, following the same pattern as :class:`Desktop`.</span>
+
+<span class="sd">    For ``"local"``, ``"sim"``, and ``"mockup-sim"`` modes the daemon is</span>
+<span class="sd">    spawned automatically with its output silenced.  For ``"wireless"``</span>
+<span class="sd">    the daemon is already running on the robot.</span>
+
+<span class="sd">    The daemon can need more than a minute to start. The maximum is</span>
+<span class="sd">    ``DAEMON_START_TIMEOUT`` seconds. To wait longer, change it before you</span>
+<span class="sd">    create the device: ``ReachyMiniDevice.DAEMON_START_TIMEOUT = 300``.</span>
+
+<span class="sd">    :param mode: ``"local"`` (USB-connected Lite), ``"sim"`` (MuJoCo</span>
+<span class="sd">        simulation), ``"mockup-sim"`` (simulation without MuJoCo), or</span>
+<span class="sd">        ``"wireless"`` (robot on the network).</span>
+<span class="sd">    :type mode: str</span>
+<span class="sd">    :param headless: Run daemon without GUI (sim/mockup-sim only).</span>
+<span class="sd">    :type headless: bool</span>
+<span class="sd">    :param wake_up_on_start: Wake up the robot when the daemon starts.</span>
+<span class="sd">    :type wake_up_on_start: bool</span>
+<span class="sd">    :param robot_ip: IP or hostname of the robot (wireless only). If None,</span>
+<span class="sd">        the SDK falls back to ``reachy-mini.local``.</span>
+<span class="sd">    :type robot_ip: str or None</span>
+<span class="sd">    :param camera_conf: Configuration for the camera sensor.</span>
+<span class="sd">    :param mic_conf: Configuration for the microphone sensor.</span>
+<span class="sd">    :param speakers_conf: Configuration for the speaker actuator.</span>
+<span class="sd">    :param motion_conf: Configuration for the motion actuator.</span>
+<span class="sd">    :param imu_conf: Configuration for the IMU sensor (wireless only).</span>
+<span class="sd">    :param autonomous_conf: Configuration for the autonomous movements:</span>
+<span class="sd">        speaking movement and breathing (enabled by default) and head</span>
+<span class="sd">        tracking (disabled by default). Pass</span>
+<span class="sd">        ``ReachyMiniAutonomousConf(speaking_movement=False, breathing=False)``</span>
+<span class="sd">        to start without them.</span>
+<span class="sd">    :param eyes_conf: Configuration for the LED eyes (wireless only). The</span>
+<span class="sd">        eyes are controlled through ``eyes_server.py`` running on the robot;</span>
+<span class="sd">        by default the server is expected on ``robot_ip``.</span>
+<span class="sd">    """</span>
+
+    <span class="n">_MODE_TO_CONNECTION</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"sim"</span><span class="p">:</span> <span class="s2">"localhost_only"</span><span class="p">,</span>
+        <span class="s2">"mockup-sim"</span><span class="p">:</span> <span class="s2">"localhost_only"</span><span class="p">,</span>
+        <span class="s2">"local"</span><span class="p">:</span> <span class="s2">"localhost_only"</span><span class="p">,</span>
+        <span class="s2">"wireless"</span><span class="p">:</span> <span class="s2">"network"</span><span class="p">,</span>
+    <span class="p">}</span>
+
+    <span class="n">_SPAWN_MODES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"local"</span><span class="p">,</span> <span class="s2">"sim"</span><span class="p">,</span> <span class="s2">"mockup-sim"</span><span class="p">)</span>
+
+    <span class="c1">#: How many seconds to wait for a daemon that SIC starts itself.</span>
+    <span class="n">DAEMON_START_TIMEOUT</span> <span class="o">=</span> <span class="mi">120</span>
+
+    <span class="n">_mini_instance</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">_daemon_proc</span> <span class="o">=</span> <span class="kc">None</span>
+
+<div class="viewcode-block" id="ReachyMiniDevice.__init__">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.reachy_mini.ReachyMiniDevice.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"sim"</span><span class="p">,</span> <span class="n">headless</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">wake_up_on_start</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                 <span class="n">robot_ip</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                 <span class="n">camera_conf</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mic_conf</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">speakers_conf</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                 <span class="n">motion_conf</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">imu_conf</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">autonomous_conf</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                 <span class="n">eyes_conf</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniDevice</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">ip</span><span class="o">=</span><span class="s2">"127.0.0.1"</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">=</span> <span class="n">mode</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">robot_ip</span> <span class="o">=</span> <span class="n">robot_ip</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">manager</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="p">[</span><span class="n">ReachyMiniCamera</span><span class="p">]</span> <span class="o">=</span> <span class="n">camera_conf</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="p">[</span><span class="n">ReachyMiniMicrophone</span><span class="p">]</span> <span class="o">=</span> <span class="n">mic_conf</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="p">[</span><span class="n">ReachyMiniSpeakers</span><span class="p">]</span> <span class="o">=</span> <span class="n">speakers_conf</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="p">[</span><span class="n">ReachyMiniMotion</span><span class="p">]</span> <span class="o">=</span> <span class="n">motion_conf</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="p">[</span><span class="n">ReachyMiniIMU</span><span class="p">]</span> <span class="o">=</span> <span class="n">imu_conf</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="p">[</span><span class="n">ReachyMiniAutonomous</span><span class="p">]</span> <span class="o">=</span> <span class="n">autonomous_conf</span>
+
+        <span class="k">if</span> <span class="n">eyes_conf</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">eyes_conf</span> <span class="o">=</span> <span class="n">ReachyMiniEyesConf</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">eyes_conf</span><span class="o">.</span><span class="n">host</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">eyes_conf</span><span class="o">.</span><span class="n">host</span> <span class="o">=</span> <span class="n">robot_ip</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="p">[</span><span class="n">ReachyMiniEyes</span><span class="p">]</span> <span class="o">=</span> <span class="n">eyes_conf</span>
+
+        <span class="k">global</span> <span class="n">reachy_mini_active</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">reachy_mini_active</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_SPAWN_MODES</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_start_daemon</span><span class="p">(</span>
+                        <span class="n">sim</span><span class="o">=</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"sim"</span><span class="p">),</span>
+                        <span class="n">mockup_sim</span><span class="o">=</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"mockup-sim"</span><span class="p">),</span>
+                        <span class="n">headless</span><span class="o">=</span><span class="n">headless</span><span class="p">,</span>
+                        <span class="n">wake_up_on_start</span><span class="o">=</span><span class="n">wake_up_on_start</span><span class="p">,</span>
+                    <span class="p">)</span>
+                    <span class="n">wait_for_daemon</span><span class="p">(</span><span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_daemon_proc</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">DAEMON_START_TIMEOUT</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="p">)</span>
+
+                <span class="bp">self</span><span class="o">.</span><span class="n">_connect_sdk</span><span class="p">()</span>
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                <span class="c1"># Do not leave a daemon running that nobody uses</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">stop_device</span><span class="p">()</span>
+                <span class="k">raise</span>
+
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"wireless"</span> <span class="ow">and</span> <span class="n">wake_up_on_start</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">wake_up</span><span class="p">()</span>
+
+            <span class="c1"># Build component list; IMU and eyes only for wireless</span>
+            <span class="n">components</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">ReachyMiniCameraSensor</span><span class="p">,</span>
+                <span class="n">ReachyMiniMicrophoneSensor</span><span class="p">,</span>
+                <span class="n">ReachyMiniSpeakersActuator</span><span class="p">,</span>
+                <span class="n">ReachyMiniMotionActuator</span><span class="p">,</span>
+                <span class="n">ReachyMiniAutonomousActuator</span><span class="p">,</span>
+            <span class="p">]</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"wireless"</span><span class="p">:</span>
+                <span class="n">components</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ReachyMiniIMUSensor</span><span class="p">)</span>
+                <span class="n">components</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ReachyMiniEyesActuator</span><span class="p">)</span>
+
+            <span class="c1"># SICApplication stops this manager with stop_device(). Hosted, so that the manager</span>
+            <span class="c1"># does not stop earlier by itself and does not end the process.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">manager</span> <span class="o">=</span> <span class="n">SICComponentManager</span><span class="p">(</span>
+                <span class="n">components</span><span class="p">,</span>
+                <span class="n">client_id</span><span class="o">=</span><span class="n">utils</span><span class="o">.</span><span class="n">get_ip_adress</span><span class="p">(),</span>
+                <span class="n">auto_serve</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                <span class="n">component_group</span><span class="o">=</span><span class="s2">"ReachyMini"</span><span class="p">,</span>
+                <span class="n">hosted</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="p">)</span>
+
+            <span class="c1"># SICApplication only has a weak reference to the device. The use of self in this thread keeps the</span>
+            <span class="c1"># device alive, so that it is also stopped when the program no longer uses it.</span>
+            <span class="k">def</span><span class="w"> </span><span class="nf">managed_serve</span><span class="p">():</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">manager</span><span class="o">.</span><span class="n">serve</span><span class="p">()</span>
+                <span class="k">finally</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">manager</span><span class="o">.</span><span class="n">stop_component_manager</span><span class="p">()</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span>
+                <span class="n">target</span><span class="o">=</span><span class="n">managed_serve</span><span class="p">,</span>
+                <span class="n">name</span><span class="o">=</span><span class="s2">"ReachyMiniComponentManager-singleton"</span><span class="p">,</span>
+                <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+
+            <span class="n">reachy_mini_active</span> <span class="o">=</span> <span class="kc">True</span>
+
+            <span class="c1"># Start the autonomous movements right away so the robot comes</span>
+            <span class="c1"># alive without the user having to touch reachy.autonomous.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">autonomous</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniDevice._start_daemon">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.reachy_mini.ReachyMiniDevice._start_daemon">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_start_daemon</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sim</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">mockup_sim</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">headless</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                      <span class="n">wake_up_on_start</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Spawn the reachy-mini daemon with its output silenced."""</span>
+        <span class="k">if</span> <span class="n">sim</span> <span class="ow">and</span> <span class="n">sys</span><span class="o">.</span><span class="n">platform</span> <span class="o">==</span> <span class="s2">"darwin"</span><span class="p">:</span>
+            <span class="n">mjpython</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">"mjpython"</span><span class="p">)</span>
+            <span class="n">daemon_bin</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">"reachy-mini-daemon"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">mjpython</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                    <span class="s2">"mjpython not found on PATH. "</span>
+                    <span class="s2">"MuJoCo simulation on macOS requires mjpython: pip install mujoco"</span>
+                <span class="p">)</span>
+            <span class="k">if</span> <span class="n">daemon_bin</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                    <span class="s2">"reachy-mini-daemon not found on PATH. "</span>
+                    <span class="s2">"Install the reachy-mini package: pip install 'reachy-mini&gt;=1.9.0'"</span>
+                <span class="p">)</span>
+            <span class="n">cmd</span> <span class="o">=</span> <span class="p">[</span><span class="n">mjpython</span><span class="p">,</span> <span class="n">daemon_bin</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">daemon_bin</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">"reachy-mini-daemon"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">daemon_bin</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                    <span class="s2">"reachy-mini-daemon not found on PATH. "</span>
+                    <span class="s2">"Install the reachy-mini package: pip install 'reachy-mini&gt;=1.9.0'"</span>
+                <span class="p">)</span>
+            <span class="n">cmd</span> <span class="o">=</span> <span class="p">[</span><span class="n">daemon_bin</span><span class="p">]</span>
+
+        <span class="c1"># Silence GStreamer WebRTC signalling logs in the daemon subprocess</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"RUST_LOG"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"error,gst_plugin_webrtc_signalling=off"</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"WEBRTCSINK_SIGNALLING_SERVER_LOG"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"error"</span>
+
+        <span class="n">cmd</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="s2">"--log-level"</span><span class="p">,</span> <span class="s2">"CRITICAL"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">sim</span><span class="p">:</span>
+            <span class="n">cmd</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"--sim"</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">mockup_sim</span><span class="p">:</span>
+            <span class="n">cmd</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"--mockup-sim"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">headless</span><span class="p">:</span>
+            <span class="n">cmd</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"--headless"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">wake_up_on_start</span><span class="p">:</span>
+            <span class="n">cmd</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"--no-wake-up-on-start"</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Starting Reachy Mini daemon: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">cmd</span><span class="p">)))</span>
+        <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_daemon_proc</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">Popen</span><span class="p">(</span>
+            <span class="n">cmd</span><span class="p">,</span>
+            <span class="n">stdout</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">,</span>
+            <span class="n">stderr</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">,</span>
+            <span class="n">start_new_session</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniDevice._patch_mujoco_set_resolution">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.reachy_mini.ReachyMiniDevice._patch_mujoco_set_resolution">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_patch_mujoco_set_resolution</span><span class="p">():</span>
+<span class="w">        </span><span class="sd">"""Patch CameraBase.set_resolution to allow MuJoCo sim cameras.</span>
+
+<span class="sd">        The SDK unconditionally calls set_resolution() during camera init,</span>
+<span class="sd">        but raises RuntimeError for MujocoCameraSpecs. This is an SDK bug:</span>
+<span class="sd">        the guard blocks initialization, not just runtime changes. The</span>
+<span class="sd">        patch bypasses the guard for MuJoCo only; all other cameras</span>
+<span class="sd">        delegate to the original method.</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">reachy_mini.media.camera_base</span><span class="w"> </span><span class="kn">import</span> <span class="n">CameraBase</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">reachy_mini.media.camera_constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">MujocoCameraSpecs</span>
+
+        <span class="n">original</span> <span class="o">=</span> <span class="n">CameraBase</span><span class="o">.</span><span class="n">set_resolution</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">patched_set_resolution</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">resolution</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">camera_specs</span><span class="p">,</span> <span class="n">MujocoCameraSpecs</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_resolution</span> <span class="o">=</span> <span class="n">resolution</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_apply_resolution</span><span class="p">(</span><span class="n">resolution</span><span class="p">)</span>
+                <span class="k">return</span>
+            <span class="n">original</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">resolution</span><span class="p">)</span>
+
+        <span class="n">CameraBase</span><span class="o">.</span><span class="n">set_resolution</span> <span class="o">=</span> <span class="n">patched_set_resolution</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniDevice._patch_glib_mainloop_context">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.reachy_mini.ReachyMiniDevice._patch_glib_mainloop_context">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_patch_glib_mainloop_context</span><span class="p">():</span>
+<span class="w">        </span><span class="sd">"""Patch GLib.MainLoop to use the thread-default context.</span>
+
+<span class="sd">        The SDK's GStreamer camera and audio classes create GLib.MainLoop()</span>
+<span class="sd">        with no context, which claims the global default GLib main context.</span>
+<span class="sd">        When run in background threads, this conflicts with OpenCV's Qt</span>
+<span class="sd">        backend which also needs the default context for cv2.imshow().</span>
+
+<span class="sd">        This patches MainLoop.__new__ so that a bare MainLoop() picks up</span>
+<span class="sd">        the thread-default context instead of the global default. Combined</span>
+<span class="sd">        with pushing a custom context as thread-default during the SDK</span>
+<span class="sd">        constructor, all GStreamer loops and bus watches share a private</span>
+<span class="sd">        context, leaving the global default free for Qt/OpenCV.</span>
+<span class="sd">        """</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">gi</span>
+        <span class="n">gi</span><span class="o">.</span><span class="n">require_version</span><span class="p">(</span><span class="s2">"GLib"</span><span class="p">,</span> <span class="s2">"2.0"</span><span class="p">)</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">gi.repository</span><span class="w"> </span><span class="kn">import</span> <span class="n">GLib</span>
+
+        <span class="n">_original_new</span> <span class="o">=</span> <span class="n">GLib</span><span class="o">.</span><span class="n">MainLoop</span><span class="o">.</span><span class="fm">__new__</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">_patched_new</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">context</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">context</span> <span class="o">=</span> <span class="n">GLib</span><span class="o">.</span><span class="n">MainContext</span><span class="o">.</span><span class="n">get_thread_default</span><span class="p">()</span>
+            <span class="k">return</span> <span class="n">_original_new</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="n">context</span><span class="p">)</span>
+
+        <span class="n">GLib</span><span class="o">.</span><span class="n">MainLoop</span><span class="o">.</span><span class="fm">__new__</span> <span class="o">=</span> <span class="n">_patched_new</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniDevice._create_sdk_instance">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.reachy_mini.ReachyMiniDevice._create_sdk_instance">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_create_sdk_instance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">connection_mode</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Create a ReachyMini instance with GStreamer on a private context.</span>
+
+<span class="sd">        Pushes a dedicated GLib.MainContext as the thread-default so that</span>
+<span class="sd">        all GLib.MainLoop and bus.add_watch calls inside the SDK constructor</span>
+<span class="sd">        attach to it instead of the global default context.</span>
+<span class="sd">        """</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">gi</span>
+        <span class="n">gi</span><span class="o">.</span><span class="n">require_version</span><span class="p">(</span><span class="s2">"GLib"</span><span class="p">,</span> <span class="s2">"2.0"</span><span class="p">)</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">gi.repository</span><span class="w"> </span><span class="kn">import</span> <span class="n">GLib</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">reachy_mini</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReachyMini</span>
+
+        <span class="n">kwargs</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
+            <span class="n">connection_mode</span><span class="o">=</span><span class="n">connection_mode</span><span class="p">,</span>
+            <span class="n">spawn_daemon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="n">log_level</span><span class="o">=</span><span class="s2">"ERROR"</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"wireless"</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">robot_ip</span><span class="p">:</span>
+            <span class="n">kwargs</span><span class="p">[</span><span class="s2">"host"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">robot_ip</span>
+
+        <span class="n">ctx</span> <span class="o">=</span> <span class="n">GLib</span><span class="o">.</span><span class="n">MainContext</span><span class="o">.</span><span class="n">new</span><span class="p">()</span>
+        <span class="n">ctx</span><span class="o">.</span><span class="n">push_thread_default</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">ReachyMini</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="n">ctx</span><span class="o">.</span><span class="n">pop_thread_default</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniDevice._connect_sdk">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.reachy_mini.ReachyMiniDevice._connect_sdk">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_connect_sdk</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Create the shared ReachyMini SDK connection.</span>
+
+<span class="sd">        A daemon that SIC started is already running here. Retries a few</span>
+<span class="sd">        times, because it can still be busy right after its start.</span>
+<span class="sd">        If media init fails due to the MuJoCo set_resolution SDK bug,</span>
+<span class="sd">        patches the SDK and retries.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_patch_glib_mainloop_context</span><span class="p">()</span>
+
+        <span class="n">connection_mode</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_MODE_TO_CONNECTION</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="p">,</span> <span class="s2">"auto"</span><span class="p">)</span>
+        <span class="n">max_attempts</span> <span class="o">=</span> <span class="mi">3</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_SPAWN_MODES</span> <span class="k">else</span> <span class="mi">1</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Connecting to Reachy Mini SDK (mode=</span><span class="si">{}</span><span class="s2">, connection_mode=</span><span class="si">{}</span><span class="s2">, host=</span><span class="si">{}</span><span class="s2">)"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="p">,</span> <span class="n">connection_mode</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">robot_ip</span> <span class="ow">or</span> <span class="s2">"reachy-mini.local"</span><span class="p">))</span>
+
+        <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_attempts</span><span class="p">):</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_mini_instance</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_sdk_instance</span><span class="p">(</span><span class="n">connection_mode</span><span class="p">)</span>
+                <span class="k">return</span>
+            <span class="k">except</span> <span class="ne">ConnectionError</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">attempt</span> <span class="o">&lt;</span> <span class="n">max_attempts</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Daemon not ready, retrying (</span><span class="si">{}</span><span class="s2">/</span><span class="si">{}</span><span class="s2">)..."</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                        <span class="n">attempt</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">max_attempts</span><span class="p">))</span>
+                    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Failed to connect to Reachy Mini daemon after </span><span class="si">{}</span><span class="s2"> attempts"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                        <span class="n">max_attempts</span><span class="p">))</span>
+                    <span class="k">raise</span>
+            <span class="k">except</span> <span class="ne">RuntimeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="k">if</span> <span class="s2">"Mujoco simulated camera"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">):</span>
+                    <span class="k">raise</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                    <span class="s2">"MuJoCo camera set_resolution SDK bug hit; applying workaround"</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_patch_mujoco_set_resolution</span><span class="p">()</span>
+                <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_mini_instance</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_sdk_instance</span><span class="p">(</span><span class="n">connection_mode</span><span class="p">)</span>
+                <span class="k">return</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniDevice.wake_up">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.reachy_mini.ReachyMiniDevice.wake_up">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">wake_up</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Enable the motors and play the wake-up motion."""</span>
+        <span class="k">if</span> <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_mini_instance</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Reachy Mini SDK is not connected"</span><span class="p">)</span>
+        <span class="n">autonomous</span> <span class="o">=</span> <span class="n">ReachyMiniAutonomousActuator</span><span class="o">.</span><span class="n">get_instance</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">autonomous</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_mini_instance</span><span class="o">.</span><span class="n">enable_motors</span><span class="p">()</span>
+            <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_mini_instance</span><span class="o">.</span><span class="n">wake_up</span><span class="p">()</span>
+            <span class="k">return</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">reachy_mini.reachy_mini</span><span class="w"> </span><span class="kn">import</span> <span class="n">INIT_ANTENNAS_JOINT_POSITIONS</span><span class="p">,</span> <span class="n">INIT_HEAD_POSE</span>
+
+        <span class="c1"># The wake-up motion ends in the neutral pose</span>
+        <span class="k">with</span> <span class="n">autonomous</span><span class="o">.</span><span class="n">paused</span><span class="p">(</span><span class="n">head</span><span class="o">=</span><span class="n">INIT_HEAD_POSE</span><span class="p">,</span> <span class="n">antennas</span><span class="o">=</span><span class="n">INIT_ANTENNAS_JOINT_POSITIONS</span><span class="p">):</span>
+            <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_mini_instance</span><span class="o">.</span><span class="n">enable_motors</span><span class="p">()</span>
+            <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_mini_instance</span><span class="o">.</span><span class="n">wake_up</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniDevice.rest">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.reachy_mini.ReachyMiniDevice.rest">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">rest</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">disable_motors</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Play the go-to-sleep motion and optionally disable the motors.</span>
+
+<span class="sd">        Counterpart of :meth:`wake_up`, similar to NAOqi's rest.</span>
+
+<span class="sd">        :param disable_motors: Disable the motors once the robot is in its sleep pose.</span>
+<span class="sd">        :type disable_motors: bool</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_mini_instance</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Reachy Mini SDK is not connected"</span><span class="p">)</span>
+        <span class="n">mini</span> <span class="o">=</span> <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_mini_instance</span>
+        <span class="n">autonomous</span> <span class="o">=</span> <span class="n">ReachyMiniAutonomousActuator</span><span class="o">.</span><span class="n">get_instance</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">autonomous</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">mini</span><span class="o">.</span><span class="n">goto_sleep</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">disable_motors</span><span class="p">:</span>
+                <span class="n">mini</span><span class="o">.</span><span class="n">disable_motors</span><span class="p">()</span>
+            <span class="k">return</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">reachy_mini.reachy_mini</span><span class="w"> </span><span class="kn">import</span> <span class="n">SLEEP_ANTENNAS_JOINT_POSITIONS</span><span class="p">,</span> <span class="n">SLEEP_HEAD_POSE</span>
+
+        <span class="c1"># The sleep motion ends in the sleep pose; breathing waits for a wake-up</span>
+        <span class="k">with</span> <span class="n">autonomous</span><span class="o">.</span><span class="n">paused</span><span class="p">(</span><span class="n">head</span><span class="o">=</span><span class="n">SLEEP_HEAD_POSE</span><span class="p">,</span> <span class="n">antennas</span><span class="o">=</span><span class="n">SLEEP_ANTENNAS_JOINT_POSITIONS</span><span class="p">,</span>
+                               <span class="n">asleep</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+            <span class="n">mini</span><span class="o">.</span><span class="n">goto_sleep</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">disable_motors</span><span class="p">:</span>
+                <span class="n">mini</span><span class="o">.</span><span class="n">disable_motors</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniDevice.stop_device">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.reachy_mini.ReachyMiniDevice.stop_device">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop_device</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Stop the Reachy Mini device and all its components."""</span>
+        <span class="k">global</span> <span class="n">reachy_mini_active</span>
+
+        <span class="c1"># The connection and the daemon belong to the device that has the running manager. Without a running manager,</span>
+        <span class="c1"># the start failed and they must still be closed.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stop_hosted_manager</span><span class="p">()</span> <span class="ow">and</span> <span class="n">reachy_mini_active</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="k">if</span> <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_mini_instance</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Closing Reachy Mini SDK connection"</span><span class="p">)</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_mini_instance</span><span class="o">.</span><span class="fm">__exit__</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                <span class="k">pass</span>
+            <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_mini_instance</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="k">if</span> <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_daemon_proc</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Stopping Reachy Mini daemon"</span><span class="p">)</span>
+            <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_daemon_proc</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_daemon_proc</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+            <span class="k">except</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">TimeoutExpired</span><span class="p">:</span>
+                <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_daemon_proc</span><span class="o">.</span><span class="n">kill</span><span class="p">()</span>
+            <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_daemon_proc</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="n">reachy_mini_active</span> <span class="o">=</span> <span class="kc">False</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">camera</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_connector</span><span class="p">(</span><span class="n">ReachyMiniCamera</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">mic</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_connector</span><span class="p">(</span><span class="n">ReachyMiniMicrophone</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">speakers</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_connector</span><span class="p">(</span><span class="n">ReachyMiniSpeakers</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">motion</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_connector</span><span class="p">(</span><span class="n">ReachyMiniMotion</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">imu</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_connector</span><span class="p">(</span><span class="n">ReachyMiniIMU</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">autonomous</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_connector</span><span class="p">(</span><span class="n">ReachyMiniAutonomous</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">eyes</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">!=</span> <span class="s2">"wireless"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"The LED eyes are only available in wireless mode"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_connector</span><span class="p">(</span><span class="n">ReachyMiniEyes</span><span class="p">)</span></div>
+
+
+
+<span class="n">reachy_mini_component_list</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">ReachyMiniCameraSensor</span><span class="p">,</span>
+    <span class="n">ReachyMiniMicrophoneSensor</span><span class="p">,</span>
+    <span class="n">ReachyMiniSpeakersActuator</span><span class="p">,</span>
+    <span class="n">ReachyMiniMotionActuator</span><span class="p">,</span>
+    <span class="n">ReachyMiniIMUSensor</span><span class="p">,</span>
+    <span class="n">ReachyMiniAutonomousActuator</span><span class="p">,</span>
+    <span class="n">ReachyMiniEyesActuator</span><span class="p">,</span>
+<span class="p">]</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">SICComponentManager</span><span class="p">(</span><span class="n">reachy_mini_component_list</span><span class="p">,</span> <span class="n">component_group</span><span class="o">=</span><span class="s2">"ReachyMini"</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

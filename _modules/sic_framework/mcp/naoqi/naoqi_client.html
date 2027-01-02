@@ -1,0 +1,274 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.mcp.naoqi.naoqi_client &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.mcp.naoqi.naoqi_client</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.mcp.naoqi.naoqi_client</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">MCP client helpers for robots that run NAOqi (NAO and Pepper).</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">mcp_client</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.mcp.mcp_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">McpRobotClientConfig</span>
+
+<span class="c1"># The microphones of NAO and Pepper are fixed at 16 kHz; must match GoogleSpeechToTextConf.sample_rate_hertz.</span>
+<span class="n">NAOQI_MIC_SAMPLE_RATE_HZ</span> <span class="o">=</span> <span class="mi">16000</span>
+
+
+<div class="viewcode-block" id="build_google_stt_conf">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_client.build_google_stt_conf">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_google_stt_conf</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">google_keyfile</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">language</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"en-US"</span><span class="p">,</span>
+    <span class="n">sample_rate_hertz</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">NAOQI_MIC_SAMPLE_RATE_HZ</span><span class="p">,</span>
+    <span class="n">interim_results</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">20.0</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Build a JSON-serializable Google STT config for the MCP server subprocess.</span>
+
+<span class="sd">    Passed via ``SIC_ROBOT_STT_CONF`` when spawning stdio MCP.</span>
+<span class="sd">    """</span>
+    <span class="c1"># Embed credentials in JSON so the subprocess never needs the client's filesystem path.</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">google_keyfile</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">keyfile_json</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"keyfile_json"</span><span class="p">:</span> <span class="n">keyfile_json</span><span class="p">,</span>
+        <span class="s2">"sample_rate_hertz"</span><span class="p">:</span> <span class="n">sample_rate_hertz</span><span class="p">,</span>
+        <span class="s2">"language"</span><span class="p">:</span> <span class="n">language</span><span class="p">,</span>
+        <span class="s2">"interim_results"</span><span class="p">:</span> <span class="n">interim_results</span><span class="p">,</span>
+        <span class="s2">"timeout"</span><span class="p">:</span> <span class="n">timeout</span><span class="p">,</span>
+    <span class="p">}</span></div>
+
+
+
+<div class="viewcode-block" id="mcp_session_log_dir">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_client.mcp_session_log_dir">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">mcp_session_log_dir</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">caller_file</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the default SIC log directory for MCP demo clients, and create it if needed.</span>
+<span class="sd">    """</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">caller_file</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span>
+    <span class="n">log_dir</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="s2">"logs"</span> <span class="o">/</span> <span class="s2">"mcp"</span>
+    <span class="n">log_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">log_dir</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="NaoqiMcpClient">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_client.NaoqiMcpClient">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NaoqiMcpClient</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The functions of :mod:`sic_framework.mcp.mcp_client`, with the settings of one robot filled in.</span>
+
+<span class="sd">    :param config: Settings of the robot.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="NaoqiMcpClient.__init__">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_client.NaoqiMcpClient.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">McpRobotClientConfig</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">config</span> <span class="o">=</span> <span class="n">config</span></div>
+
+
+<div class="viewcode-block" id="NaoqiMcpClient.resolve_robot_ip">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_client.NaoqiMcpClient.resolve_robot_ip">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">resolve_robot_ip</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">robot_ip</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return the given IP address, or the one in the environment. None if there is none."""</span>
+        <span class="k">return</span> <span class="n">mcp_client</span><span class="o">.</span><span class="n">resolve_robot_ip</span><span class="p">(</span>
+            <span class="n">robot_ip</span><span class="p">,</span> <span class="n">extra_ip_env_vars</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">extra_ip_env_vars</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NaoqiMcpClient.require_robot_ip">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_client.NaoqiMcpClient.require_robot_ip">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">require_robot_ip</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">robot_ip</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Like :meth:`resolve_robot_ip`, but raises an error if there is no IP address."""</span>
+        <span class="k">return</span> <span class="n">mcp_client</span><span class="o">.</span><span class="n">require_robot_ip</span><span class="p">(</span>
+            <span class="n">robot_ip</span><span class="p">,</span>
+            <span class="n">extra_ip_env_vars</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">extra_ip_env_vars</span><span class="p">,</span>
+            <span class="n">robot_display_name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">robot_display_name</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NaoqiMcpClient.mcp_sse_connection">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_client.NaoqiMcpClient.mcp_sse_connection">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">mcp_sse_connection</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Return the connection settings for a server that is already running."""</span>
+        <span class="k">return</span> <span class="n">mcp_client</span><span class="o">.</span><span class="n">mcp_sse_connection</span><span class="p">(</span>
+            <span class="n">server_name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">server_name</span><span class="p">,</span> <span class="n">url</span><span class="o">=</span><span class="n">url</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NaoqiMcpClient.mcp_stdio_connection">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_client.NaoqiMcpClient.mcp_stdio_connection">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">mcp_stdio_connection</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">robot_ip</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+        <span class="n">server_stub</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+        <span class="n">extra_server_args</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+        <span class="n">log_dir</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">stt_conf</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Return the connection settings to start the server as a subprocess."""</span>
+        <span class="k">return</span> <span class="n">mcp_client</span><span class="o">.</span><span class="n">mcp_stdio_connection</span><span class="p">(</span>
+            <span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">,</span>
+            <span class="n">robot_ip</span><span class="o">=</span><span class="n">robot_ip</span><span class="p">,</span>
+            <span class="n">server_stub</span><span class="o">=</span><span class="n">server_stub</span><span class="p">,</span>
+            <span class="n">extra_server_args</span><span class="o">=</span><span class="n">extra_server_args</span><span class="p">,</span>
+            <span class="n">log_dir</span><span class="o">=</span><span class="n">log_dir</span><span class="p">,</span>
+            <span class="n">stt_conf</span><span class="o">=</span><span class="n">stt_conf</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NaoqiMcpClient.print_mcp_sse_connection_help">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_client.NaoqiMcpClient.print_mcp_sse_connection_help">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">print_mcp_sse_connection_help</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">exc</span><span class="p">:</span> <span class="ne">BaseException</span><span class="p">,</span>
+        <span class="n">user_supplied_url</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+        <span class="n">extra_hint</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Explain in the terminal why the connection to a running server failed."""</span>
+        <span class="n">mcp_client</span><span class="o">.</span><span class="n">print_mcp_sse_connection_help</span><span class="p">(</span>
+            <span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">,</span>
+            <span class="n">url</span><span class="o">=</span><span class="n">url</span><span class="p">,</span>
+            <span class="n">exc</span><span class="o">=</span><span class="n">exc</span><span class="p">,</span>
+            <span class="n">user_supplied_url</span><span class="o">=</span><span class="n">user_supplied_url</span><span class="p">,</span>
+            <span class="n">extra_hint</span><span class="o">=</span><span class="n">extra_hint</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NaoqiMcpClient.print_mcp_stdio_spawn_help">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_client.NaoqiMcpClient.print_mcp_stdio_spawn_help">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">print_mcp_stdio_spawn_help</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">exc</span><span class="p">:</span> <span class="ne">BaseException</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">extra_lines</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Explain in the terminal why the server subprocess failed."""</span>
+        <span class="n">mcp_client</span><span class="o">.</span><span class="n">print_mcp_stdio_spawn_help</span><span class="p">(</span>
+            <span class="n">exc</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">,</span> <span class="n">extra_lines</span><span class="o">=</span><span class="n">extra_lines</span>
+        <span class="p">)</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

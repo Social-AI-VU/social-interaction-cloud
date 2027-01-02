@@ -1,0 +1,552 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.services.voice_detection.voice_detection &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.services.voice_detection.voice_detection</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.services.voice_detection.voice_detection</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Voice Detection service using Silero VAD (Voice Activity Detection).</span>
+
+<span class="sd">This service uses the Silero VAD model to detect whether human speech is present in audio streams.</span>
+<span class="sd">It continuously processes audio input and outputs messages when speech activity is detected or stops.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torchaudio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">silero_vad</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">collect_chunks</span><span class="p">,</span>
+    <span class="n">get_speech_timestamps</span><span class="p">,</span>
+    <span class="n">load_silero_vad</span><span class="p">,</span>
+    <span class="n">read_audio</span><span class="p">,</span>
+    <span class="n">save_audio</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICComponentManager</span><span class="p">,</span> <span class="n">SICConfMessage</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.commands</span><span class="w"> </span><span class="kn">import</span> <span class="n">service_command</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.service_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICService</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.connector</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICConnector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">AudioMessage</span><span class="p">,</span> <span class="n">SICMessage</span>
+
+
+<div class="viewcode-block" id="VoiceDetectionConf">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.voice_detection.voice_detection.VoiceDetectionConf">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">VoiceDetectionConf</span><span class="p">(</span><span class="n">SICConfMessage</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Configuration for the Voice Detection service.</span>
+
+<span class="sd">    :param threshold: Speech probability threshold (0.0 to 1.0). Higher values require more confidence.</span>
+<span class="sd">    :type threshold: float</span>
+<span class="sd">    :param sampling_rate: Expected audio sample rate in Hz. Should match input audio.</span>
+<span class="sd">    :type sampling_rate: int</span>
+<span class="sd">    :param min_speech_duration_ms: Minimum duration in milliseconds to consider speech as valid.</span>
+<span class="sd">    :type min_speech_duration_ms: float</span>
+<span class="sd">    :param min_silence_duration_ms: Minimum duration in milliseconds of silence before considering speech ended.</span>
+<span class="sd">    :type min_silence_duration_ms: float</span>
+<span class="sd">    :param speech_pad_ms: Amount of padding to add to speech segments in milliseconds.</span>
+<span class="sd">    :type speech_pad_ms: float</span>
+<span class="sd">    :param message_frequency: Number of times per second to output messages regardless of state change (0 = only on state change).</span>
+<span class="sd">    :type message_frequency: float</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="VoiceDetectionConf.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.voice_detection.voice_detection.VoiceDetectionConf.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">threshold</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
+        <span class="n">sampling_rate</span><span class="o">=</span><span class="mi">16000</span><span class="p">,</span>
+        <span class="n">min_speech_duration_ms</span><span class="o">=</span><span class="mi">250</span><span class="p">,</span>
+        <span class="n">min_silence_duration_ms</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+        <span class="n">speech_pad_ms</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+        <span class="n">message_frequency</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">SICConfMessage</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">threshold</span> <span class="o">=</span> <span class="n">threshold</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sampling_rate</span> <span class="o">=</span> <span class="n">sampling_rate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">min_speech_duration_ms</span> <span class="o">=</span> <span class="n">min_speech_duration_ms</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">min_silence_duration_ms</span> <span class="o">=</span> <span class="n">min_silence_duration_ms</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">speech_pad_ms</span> <span class="o">=</span> <span class="n">speech_pad_ms</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">message_frequency</span> <span class="o">=</span> <span class="n">message_frequency</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="VoiceDetectionMessage">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.voice_detection.voice_detection.VoiceDetectionMessage">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">VoiceDetectionMessage</span><span class="p">(</span><span class="n">SICMessage</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Message indicating whether speech is detected or not.</span>
+
+<span class="sd">    :param is_speaking: True if speech is currently detected, False otherwise.</span>
+<span class="sd">    :type is_speaking: bool</span>
+<span class="sd">    :param speech_proportion: The proportion of audio chunk that speech was detected in.</span>
+<span class="sd">    :type speech_proportion: float</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="VoiceDetectionMessage.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.voice_detection.voice_detection.VoiceDetectionMessage.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">is_speaking</span><span class="p">,</span> <span class="n">speech_proportion</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">is_speaking</span> <span class="o">=</span> <span class="n">is_speaking</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">speech_proportion</span> <span class="o">=</span> <span class="n">speech_proportion</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="VoiceDetectionComponent">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.voice_detection.voice_detection.VoiceDetectionComponent">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">VoiceDetectionComponent</span><span class="p">(</span><span class="n">SICService</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    SICService that detects voice activity in audio streams using Silero VAD.</span>
+<span class="sd">    """</span>
+
+    <span class="n">COMPONENT_STARTUP_TIMEOUT</span> <span class="o">=</span> <span class="mi">10</span>
+    <span class="c1"># Audio must be analysed in order and without gaps, also when it arrives in bursts.</span>
+    <span class="n">PROCESS_ALL_MESSAGES</span> <span class="o">=</span> <span class="kc">True</span>
+
+<div class="viewcode-block" id="VoiceDetectionComponent.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.voice_detection.voice_detection.VoiceDetectionComponent.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">VoiceDetectionComponent</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+        <span class="c1"># Configuration parameters (params are set by parent after super().__init__)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">threshold</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">threshold</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sampling_rate</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">sampling_rate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">min_speech_duration_ms</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">min_speech_duration_ms</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">min_silence_duration_ms</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">min_silence_duration_ms</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">speech_pad_ms</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">speech_pad_ms</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">message_frequency</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">message_frequency</span>
+
+        <span class="c1"># Load the Silero VAD ONNX model bundled with the silero-vad package. The TorchScript model</span>
+        <span class="c1"># needs torch.jit.load, which newer torch versions no longer provide.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Loading Silero VAD model..."</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">load_silero_vad</span><span class="p">(</span><span class="n">onnx</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="c1"># Get VAD functions</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">get_speech_timestamps</span> <span class="o">=</span> <span class="n">get_speech_timestamps</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">save_audio</span> <span class="o">=</span> <span class="n">save_audio</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">read_audio</span> <span class="o">=</span> <span class="n">read_audio</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">collect_chunks</span> <span class="o">=</span> <span class="n">collect_chunks</span>
+
+        <span class="c1"># Initialize audio buffer for processing (rolling window)</span>
+        <span class="c1"># Keep a buffer of recent audio for better detection</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">audio_buffer</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">buffer_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">buffer_duration_seconds</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># Keep 1 second of audio in buffer</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">max_buffer_samples</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sampling_rate</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">buffer_duration_seconds</span><span class="p">)</span>
+
+        <span class="c1"># Speech state tracking</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">current_speech_state</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># True if currently speaking</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">silence_start_time</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># When silence was first detected (while currently speaking)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">silence_confirmation_delay</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">min_silence_duration_ms</span> <span class="o">/</span> <span class="mf">1000.0</span>  <span class="c1"># Convert to seconds</span>
+        
+        <span class="c1"># Message frequency tracking</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">last_message_time</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># Time when last message was sent</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">message_interval</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">message_frequency</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">message_frequency</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span>
+
+        <span class="c1"># Minimum samples needed for processing (corresponds to window size)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">min_samples</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sampling_rate</span> <span class="o">*</span> <span class="mf">0.064</span><span class="p">)</span>  <span class="c1"># 64ms window</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Voice Detection Component initialized with Silero VAD"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="VoiceDetectionComponent.get_inputs">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.voice_detection.voice_detection.VoiceDetectionComponent.get_inputs">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_inputs</span><span class="p">():</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">AudioMessage</span><span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="VoiceDetectionComponent.get_output">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.voice_detection.voice_detection.VoiceDetectionComponent.get_output">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_output</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">VoiceDetectionMessage</span></div>
+
+
+<div class="viewcode-block" id="VoiceDetectionComponent.get_conf">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.voice_detection.voice_detection.VoiceDetectionComponent.get_conf">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_conf</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">VoiceDetectionConf</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="VoiceDetectionComponent._handle_message">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.voice_detection.voice_detection.VoiceDetectionComponent._handle_message">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_handle_message</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Quietly skip Dialogflow's StopListeningMessage.</span>
+
+<span class="sd">        It is sent on the microphone channel this component also listens to, so it arrives every turn.</span>
+<span class="sd">        It is expected here, so it is not worth the generic "not in expected inputs" warning.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">message</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"StopListeningMessage"</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Ignoring StopListeningMessage"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="nb">super</span><span class="p">(</span><span class="n">VoiceDetectionComponent</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">_handle_message</span><span class="p">(</span><span class="n">message</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="VoiceDetectionComponent.on_message">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.voice_detection.voice_detection.VoiceDetectionComponent.on_message">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_message</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Override to normalize timestamps from tuples to floats.</span>
+<span class="sd">        Some devices send timestamps as tuples, but the framework expects floats.</span>
+<span class="sd">        """</span>
+        <span class="c1"># Normalize timestamp to float if it's a tuple</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">_timestamp</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">):</span>
+            <span class="n">message</span><span class="o">.</span><span class="n">_timestamp</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">_timestamp</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="k">elif</span> <span class="n">message</span><span class="o">.</span><span class="n">_timestamp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">message</span><span class="o">.</span><span class="n">_timestamp</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">_timestamp</span><span class="p">)</span>
+        
+        <span class="c1"># Call parent's on_message to handle buffering</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">VoiceDetectionComponent</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">on_message</span><span class="p">(</span><span class="n">message</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="VoiceDetectionComponent._bytes_to_tensor">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.voice_detection.voice_detection.VoiceDetectionComponent._bytes_to_tensor">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_bytes_to_tensor</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">waveform_bytes</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Convert audio bytes to torch tensor.</span>
+
+<span class="sd">        :param waveform_bytes: Audio waveform as bytes (PCM 16-bit signed little endian).</span>
+<span class="sd">        :type waveform_bytes: bytes</span>
+<span class="sd">        :param sample_rate: Sample rate of the audio.</span>
+<span class="sd">        :type sample_rate: int</span>
+<span class="sd">        :return: Audio tensor and sample rate.</span>
+<span class="sd">        :rtype: tuple</span>
+<span class="sd">        """</span>
+        <span class="c1"># Convert bytes to numpy array</span>
+        <span class="n">audio_array</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">waveform_bytes</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int16</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+        <span class="c1"># Normalize to [-1, 1] range</span>
+        <span class="n">audio_array</span> <span class="o">=</span> <span class="n">audio_array</span> <span class="o">/</span> <span class="mf">32768.0</span>
+
+        <span class="c1"># Convert to torch tensor</span>
+        <span class="n">audio_tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">audio_array</span><span class="p">)</span>
+
+        <span class="c1"># Resample if needed</span>
+        <span class="k">if</span> <span class="n">sample_rate</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sampling_rate</span><span class="p">:</span>
+            <span class="n">resampler</span> <span class="o">=</span> <span class="n">torchaudio</span><span class="o">.</span><span class="n">transforms</span><span class="o">.</span><span class="n">Resample</span><span class="p">(</span><span class="n">sample_rate</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sampling_rate</span><span class="p">)</span>
+            <span class="n">audio_tensor</span> <span class="o">=</span> <span class="n">resampler</span><span class="p">(</span><span class="n">audio_tensor</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">audio_tensor</span></div>
+
+
+<div class="viewcode-block" id="VoiceDetectionComponent._detect_speech">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.voice_detection.voice_detection.VoiceDetectionComponent._detect_speech">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_detect_speech</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">audio_tensor</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Detect speech in audio tensor using Silero VAD.</span>
+
+<span class="sd">        :param audio_tensor: Audio tensor.</span>
+<span class="sd">        :type audio_tensor: torch.Tensor</span>
+<span class="sd">        :return: Tuple of (is_speaking, speech_proportion).</span>
+<span class="sd">        :rtype: tuple</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">audio_tensor</span><span class="p">)</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">min_samples</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="mf">0.0</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="c1"># Silero VAD model expects tensor on CPU and returns speech probabilities</span>
+            <span class="c1"># For real-time detection, we can use the model directly to get frame-level probabilities</span>
+            <span class="c1"># and then aggregate them</span>
+            <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+                <span class="c1"># Get speech probabilities for the audio chunk</span>
+                <span class="c1"># The model processes in windows, so we'll use a simpler approach</span>
+                <span class="n">speech_timestamps</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_speech_timestamps</span><span class="p">(</span>
+                    <span class="n">audio_tensor</span><span class="p">,</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
+                    <span class="n">threshold</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">threshold</span><span class="p">,</span>
+                    <span class="n">min_speech_duration_ms</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">min_speech_duration_ms</span><span class="p">,</span>
+                    <span class="n">min_silence_duration_ms</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">min_silence_duration_ms</span><span class="p">,</span>
+                    <span class="n">speech_pad_ms</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">speech_pad_ms</span><span class="p">,</span>
+                <span class="p">)</span>
+
+            <span class="c1"># Calculate speech proportion (fraction of audio that is speech)</span>
+            <span class="n">total_samples</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">audio_tensor</span><span class="p">)</span>
+            <span class="n">speech_samples</span> <span class="o">=</span> <span class="mi">0</span>
+            
+            <span class="c1"># Handle different return formats from get_speech_timestamps</span>
+            <span class="c1"># It can return: list of tuples, list of dicts, or list of lists</span>
+            <span class="k">for</span> <span class="n">segment</span> <span class="ow">in</span> <span class="n">speech_timestamps</span><span class="p">:</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">segment</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+                    <span class="c1"># Dictionary format: {'start': ..., 'end': ...}</span>
+                    <span class="n">start</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">segment</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'start'</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+                    <span class="n">end</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">segment</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'end'</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+                <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">segment</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
+                    <span class="c1"># Tuple/list format: (start, end) or [start, end]</span>
+                    <span class="n">start</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">segment</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+                    <span class="n">end</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">segment</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="c1"># Unknown format, skip</span>
+                    <span class="k">continue</span>
+                
+                <span class="n">speech_samples</span> <span class="o">+=</span> <span class="nb">int</span><span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span>
+
+            <span class="n">speech_proportion</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">speech_samples</span> <span class="o">/</span> <span class="n">total_samples</span><span class="p">)</span> <span class="k">if</span> <span class="n">total_samples</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.0</span>
+
+            <span class="c1"># Determine if currently speaking based on speech proportion</span>
+            <span class="c1"># Use a threshold to avoid false positives</span>
+            <span class="n">is_speaking</span> <span class="o">=</span> <span class="n">speech_proportion</span> <span class="o">&gt;</span> <span class="mf">0.1</span>  <span class="c1"># At least 10% of audio should be speech</span>
+
+            <span class="k">return</span> <span class="n">is_speaking</span><span class="p">,</span> <span class="n">speech_proportion</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error in speech detection: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="kn">import</span><span class="w"> </span><span class="nn">traceback</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="n">traceback</span><span class="o">.</span><span class="n">format_exc</span><span class="p">())</span>
+            <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="mf">0.0</span></div>
+
+
+<div class="viewcode-block" id="VoiceDetectionComponent.execute">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.voice_detection.voice_detection.VoiceDetectionComponent.execute">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">inputs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Process audio input and detect speech activity.</span>
+
+<span class="sd">        :param inputs: Dictionary of input messages.</span>
+<span class="sd">        :type inputs: SICMessageDictionary</span>
+<span class="sd">        :return: VoiceDetectionMessage if speech state changed, None otherwise.</span>
+<span class="sd">        :rtype: VoiceDetectionMessage | None</span>
+<span class="sd">        """</span>
+        <span class="n">audio_message</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">AudioMessage</span><span class="p">)</span>
+
+        <span class="c1"># Convert audio bytes to tensor</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">audio_tensor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_bytes_to_tensor</span><span class="p">(</span>
+                <span class="n">audio_message</span><span class="o">.</span><span class="n">waveform</span><span class="p">,</span> <span class="n">audio_message</span><span class="o">.</span><span class="n">sample_rate</span>
+            <span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error converting audio: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="c1"># Add to buffer and maintain rolling window</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">buffer_lock</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">audio_buffer</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">audio_tensor</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+            
+            <span class="c1"># Keep only the most recent samples</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">audio_buffer</span><span class="p">)</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_buffer_samples</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">audio_buffer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">audio_buffer</span><span class="p">[</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">max_buffer_samples</span><span class="p">:]</span>
+
+            <span class="c1"># Check if we have enough data for processing</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">audio_buffer</span><span class="p">)</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">min_samples</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">None</span>
+
+            <span class="c1"># Convert buffer to tensor for processing</span>
+            <span class="n">buffer_tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">audio_buffer</span><span class="p">[</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">max_buffer_samples</span><span class="p">:],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+            <span class="p">)</span>
+
+        <span class="c1"># Detect speech on the recent audio buffer</span>
+        <span class="n">is_speaking</span><span class="p">,</span> <span class="n">speech_proportion</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_detect_speech</span><span class="p">(</span><span class="n">buffer_tensor</span><span class="p">)</span>
+
+        <span class="c1"># Simple state change detection with confirmation delay</span>
+        <span class="n">current_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="n">state_changed</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="k">if</span> <span class="n">is_speaking</span><span class="p">:</span>
+            <span class="c1"># Speech detected</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_speech_state</span><span class="p">:</span>
+                <span class="c1"># Transition from silence to speech - immediate (fast response)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">current_speech_state</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">silence_start_time</span> <span class="o">=</span> <span class="kc">None</span>
+                <span class="n">state_changed</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="c1"># Still speaking - clear any silence tracking</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">silence_start_time</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Silence detected</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_speech_state</span><span class="p">:</span>
+                <span class="c1"># Currently marked as speaking, but silence detected - start tracking</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">silence_start_time</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">silence_start_time</span> <span class="o">=</span> <span class="n">current_time</span>
+                
+                <span class="c1"># Check if silence has persisted long enough to confirm transition</span>
+                <span class="n">silence_duration</span> <span class="o">=</span> <span class="n">current_time</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">silence_start_time</span>
+                <span class="k">if</span> <span class="n">silence_duration</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">silence_confirmation_delay</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">current_speech_state</span> <span class="o">=</span> <span class="kc">False</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">silence_start_time</span> <span class="o">=</span> <span class="kc">None</span>
+                    <span class="n">state_changed</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="c1"># else: already in silence state, no change needed</span>
+
+        <span class="c1"># Determine if we should output a message</span>
+        <span class="n">should_output</span> <span class="o">=</span> <span class="kc">False</span>
+        
+        <span class="c1"># Always output on state change</span>
+        <span class="k">if</span> <span class="n">state_changed</span><span class="p">:</span>
+            <span class="n">should_output</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">last_message_time</span> <span class="o">=</span> <span class="n">current_time</span>
+        <span class="c1"># Also output periodically if message_frequency &gt; 0</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">message_frequency</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">message_interval</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">last_message_time</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="c1"># First message</span>
+                <span class="n">should_output</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">last_message_time</span> <span class="o">=</span> <span class="n">current_time</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="c1"># Check if enough time has passed for next periodic message</span>
+                <span class="n">time_since_last</span> <span class="o">=</span> <span class="n">current_time</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">last_message_time</span>
+                <span class="k">if</span> <span class="n">time_since_last</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">message_interval</span><span class="p">:</span>
+                    <span class="n">should_output</span> <span class="o">=</span> <span class="kc">True</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">last_message_time</span> <span class="o">=</span> <span class="n">current_time</span>
+
+        <span class="c1"># Output message if needed</span>
+        <span class="k">if</span> <span class="n">should_output</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">VoiceDetectionMessage</span><span class="p">(</span>
+                <span class="n">is_speaking</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">current_speech_state</span><span class="p">,</span>
+                <span class="n">speech_proportion</span><span class="o">=</span><span class="n">speech_proportion</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="k">return</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="VoiceDetectionComponent.stop">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.voice_detection.voice_detection.VoiceDetectionComponent.stop">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Stop the VoiceDetectionComponent.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stopped</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">VoiceDetectionComponent</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="VoiceDetection">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.voice_detection.voice_detection.VoiceDetection">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">VoiceDetection</span><span class="p">(</span><span class="n">SICConnector</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Connector for the Voice Detection Component.</span>
+<span class="sd">    """</span>
+    <span class="n">component_class</span> <span class="o">=</span> <span class="n">VoiceDetectionComponent</span>
+    <span class="n">component_group</span> <span class="o">=</span> <span class="s2">"VoiceDetection"</span></div>
+
+
+
+<div class="viewcode-block" id="main">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.voice_detection.voice_detection.main">[docs]</a>
+<span class="nd">@service_command</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Run a ComponentManager that can start the Voice Detection Component.</span>
+<span class="sd">    """</span>
+    <span class="n">SICComponentManager</span><span class="p">([</span><span class="n">VoiceDetectionComponent</span><span class="p">],</span> <span class="n">component_group</span><span class="o">=</span><span class="s2">"VoiceDetection"</span><span class="p">)</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

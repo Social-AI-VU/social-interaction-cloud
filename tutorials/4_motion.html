@@ -1,0 +1,303 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7: Motion of the NAO &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../_static/sic_mini_logo.svg"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="8: Your Application on a Reachy Mini" href="reachy_mini.html" />
+    <link rel="prev" title="6: Your Application on a NAO" href="nao.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../tutorials.html">Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-1-installation">Tutorial 1: Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-2-your-first-own-application">Tutorial 2: Your First Own Application</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-3-using-a-service">Tutorial 3: Using a Service</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-4-listen-and-speak">Tutorial 4: Listen and Speak</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-5-talk-with-a-language-model">Tutorial 5: Talk with a Language Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-6-your-application-on-a-nao">Tutorial 6: Your Application on a NAO</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../tutorials.html#tutorial-7-motion-of-the-nao">Tutorial 7: Motion of the NAO</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">7: Motion of the NAO</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#step-1-play-a-movement">Step 1: play a movement</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-2-record-your-own-movement">Step 2: record your own movement</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#how-it-works">How it works</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-3-replay-your-movement">Step 3: replay your movement</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#save-your-work-on-github">Save your work on GitHub</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#try-it-yourself">Try it yourself</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#if-it-does-not-work">If it does not work</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#video">Video</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-to-do-next">What to do next</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-8-your-application-on-a-reachy-mini">Tutorial 8: Your Application on a Reachy Mini</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-9-a-structured-conversation-with-nardial">Tutorial 9: A Structured Conversation with Nardial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#extra-dialogflow">Extra: Dialogflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#further-reading">Further reading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../tutorials.html">Tutorials</a></li>
+      <li class="breadcrumb-item active">7: Motion of the NAO</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorials/4_motion.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="motion-of-the-nao">
+<h1>7: Motion of the NAO<a class="headerlink" href="#motion-of-the-nao" title="Link to this heading"></a></h1>
+<p>In this tutorial the NAO plays movements that it already knows. Then you make your own movement: you move the arms of the
+robot by hand, record that, and let the robot repeat it.</p>
+<p>You need <code class="docutils literal notranslate"><span class="pre">nao_app.py</span></code> from <a class="reference internal" href="nao.html"><span class="doc">6: Your Application on a NAO</span></a>, and a NAO that can reach your computer. See steps 3 and 4 of that tutorial. Put the
+robot on the floor with free space around it, and stay close so that you can catch it.</p>
+<section id="step-1-play-a-movement">
+<h2>Step 1: play a movement<a class="headerlink" href="#step-1-play-a-movement" title="Link to this heading"></a></h2>
+<p>There are two kinds of movements:</p>
+<ul class="simple">
+<li><p>A <em>posture</em> is a position of the whole body, such as standing or sitting.</p></li>
+<li><p>An <em>animation</em> is a movement, such as waving.</p></li>
+</ul>
+<p>Add this function above <code class="docutils literal notranslate"><span class="pre">greet()</span></code> in <code class="docutils literal notranslate"><span class="pre">nao_app.py</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">show_moves</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sit down, stand up and play an animation."""</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">nao</span><span class="o">.</span><span class="n">motion</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">NaoPostureRequest</span><span class="p">(</span><span class="s2">"Sit"</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">nao</span><span class="o">.</span><span class="n">motion</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">NaoPostureRequest</span><span class="p">(</span><span class="s2">"Stand"</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">nao</span><span class="o">.</span><span class="n">motion</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">NaoqiAnimationRequest</span><span class="p">(</span><span class="s2">"animations/Stand/Gestures/Enthusiastic_4"</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Then use it in <code class="docutils literal notranslate"><span class="pre">run()</span></code>. Replace the lines <code class="docutils literal notranslate"><span class="pre">self.greet()</span></code> and <code class="docutils literal notranslate"><span class="pre">self.show_camera()</span></code> by this one:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">show_moves</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Start <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">nao_app.py</span></code>.</p>
+<p><strong>What you should see:</strong> the robot sits down, stands up, makes a gesture, and crouches.</p>
+<ul class="simple">
+<li><p>The postures are <code class="docutils literal notranslate"><span class="pre">&quot;Stand&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;StandInit&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;StandZero&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;Sit&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;SitRelax&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;Crouch&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;LyingBack&quot;</span></code> and
+<code class="docutils literal notranslate"><span class="pre">&quot;LyingBelly&quot;</span></code>.</p></li>
+<li><p>The number <code class="docutils literal notranslate"><span class="pre">0.5</span></code> is the speed. With a high speed, the robot can fall or give an error.</p></li>
+<li><p>The <a class="reference external" href="http://doc.aldebaran.com/2-4/naoqi/motion/alanimationplayer-advanced.html#animationplayer-list-behaviors-nao">list of animations</a>
+has all names. Let the robot stand before an animation with <code class="docutils literal notranslate"><span class="pre">Stand</span></code> in its name, and sit before one with <code class="docutils literal notranslate"><span class="pre">Sit</span></code>.</p></li>
+</ul>
+</section>
+<section id="step-2-record-your-own-movement">
+<h2>Step 2: record your own movement<a class="headerlink" href="#step-2-record-your-own-movement" title="Link to this heading"></a></h2>
+<p>First, add these lines at the top of the file:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_naoqi.naoqi_motion_recorder</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">NaoqiMotionRecorderConf</span><span class="p">,</span>
+    <span class="n">NaoqiMotionRecording</span><span class="p">,</span>
+    <span class="n">PlayRecording</span><span class="p">,</span>
+    <span class="n">StartRecording</span><span class="p">,</span>
+    <span class="n">StopRecording</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_naoqi.naoqi_stiffness</span><span class="w"> </span><span class="kn">import</span> <span class="n">Stiffness</span>
+</pre></div>
+</div>
+<p>Second, replace the line with <code class="docutils literal notranslate"><span class="pre">Nao(...)</span></code> in <code class="docutils literal notranslate"><span class="pre">setup()</span></code> by this one. Use the IP address of your robot:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">nao</span> <span class="o">=</span> <span class="n">Nao</span><span class="p">(</span><span class="n">ip</span><span class="o">=</span><span class="s2">"192.168.0.10"</span><span class="p">,</span> <span class="n">motion_record_conf</span><span class="o">=</span><span class="n">NaoqiMotionRecorderConf</span><span class="p">(</span><span class="n">use_sensors</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Third, add this function above <code class="docutils literal notranslate"><span class="pre">greet()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">record</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="n">seconds</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Record how somebody moves the arms of the robot, and save it in a file."""</span>
+    <span class="n">arms</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"LArm"</span><span class="p">,</span> <span class="s2">"RArm"</span><span class="p">]</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">nao</span><span class="o">.</span><span class="n">motion</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">NaoPostureRequest</span><span class="p">(</span><span class="s2">"Stand"</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">nao</span><span class="o">.</span><span class="n">stiffness</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">Stiffness</span><span class="p">(</span><span class="n">stiffness</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">joints</span><span class="o">=</span><span class="n">arms</span><span class="p">))</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">nao</span><span class="o">.</span><span class="n">motion_record</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">StartRecording</span><span class="p">(</span><span class="n">arms</span><span class="p">))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Move the arms of the robot now, and not too fast"</span><span class="p">)</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">seconds</span><span class="p">)</span>
+    <span class="n">recording</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nao</span><span class="o">.</span><span class="n">motion_record</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">StopRecording</span><span class="p">())</span>
+
+    <span class="bp">self</span><span class="o">.</span><span class="n">nao</span><span class="o">.</span><span class="n">stiffness</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">Stiffness</span><span class="p">(</span><span class="n">stiffness</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span> <span class="n">joints</span><span class="o">=</span><span class="n">arms</span><span class="p">))</span>
+    <span class="n">recording</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Last, replace the line <code class="docutils literal notranslate"><span class="pre">self.show_moves()</span></code> in <code class="docutils literal notranslate"><span class="pre">run()</span></code> by this one:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="s2">"my_wave.motion"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Start <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">nao_app.py</span></code>. The robot stands up, and its arms become loose. Move them when the terminal says so. You have
+10 seconds.</p>
+<p><strong>What you should see:</strong> the file <code class="docutils literal notranslate"><span class="pre">my_wave.motion</span></code> in the folder of your project.</p>
+</section>
+<section id="how-it-works">
+<h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><em>Stiffness</em> is how strongly the motors hold a joint. With <code class="docutils literal notranslate"><span class="pre">0.0</span></code> you can move the arms by hand. With <code class="docutils literal notranslate"><span class="pre">0.7</span></code> the robot can
+move them itself. Do not make the legs loose while the robot stands, because it then falls.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">use_sensors=True</span></code> records where the arms really are. Without it, SIC records where the robot wanted its arms to be, so your
+own movement is not in the recording.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LArm</span></code> and <code class="docutils literal notranslate"><span class="pre">RArm</span></code> are <em>chains</em>, groups of joints. The
+<a class="reference external" href="http://doc.aldebaran.com/2-8/family/nao_technical/bodyparts_naov6.html#nao-chains">page about the body of the NAO</a> has all names.</p></li>
+</ul>
+</section>
+<section id="step-3-replay-your-movement">
+<h2>Step 3: replay your movement<a class="headerlink" href="#step-3-replay-your-movement" title="Link to this heading"></a></h2>
+<p>Add this function above <code class="docutils literal notranslate"><span class="pre">greet()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">replay</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Play a movement from a file."""</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">nao</span><span class="o">.</span><span class="n">motion</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">NaoPostureRequest</span><span class="p">(</span><span class="s2">"Stand"</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">))</span>
+    <span class="n">recording</span> <span class="o">=</span> <span class="n">NaoqiMotionRecording</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">nao</span><span class="o">.</span><span class="n">motion_record</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">PlayRecording</span><span class="p">(</span><span class="n">recording</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Then replace the line <code class="docutils literal notranslate"><span class="pre">self.record(&quot;my_wave.motion&quot;)</span></code> in <code class="docutils literal notranslate"><span class="pre">run()</span></code> by this one:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="s2">"my_wave.motion"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Keep your hands away from the arms, and start <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">nao_app.py</span></code>.</p>
+<p><strong>What you should see:</strong> the robot stands up and repeats your movement. You can replay the file as often as you like.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Only load recordings that you made yourself, or that you got from somebody you trust. A file from somebody else can run
+programs on your computer.</p>
+</div>
+</section>
+<section id="save-your-work-on-github">
+<h2>Save your work on GitHub<a class="headerlink" href="#save-your-work-on-github" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>add<span class="w"> </span>nao_app.py<span class="w"> </span>my_wave.motion
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Record and replay a movement"</span>
+git<span class="w"> </span>push
+</pre></div>
+</div>
+</section>
+<section id="try-it-yourself">
+<h2>Try it yourself<a class="headerlink" href="#try-it-yourself" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Let the robot speak while it moves. Use <code class="docutils literal notranslate"><span class="pre">block=False</span></code> in the request to <code class="docutils literal notranslate"><span class="pre">self.nao.tts</span></code>.</p></li>
+<li><p>Play your recording slower: <code class="docutils literal notranslate"><span class="pre">PlayRecording(recording,</span> <span class="pre">playback_speed=0.5)</span></code>.</p></li>
+<li><p>Record the head with <code class="docutils literal notranslate"><span class="pre">&quot;Head&quot;</span></code>.</p></li>
+</ul>
+</section>
+<section id="if-it-does-not-work">
+<h2>If it does not work<a class="headerlink" href="#if-it-does-not-work" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>The arms stay stiff: wait until the terminal says that you can move them.</p></li>
+<li><p>The robot does not repeat your movement: check that <code class="docutils literal notranslate"><span class="pre">use_sensors=True</span></code> is in <code class="docutils literal notranslate"><span class="pre">setup()</span></code>, and record again.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">such</span> <span class="pre">file</span> <span class="pre">or</span> <span class="pre">directory:</span> <span class="pre">'my_wave.motion'</span></code>: do step 2 first, and start the application in the folder of your project.</p></li>
+<li><p>The robot cannot connect: see the end of <a class="reference internal" href="nao.html"><span class="doc">6: Your Application on a NAO</span></a>.</p></li>
+</ul>
+</section>
+<section id="video">
+<h2>Video<a class="headerlink" href="#video" title="Link to this heading"></a></h2>
+<p>This video shows the older demos <a class="reference external" href="https://github.com/Social-AI-VU/sic-demos/blob/main/demos/nao/demo_nao_motion.py">demo_nao_motion.py</a>
+and <a class="reference external" href="https://github.com/Social-AI-VU/sic-demos/blob/main/demos/nao/demo_nao_motion_recorder.py">demo_nao_motion_recorder.py</a>.
+They do the same as this tutorial.</p>
+<iframe width="560" height="315" src="https://www.youtube.com/embed/7FYppAlqSuE?si=uYDKxA4roJYFl_mp" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></section>
+<section id="what-to-do-next">
+<h2>What to do next<a class="headerlink" href="#what-to-do-next" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/Social-AI-VU/sic-demos/blob/main/demos/nao/demo_nao_puppeteering.py">demo_nao_puppeteering.py</a> moves one
+robot by moving the other. You need two robots.</p></li>
+<li><p><a class="reference internal" href="further_reading.html"><span class="doc">Further reading</span></a> has more demos.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="nao.html" class="btn btn-neutral float-left" title="6: Your Application on a NAO" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="reachy_mini.html" class="btn btn-neutral float-right" title="8: Your Application on a Reachy Mini" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

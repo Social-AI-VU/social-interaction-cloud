@@ -1,0 +1,398 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6: Your Application on a NAO &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../_static/sic_mini_logo.svg"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="7: Motion of the NAO" href="4_motion.html" />
+    <link rel="prev" title="5: Talk with a Language Model" href="language_model.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../tutorials.html">Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-1-installation">Tutorial 1: Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-2-your-first-own-application">Tutorial 2: Your First Own Application</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-3-using-a-service">Tutorial 3: Using a Service</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-4-listen-and-speak">Tutorial 4: Listen and Speak</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-5-talk-with-a-language-model">Tutorial 5: Talk with a Language Model</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../tutorials.html#tutorial-6-your-application-on-a-nao">Tutorial 6: Your Application on a NAO</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">6: Your Application on a NAO</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#step-1-write-the-application-without-the-robot">Step 1: write the application without the robot</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#how-it-works">How it works</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-2-see-what-the-robot-sees">Step 2: see what the robot sees</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-3-let-the-robot-reach-your-computer">Step 3: let the robot reach your computer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-4-use-the-real-robot">Step 4: use the real robot</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#save-your-work-on-github">Save your work on GitHub</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#try-it-yourself">Try it yourself</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#if-it-does-not-work">If it does not work</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-to-do-next">What to do next</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-7-motion-of-the-nao">Tutorial 7: Motion of the NAO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-8-your-application-on-a-reachy-mini">Tutorial 8: Your Application on a Reachy Mini</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-9-a-structured-conversation-with-nardial">Tutorial 9: A Structured Conversation with Nardial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#extra-dialogflow">Extra: Dialogflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#further-reading">Further reading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../tutorials.html">Tutorials</a></li>
+      <li class="breadcrumb-item active">6: Your Application on a NAO</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorials/nao.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="your-application-on-a-nao">
+<h1>6: Your Application on a NAO<a class="headerlink" href="#your-application-on-a-nao" title="Link to this heading"></a></h1>
+<p>In this tutorial you make an application for the NAO. It speaks, stands up, waves, and shows what its camera sees.
+You write and try the whole application without the robot first, on your own computer.</p>
+<p>You need the project from <a class="reference internal" href="1_installation.html"><span class="doc">1: Installation</span></a>. It helps to do <a class="reference internal" href="first_application.html"><span class="doc">2: Your First Own Application</span></a> first. From step 3 you also need:</p>
+<ul class="simple">
+<li><p>A NAO, and a place on the floor with free space around it.</p></li>
+<li><p>A network for your computer and the robot together. Use the network of your lab or your own router. Many guest and
+university networks block connections between devices.</p></li>
+</ul>
+<p>You do not need a key. The NAO has its own voice.</p>
+<section id="step-1-write-the-application-without-the-robot">
+<h2>Step 1: write the application without the robot<a class="headerlink" href="#step-1-write-the-application-without-the-robot" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">NaoStub</span></code> is a stand-in for the NAO. It does not move or speak, but writes in the terminal what the robot would do. Its
+camera is the camera of your computer. So you can find mistakes in your code before you use the robot.</p>
+<p>You need SIC 2.7.1 or newer. Open <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> in your project, and change the number after <code class="docutils literal notranslate"><span class="pre">&gt;=</span></code> to <code class="docutils literal notranslate"><span class="pre">2.7.1</span></code>. Keep the
+names between the brackets, if you have them. For example:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>social-interaction-cloud&gt;=2.7.1
+</pre></div>
+</div>
+<p>Activate the environment, and install it:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+</pre></div>
+</div>
+<p>Make a new file <code class="docutils literal notranslate"><span class="pre">nao_app.py</span></code> next to <code class="docutils literal notranslate"><span class="pre">app.py</span></code>, with this code:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">sic_logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.sic_application</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICApplication</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_naoqi.naoqi_autonomous</span><span class="w"> </span><span class="kn">import</span> <span class="n">NaoRestRequest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_naoqi.naoqi_motion</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">NaoPostureRequest</span><span class="p">,</span>
+    <span class="n">NaoqiAnimationRequest</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_naoqi.naoqi_text_to_speech</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">NaoqiTextToSpeechRequest</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.nao_stub</span><span class="w"> </span><span class="kn">import</span> <span class="n">NaoStub</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">NaoApp</span><span class="p">(</span><span class="n">SICApplication</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Lets a NAO speak and wave."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_log_level</span><span class="p">(</span><span class="n">sic_logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">load_env</span><span class="p">(</span><span class="s2">"conf/.env"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setup</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">setup</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Start the robot. This is a stand-in for the robot."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nao</span> <span class="o">=</span> <span class="n">NaoStub</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">greet</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"The application stopped because of an error: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">error</span><span class="p">))</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">nao</span><span class="o">.</span><span class="n">autonomous</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">NaoRestRequest</span><span class="p">())</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">shutdown</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">greet</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Stand up, say hello and wave."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nao</span><span class="o">.</span><span class="n">motion</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">NaoPostureRequest</span><span class="p">(</span><span class="s2">"Stand"</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nao</span><span class="o">.</span><span class="n">tts</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">NaoqiTextToSpeechRequest</span><span class="p">(</span><span class="s2">"Hello, I am a NAO robot."</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nao</span><span class="o">.</span><span class="n">motion</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">NaoqiAnimationRequest</span><span class="p">(</span><span class="s2">"animations/Stand/Gestures/Hey_1"</span><span class="p">))</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">NaoApp</span><span class="p">()</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Start Redis, as in <a class="reference internal" href="1_installation.html"><span class="doc">1: Installation</span></a>. Open a second terminal, activate the environment, and start the application:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>nao_app.py
+</pre></div>
+</div>
+<p><strong>What you should see:</strong> the terminal shows these texts between the other messages, and the application stops:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>NaoStub.motion: NaoPostureRequest
+NaoStub.tts: Would say 'Hello, I am a NAO robot.'
+NaoStub.motion: NaoqiAnimationRequest
+NaoStub.autonomous: NaoRestRequest
+</pre></div>
+</div>
+</section>
+<section id="how-it-works">
+<h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Each part of the robot has its own name, such as <code class="docutils literal notranslate"><span class="pre">nao.motion</span></code>, <code class="docutils literal notranslate"><span class="pre">nao.tts</span></code> and <code class="docutils literal notranslate"><span class="pre">nao.autonomous</span></code>. <code class="docutils literal notranslate"><span class="pre">tts</span></code> means text to
+speech.</p></li>
+<li><p>Each action is a <em>request</em>. The application waits until the action is finished, and then does the next one.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">0.5</span></code> is the speed of the movement, from 0 to 1. A NAO can fall when it moves too fast.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">NaoRestRequest</span></code> lets the robot crouch and turns its motors off. It is in <code class="docutils literal notranslate"><span class="pre">finally</span></code>, so it also happens after an error.
+A robot that keeps standing gets warm, and can fall.</p></li>
+</ul>
+</section>
+<section id="step-2-see-what-the-robot-sees">
+<h2>Step 2: see what the robot sees<a class="headerlink" href="#step-2-see-what-the-robot-sees" title="Link to this heading"></a></h2>
+<p>Now you show the camera, and let the robot wave with a key. First, add these lines at the top of the file:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">queue</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
+</pre></div>
+</div>
+<p>Second, add these lines at the end of <code class="docutils literal notranslate"><span class="pre">setup()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">images</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">nao</span><span class="o">.</span><span class="n">top_camera</span><span class="o">.</span><span class="n">register_callback</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">on_image</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Third, add these two functions above <code class="docutils literal notranslate"><span class="pre">greet()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">on_image</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""SIC calls this for every new image."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">images</span><span class="o">.</span><span class="n">full</span><span class="p">():</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">images</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">image</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">show_camera</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Show the camera, and wave with the key w."""</span>
+    <span class="k">while</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">shutdown_event</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">image</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">images</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">queue</span><span class="o">.</span><span class="n">Empty</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">cv2</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="s2">"What the robot sees"</span><span class="p">,</span> <span class="n">image</span><span class="p">)</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">waitKey</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="nb">ord</span><span class="p">(</span><span class="s2">"q"</span><span class="p">):</span>
+            <span class="k">break</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="nb">ord</span><span class="p">(</span><span class="s2">"w"</span><span class="p">):</span>
+            <span class="n">request</span> <span class="o">=</span> <span class="n">NaoqiAnimationRequest</span><span class="p">(</span><span class="s2">"animations/Stand/Gestures/Hey_1"</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">nao</span><span class="o">.</span><span class="n">motion</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">block</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">cv2</span><span class="o">.</span><span class="n">destroyAllWindows</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Last, add this line in <code class="docutils literal notranslate"><span class="pre">run()</span></code>, below <code class="docutils literal notranslate"><span class="pre">self.greet()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">show_camera</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Start <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">nao_app.py</span></code> again.</p>
+<p><strong>What you should see:</strong> after the greeting, a window opens with the camera of your computer. Click on that window, and press
+<code class="docutils literal notranslate"><span class="pre">w</span></code>. The terminal shows <code class="docutils literal notranslate"><span class="pre">NaoStub.motion:</span> <span class="pre">NaoqiAnimationRequest</span></code> again. Press <code class="docutils literal notranslate"><span class="pre">q</span></code> to stop.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">block=False</span></code>, the application does not wait for the movement. Without it, the image would stand still while the robot
+waves.</p>
+</section>
+<section id="step-3-let-the-robot-reach-your-computer">
+<h2>Step 3: let the robot reach your computer<a class="headerlink" href="#step-3-let-the-robot-reach-your-computer" title="Link to this heading"></a></h2>
+<p>A part of SIC runs on the NAO itself. That part must reach Redis on your computer. Normally, Redis only accepts connections
+from your own computer. You change that in three steps.</p>
+<p><strong>1. Choose your own password.</strong> The normal password is public. Use the same new password in these two files:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">conf/redis/redis.conf</span></code>: the text after <code class="docutils literal notranslate"><span class="pre">requirepass</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">conf/.env</span></code>: the text after <code class="docutils literal notranslate"><span class="pre">DB_PASS=</span></code></p></li>
+</ul>
+<p><strong>2. Start Redis for the network.</strong> Stop Redis with <code class="docutils literal notranslate"><span class="pre">Ctrl+C</span></code>, and start it again with <code class="docutils literal notranslate"><span class="pre">--bind</span> <span class="pre">0.0.0.0</span></code> at the end:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p><strong>System</strong></p></th>
+<th class="head"><p><strong>Command</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Windows</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">conf\redis\redis-server.exe</span> <span class="pre">conf/redis/redis.conf</span> <span class="pre">--bind</span> <span class="pre">0.0.0.0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>macOS, Ubuntu and Debian</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">redis-server</span> <span class="pre">conf/redis/redis.conf</span> <span class="pre">--bind</span> <span class="pre">0.0.0.0</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>3. Allow Redis in your firewall.</strong> Windows and macOS can ask this when Redis starts. Choose to allow it. If nothing asks,
+look in the settings of your firewall. Redis uses port 6379.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Other people in the network can now try to connect to your Redis. Only do this in a network that you trust. When you are
+done, stop Redis and start it without <code class="docutils literal notranslate"><span class="pre">--bind</span> <span class="pre">0.0.0.0</span></code>.</p>
+</div>
+<p>Start <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">nao_app.py</span></code> again. It must still work with the stand-in. If it does not, check the password first.</p>
+</section>
+<section id="step-4-use-the-real-robot">
+<h2>Step 4: use the real robot<a class="headerlink" href="#step-4-use-the-real-robot" title="Link to this heading"></a></h2>
+<p>Prepare the robot:</p>
+<ol class="arabic simple">
+<li><p>Read the rules in <a class="reference internal" href="../getting_started/getting_started_nao.html"><span class="doc">Getting started with the Nao</span></a>.</p></li>
+<li><p>Put the NAO on the floor, in a crouch. Keep free space around it, and stay close so that you can catch it.</p></li>
+<li><p>Press the button on its chest to turn it on. This takes a few minutes.</p></li>
+<li><p>Press the button once more. The robot says its IP address, for example <code class="docutils literal notranslate"><span class="pre">192.168.0.10</span></code>.</p></li>
+</ol>
+<p>Then change two things in <code class="docutils literal notranslate"><span class="pre">nao_app.py</span></code>. First, replace the line that imports <code class="docutils literal notranslate"><span class="pre">NaoStub</span></code> by this one:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices</span><span class="w"> </span><span class="kn">import</span> <span class="n">Nao</span>
+</pre></div>
+</div>
+<p>Second, replace the line with <code class="docutils literal notranslate"><span class="pre">NaoStub()</span></code> in <code class="docutils literal notranslate"><span class="pre">setup()</span></code> by this one, with the IP address of your robot:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">nao</span> <span class="o">=</span> <span class="n">Nao</span><span class="p">(</span><span class="n">ip</span><span class="o">=</span><span class="s2">"192.168.0.10"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Start <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">nao_app.py</span></code> again. The first time, SIC installs itself on the robot. This can take a few minutes, and the robot
+needs internet for it. The same happens after you update SIC on your computer.</p>
+<p><strong>What you should see:</strong> the NAO stands up, says hello and waves. Then a window opens with the view of the robot. Click on that
+window, and press <code class="docutils literal notranslate"><span class="pre">w</span></code> to let it wave again. Press <code class="docutils literal notranslate"><span class="pre">q</span></code> to stop. The robot then crouches.</p>
+<p>If you stop the application with <code class="docutils literal notranslate"><span class="pre">Ctrl+C</span></code>, the robot can stay on its feet. Press the button on its chest twice to let it rest.</p>
+</section>
+<section id="save-your-work-on-github">
+<h2>Save your work on GitHub<a class="headerlink" href="#save-your-work-on-github" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>add<span class="w"> </span>nao_app.py<span class="w"> </span>requirements.txt
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Let a NAO speak and wave"</span>
+git<span class="w"> </span>push
+</pre></div>
+</div>
+<p>Do not add <code class="docutils literal notranslate"><span class="pre">conf/redis/redis.conf</span></code>, because your password is in it.</p>
+</section>
+<section id="try-it-yourself">
+<h2>Try it yourself<a class="headerlink" href="#try-it-yourself" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Let the robot move its arms while it speaks: <code class="docutils literal notranslate"><span class="pre">NaoqiTextToSpeechRequest(&quot;I</span> <span class="pre">like</span> <span class="pre">to</span> <span class="pre">talk.&quot;,</span> <span class="pre">animated=True)</span></code>.</p></li>
+<li><p>Let it speak Dutch: <code class="docutils literal notranslate"><span class="pre">NaoqiTextToSpeechRequest(&quot;Hallo!&quot;,</span> <span class="pre">language=&quot;Dutch&quot;)</span></code>. The language must be installed on the robot.</p></li>
+<li><p>Let it find faces: use <code class="docutils literal notranslate"><span class="pre">self.nao.top_camera</span></code> as the <code class="docutils literal notranslate"><span class="pre">input_source</span></code> of <a class="reference internal" href="2_service.html"><span class="doc">the face detection service</span></a>.</p></li>
+<li><p>Have a conversation with the robot. Take <code class="docutils literal notranslate"><span class="pre">talk.py</span></code> from <a class="reference internal" href="language_model.html"><span class="doc">5: Talk with a Language Model</span></a>, use <code class="docutils literal notranslate"><span class="pre">self.nao.mic</span></code> instead of the
+microphone of <code class="docutils literal notranslate"><span class="pre">self.desktop</span></code>, and let <code class="docutils literal notranslate"><span class="pre">self.nao.tts</span></code> say the answers.</p></li>
+</ul>
+<p>Start each service with <code class="docutils literal notranslate"><span class="pre">--env-file</span> <span class="pre">conf/.env</span></code>, for example <code class="docutils literal notranslate"><span class="pre">run-face-detection</span> <span class="pre">--env-file</span> <span class="pre">conf/.env</span></code>. Otherwise it does not
+know your new password.</p>
+</section>
+<section id="if-it-does-not-work">
+<h2>If it does not work<a class="headerlink" href="#if-it-does-not-work" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Could</span> <span class="pre">not</span> <span class="pre">connect</span> <span class="pre">to</span> <span class="pre">DesktopCameraSensor</span></code>: your SIC is older than 2.7.1. Install the new version, see step 1.</p></li>
+<li><p>No window with the camera of your computer: see <a class="reference internal" href="../faq/comprehensive_faq.html#faq-camera-not-showing"><span class="std std-ref">Camera output not showing</span></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">password</span> <span class="pre">in</span> <span class="pre">DB_PASS</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">the</span> <span class="pre">password</span> <span class="pre">of</span> <span class="pre">this</span> <span class="pre">Redis</span> <span class="pre">server</span></code>: see <a class="reference internal" href="../faq/comprehensive_faq.html#faq-redis-password"><span class="std std-ref">Redis password is wrong</span></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Redis</span> <span class="pre">only</span> <span class="pre">accepts</span> <span class="pre">connections</span> <span class="pre">from</span> <span class="pre">this</span> <span class="pre">computer</span></code>: start Redis with <code class="docutils literal notranslate"><span class="pre">--bind</span> <span class="pre">0.0.0.0</span></code>, see step 3.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Could</span> <span class="pre">not</span> <span class="pre">connect</span> <span class="pre">to</span> <span class="pre">device</span> <span class="pre">on</span> <span class="pre">ip</span></code>: check the IP address, and check that the robot and your computer are in the same network.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Could</span> <span class="pre">not</span> <span class="pre">start</span> <span class="pre">SIC</span> <span class="pre">on</span> <span class="pre">remote</span> <span class="pre">device</span></code>: the robot cannot reach Redis. Check your firewall, see step 3.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Failed</span> <span class="pre">to</span> <span class="pre">install</span> <span class="pre">sic</span></code>: check that the robot has internet.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">is</span> <span class="pre">already</span> <span class="pre">reserved</span> <span class="pre">by</span> <span class="pre">another</span> <span class="pre">client</span></code>: somebody else uses this robot.</p></li>
+<li><p>For other errors about Redis, see <a class="reference internal" href="../architecture/connection_settings.html"><span class="doc">Connection settings</span></a>.</p></li>
+</ul>
+</section>
+<section id="what-to-do-next">
+<h2>What to do next<a class="headerlink" href="#what-to-do-next" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Continue with <a class="reference internal" href="4_motion.html"><span class="doc">7: Motion of the NAO</span></a> to play, record and replay movements.</p></li>
+<li><p><a class="reference external" href="https://github.com/Social-AI-VU/sic-demos/tree/main/demos/nao">More demos for the NAO</a> show the buttons, the lights and
+listening.</p></li>
+<li><p><a class="reference internal" href="../api/devices.html"><span class="doc">Devices</span></a> lists all parts of the robot that you can use.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="language_model.html" class="btn btn-neutral float-left" title="5: Talk with a Language Model" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="4_motion.html" class="btn btn-neutral float-right" title="7: Motion of the NAO" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

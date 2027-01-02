@@ -1,0 +1,213 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3: Using a Service &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../_static/sic_mini_logo.svg"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="4: Listen and Speak" href="listen_and_speak.html" />
+    <link rel="prev" title="2: Your First Own Application" href="first_application.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../tutorials.html">Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-1-installation">Tutorial 1: Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-2-your-first-own-application">Tutorial 2: Your First Own Application</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../tutorials.html#tutorial-3-using-a-service">Tutorial 3: Using a Service</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">3: Using a Service</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#step-1-start-redis">Step 1: start Redis</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-2-start-the-service">Step 2: start the service</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-3-run-the-demo">Step 3: run the demo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#how-it-works">How it works</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#other-services">Other services</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-4-listen-and-speak">Tutorial 4: Listen and Speak</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-5-talk-with-a-language-model">Tutorial 5: Talk with a Language Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-6-your-application-on-a-nao">Tutorial 6: Your Application on a NAO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-7-motion-of-the-nao">Tutorial 7: Motion of the NAO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-8-your-application-on-a-reachy-mini">Tutorial 8: Your Application on a Reachy Mini</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-9-a-structured-conversation-with-nardial">Tutorial 9: A Structured Conversation with Nardial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#extra-dialogflow">Extra: Dialogflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#further-reading">Further reading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../tutorials.html">Tutorials</a></li>
+      <li class="breadcrumb-item active">3: Using a Service</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorials/2_service.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="using-a-service">
+<h1>3: Using a Service<a class="headerlink" href="#using-a-service" title="Link to this heading"></a></h1>
+<p>A service adds a skill to your application, such as recognizing speech or finding faces. It runs as a separate program next to
+your application. In this tutorial you use the face detection service to draw a box around each face that your camera sees.</p>
+<p>You need the project and the demos from <a class="reference internal" href="1_installation.html"><span class="doc">1: Installation</span></a>. You do not need a robot or a key.</p>
+<section id="step-1-start-redis">
+<h2>Step 1: start Redis<a class="headerlink" href="#step-1-start-redis" title="Link to this heading"></a></h2>
+<p>Start Redis in the folder of your project, as in <a class="reference internal" href="1_installation.html"><span class="doc">1: Installation</span></a>. Skip this step if it still runs.</p>
+</section>
+<section id="step-2-start-the-service">
+<h2>Step 2: start the service<a class="headerlink" href="#step-2-start-the-service" title="Link to this heading"></a></h2>
+<p>Open a new terminal in the folder of your project. Activate the environment, and start the service:</p>
+<p><strong>Windows</strong> (PowerShell)</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="p">.</span><span class="n">venv</span><span class="p">\</span><span class="n">Scripts</span><span class="p">\</span><span class="n">Activate</span><span class="p">.</span><span class="n">ps1</span>
+<span class="n">run-face-detection</span>
+</pre></div>
+</div>
+<p><strong>macOS, Ubuntu and Debian</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+run-face-detection
+</pre></div>
+</div>
+<p><strong>What you should see:</strong> no error, and at most the message about <code class="docutils literal notranslate"><span class="pre">Turbojpeg</span></code>. The service now waits for an application. Its
+other messages appear in the terminal of the application that uses it. Keep this terminal open.</p>
+</section>
+<section id="step-3-run-the-demo">
+<h2>Step 3: run the demo<a class="headerlink" href="#step-3-run-the-demo" title="Link to this heading"></a></h2>
+<p>Open another terminal in the folder of your project, and activate the environment again. Then go to the demos and start
+<a class="reference external" href="https://github.com/Social-AI-VU/sic-demos/blob/main/demos/desktop/demo_desktop_camera_facedetection.py">demo_desktop_camera_facedetection.py</a>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>../sic-demos/demos/desktop
+python<span class="w"> </span>demo_desktop_camera_facedetection.py
+</pre></div>
+</div>
+<p><strong>What you should see:</strong> a window with your camera, and a box around your face. Press <code class="docutils literal notranslate"><span class="pre">Ctrl+C</span></code> in the terminal to stop.</p>
+<ul class="simple">
+<li><p>No box? Look straight at the camera and come closer. The service skips faces that are smaller than 110 by 150 pixels.</p></li>
+<li><p>Is the image upside down? Update SIC with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">--upgrade</span> <span class="pre">social-interaction-cloud</span></code>. SIC 2.6.0 and older can do this.</p></li>
+</ul>
+</section>
+<section id="how-it-works">
+<h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
+<p>These lines of the demo connect the camera to the service, and the service to your code:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">face_dec</span> <span class="o">=</span> <span class="n">FaceDetection</span><span class="p">(</span><span class="n">input_source</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">desktop_cam</span><span class="p">)</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">face_dec</span><span class="o">.</span><span class="n">register_callback</span><span class="p">(</span><span class="n">callback</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">on_faces</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The service receives every image of the camera. SIC calls <code class="docutils literal notranslate"><span class="pre">on_faces</span></code> with the faces that the service found.</p>
+</section>
+<section id="other-services">
+<h2>Other services<a class="headerlink" href="#other-services" title="Link to this heading"></a></h2>
+<p>Every service works in the same way: start it in its own terminal, and connect to it in your application.
+Most services need extra packages. For example, this installs the packages for language models:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span><span class="s2">"social-interaction-cloud[llm]"</span>
+</pre></div>
+</div>
+<p>Also add <code class="docutils literal notranslate"><span class="pre">social-interaction-cloud[llm]</span></code> to the <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> of your project, so that others can install it too.</p>
+<p>Some services need a key or another setting. Put it in <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code> of your project, and give that file to the service:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>run-llm<span class="w"> </span>--env-file<span class="w"> </span>conf/.env
+</pre></div>
+</div>
+<p>A service does not read <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code> without this option. See <a class="reference internal" href="../architecture/connection_settings.html"><span class="doc">Connection settings</span></a>.</p>
+<p><a class="reference internal" href="../api/how_to_use_a_service.html"><span class="doc">How to use a service</span></a> lists the services, with their packages, commands and demos.</p>
+<p>Next, make an application that listens and speaks: <a class="reference internal" href="listen_and_speak.html"><span class="doc">4: Listen and Speak</span></a>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="first_application.html" class="btn btn-neutral float-left" title="2: Your First Own Application" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="listen_and_speak.html" class="btn btn-neutral float-right" title="4: Listen and Speak" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

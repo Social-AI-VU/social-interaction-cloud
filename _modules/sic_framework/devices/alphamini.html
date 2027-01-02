@@ -1,0 +1,1227 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.devices.alphamini &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.devices.alphamini</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.devices.alphamini</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">enum</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">Future</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">mini.mini_sdk</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">MiniSdk</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">mini.pkg_tool</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">Tool</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mini</span><span class="w"> </span><span class="kn">import</span> <span class="n">MouthLampColor</span><span class="p">,</span> <span class="n">MouthLampMode</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mini.apis.api_action</span><span class="w"> </span><span class="kn">import</span> <span class="n">GetActionList</span><span class="p">,</span> <span class="n">PlayAction</span><span class="p">,</span> <span class="n">RobotActionType</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mini.apis.api_expression</span><span class="w"> </span><span class="kn">import</span> <span class="n">PlayExpression</span><span class="p">,</span> <span class="n">SetMouthLamp</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICComponentManager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">utils</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICPingRequest</span><span class="p">,</span> <span class="n">SICPongMessage</span><span class="p">,</span> <span class="n">SICStopServerRequest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">MAGIC_STARTED_COMPONENT_MANAGER_TEXT</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_mini.mini_camera</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">MiniCamera</span><span class="p">,</span>
+    <span class="n">MiniCameraSensor</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_mini.mini_microphone</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">MiniMicrophone</span><span class="p">,</span>
+    <span class="n">MiniMicrophoneSensor</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_mini.mini_speaker</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">MiniSpeaker</span><span class="p">,</span>
+    <span class="n">MiniSpeakerComponent</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.device</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICDeviceManager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeviceInstallationError</span><span class="p">,</span> <span class="n">DeviceExecutionError</span>
+
+
+<div class="viewcode-block" id="SDKAnimationType">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.SDKAnimationType">[docs]</a>
+<span class="nd">@enum</span><span class="o">.</span><span class="n">unique</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SDKAnimationType</span><span class="p">(</span><span class="n">enum</span><span class="o">.</span><span class="n">Enum</span><span class="p">):</span>
+    <span class="n">ACTION</span> <span class="o">=</span> <span class="s2">"action"</span>
+    <span class="n">EXPRESSION</span> <span class="o">=</span> <span class="s2">"expression"</span></div>
+
+
+
+<div class="viewcode-block" id="WiFiDevice">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.WiFiDevice">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">WiFiDevice</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    WifiDevice class that the MiniSdk.connect() method expects. Taken from mini/mini_sdk.py. Only the ip address is relevant</span>
+<span class="sd">    """</span>
+<div class="viewcode-block" id="WiFiDevice.__init__">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.WiFiDevice.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span> <span class="n">address</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"localhost"</span><span class="p">,</span> <span class="n">port</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">s_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span> <span class="n">server</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">address</span> <span class="o">=</span> <span class="n">address</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">port</span> <span class="o">=</span> <span class="n">port</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">type</span> <span class="o">=</span> <span class="n">s_type</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">server</span> <span class="o">=</span> <span class="n">server</span>
+
+        <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="n">s_type</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span><span class="p">[:</span> <span class="o">-</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">s_type</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="p">)</span> <span class="o">+</span> <span class="s2">" name:"</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">+</span> <span class="s2">" address:"</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">address</span> <span class="o">+</span> <span class="s2">" port:"</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">port</span><span class="p">)</span> <span class="o">+</span> <span class="s2">" type:"</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">type</span> <span class="o">+</span> <span class="s2">" server:"</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">server</span></div>
+
+
+<div class="viewcode-block" id="Alphamini">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.Alphamini">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Alphamini</span><span class="p">(</span><span class="n">SICDeviceManager</span><span class="p">):</span>
+<div class="viewcode-block" id="Alphamini.__init__">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.Alphamini.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">ip</span><span class="p">,</span>
+        <span class="n">mini_id</span><span class="p">,</span>
+        <span class="n">mini_password</span><span class="p">,</span>
+        <span class="n">redis_ip</span><span class="p">,</span>
+        <span class="n">username</span><span class="o">=</span><span class="s2">"u0_a25"</span><span class="p">,</span>
+        <span class="n">port</span><span class="o">=</span><span class="mi">8022</span><span class="p">,</span>
+        <span class="n">mic_conf</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">speaker_conf</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">camera_conf</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">dev_test</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">sdk_test_mode</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">test_repo</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">bypass_install</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">sic_version</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">tailscale_authkey</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize the Alphamini device.</span>
+<span class="sd">        :param ip: IP address of the Alphamini</span>
+<span class="sd">        :param mini_id: The last 5 digits of the Alphamini's serial number</span>
+<span class="sd">        :param mini_password: The password for the Alphamini</span>
+<span class="sd">        :param redis_ip: The IP address of the Redis server</span>
+<span class="sd">        :param username: The username for SSH (default: u0_a25)</span>
+<span class="sd">        :param port: The SSH port (default: 8022)</span>
+<span class="sd">        :param mic_conf: Configuration for the microphone</span>
+<span class="sd">        :param speaker_conf: Configuration for the speaker</span>
+<span class="sd">        :param dev_test: If True, use the test environment (default: False)</span>
+<span class="sd">        :param test_repo: Path to the test repository (default: None). Only the files that are needed to install SIC are copied, so no keys in conf/.</span>
+<span class="sd">        :param bypass_install: If True, skip the installation of SIC (default: False)</span>
+<span class="sd">        :param sic_version: Version of SIC to install on the Alphamini (default: None,which uses the same version as your local environment.</span>
+
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span> <span class="o">=</span> <span class="n">mini_id</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mini_ip</span> <span class="o">=</span> <span class="n">ip</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mini_password</span> <span class="o">=</span> <span class="n">mini_password</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">redis_ip</span> <span class="o">=</span> <span class="n">redis_ip</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dev_test</span> <span class="o">=</span> <span class="n">dev_test</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sdk_test_mode</span> <span class="o">=</span> <span class="n">sdk_test_mode</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">bypass_install</span> <span class="o">=</span> <span class="n">bypass_install</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">test_repo</span> <span class="o">=</span> <span class="n">test_repo</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_mini_api</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_animation_futures</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop_thread</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tailscale_authkey</span> <span class="o">=</span> <span class="n">tailscale_authkey</span>
+
+        <span class="c1"># Module path for the Alphamini device script. We invoke it via</span>
+        <span class="c1"># "python -m sic_framework.devices.alphamini" on the robot, so we do not</span>
+        <span class="c1"># depend on a specific Python minor version or site-packages path.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">device_module</span> <span class="o">=</span> <span class="s2">"sic_framework.devices.alphamini"</span>
+
+        <span class="n">MiniSdk</span><span class="o">.</span><span class="n">set_robot_type</span><span class="p">(</span><span class="n">MiniSdk</span><span class="o">.</span><span class="n">RobotType</span><span class="o">.</span><span class="n">EDU</span><span class="p">)</span>
+
+        <span class="c1"># Check if ssh is available. If the port is closed, first try a light</span>
+        <span class="c1"># recovery by restarting sshd before falling back to full re-install.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_ssh_available</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="n">ip</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="n">port</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_try_recover_ssh_daemon</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="n">ip</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="n">port</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">install_ssh</span><span class="p">()</span>
+
+        <span class="c1"># only after ssh is available, we can initialize the SICDeviceManager</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">ip</span><span class="o">=</span><span class="n">ip</span><span class="p">,</span>
+            <span class="n">username</span><span class="o">=</span><span class="n">username</span><span class="p">,</span>
+            <span class="n">passwords</span><span class="o">=</span><span class="n">mini_password</span><span class="p">,</span>
+            <span class="n">port</span><span class="o">=</span><span class="n">port</span><span class="p">,</span>
+            <span class="n">sic_version</span><span class="o">=</span><span class="n">sic_version</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"SIC version on your local machine: </span><span class="si">{version}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">version</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">sic_version</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="p">[</span><span class="n">MiniMicrophone</span><span class="p">]</span> <span class="o">=</span> <span class="n">mic_conf</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="p">[</span><span class="n">MiniSpeaker</span><span class="p">]</span> <span class="o">=</span> <span class="n">speaker_conf</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="p">[</span><span class="n">MiniCamera</span><span class="p">]</span> <span class="o">=</span> <span class="n">camera_conf</span>
+
+        <span class="c1"># If Tailscale is explicitly enabled (or already on the robot), ensure it's set up</span>
+        <span class="n">use_tailscale</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"USE_TAILSCALE"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"1"</span><span class="p">,</span> <span class="s2">"true"</span><span class="p">,</span> <span class="s2">"yes"</span><span class="p">)</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">stdout</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+            <span class="s2">"[ -x ~/tailscale/tailscale ] &amp;&amp; echo 'ts_yes' || echo 'ts_no'"</span>
+        <span class="p">)</span>
+        <span class="n">ts_installed</span> <span class="o">=</span> <span class="s2">"ts_yes"</span> <span class="ow">in</span> <span class="n">stdout</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">use_tailscale</span> <span class="ow">and</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tailscale_authkey</span> <span class="ow">or</span> <span class="n">ts_installed</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">install_tailscale</span><span class="p">()</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">stdout</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+                <span class="s2">"~/tailscale/tailscale --socket ~/tailscale/tailscaled.sock ip -4"</span>
+            <span class="p">)</span>
+            <span class="n">ts_ip</span> <span class="o">=</span> <span class="n">stdout</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">ts_ip</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">device_ip</span> <span class="o">=</span> <span class="n">ts_ip</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">DeviceInstallationError</span><span class="p">(</span>
+                    <span class="s2">"Tailscale is authenticated but could not retrieve its IP address. "</span>
+                    <span class="s2">"Check that the daemon is running and connected."</span>
+                <span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dev_test</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">create_test_environment</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">bypass_install</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_sic_install</span><span class="p">():</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"SIC already installed on the alphamini"</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"SIC not installed on the alphamini"</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">install_sic</span><span class="p">()</span>
+
+        <span class="c1"># this should be blocking to make sure SIC starts on a remote mini before the main thread continues</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">run_sic</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_initialize_mini_sdk_controls</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="Alphamini._initialize_mini_sdk_controls">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.Alphamini._initialize_mini_sdk_controls">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_initialize_mini_sdk_controls</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize a background asyncio loop and connect to MiniSDK once.</span>
+
+<span class="sd">        If this fails, SIC connectors still work; SDK control methods will raise</span>
+<span class="sd">        until a successful reconnect.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sdk_test_mode</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"MiniSDK test mode is enabled; SDK control calls are no-op."</span><span class="p">)</span>
+            <span class="k">return</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">new_event_loop</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop_thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_run_sdk_loop</span><span class="p">,</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop_thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">connect_mini_sdk</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"MiniSDK control channel is not available yet: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_run_sdk_loop</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">asyncio</span><span class="o">.</span><span class="n">set_event_loop</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop</span><span class="o">.</span><span class="n">run_forever</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_require_sdk_loop</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop</span> <span class="ow">or</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop</span><span class="o">.</span><span class="n">is_running</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="n">DeviceExecutionError</span><span class="p">(</span><span class="s2">"MiniSDK loop is not running"</span><span class="p">)</span>
+
+<div class="viewcode-block" id="Alphamini.connect_mini_sdk">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.Alphamini.connect_mini_sdk">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">connect_mini_sdk</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Connect this Alphamini device to the Mini SDK control channel.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sdk_test_mode</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"connect_mini_sdk called in sdk_test_mode."</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_require_sdk_loop</span><span class="p">()</span>
+        <span class="n">fut</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run_coroutine_threadsafe</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_connect_mini_sdk_once</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">fut</span><span class="o">.</span><span class="n">result</span><span class="p">()</span></div>
+
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_connect_mini_sdk_once</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mini_api</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_mini_api</span> <span class="o">=</span> <span class="n">WiFiDevice</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">address</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_ip</span><span class="p">)</span>
+            <span class="k">await</span> <span class="n">MiniSdk</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_mini_api</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mini_api</span>
+
+<div class="viewcode-block" id="Alphamini.disconnect_mini_sdk">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.Alphamini.disconnect_mini_sdk">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">disconnect_mini_sdk</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Release the Mini SDK control channel.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sdk_test_mode</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"disconnect_mini_sdk called in sdk_test_mode."</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop</span> <span class="ow">or</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop</span><span class="o">.</span><span class="n">is_running</span><span class="p">():</span>
+            <span class="k">return</span>
+        <span class="n">fut</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run_coroutine_threadsafe</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_disconnect_mini_sdk</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">fut</span><span class="o">.</span><span class="n">result</span><span class="p">()</span></div>
+
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_disconnect_mini_sdk</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">await</span> <span class="n">MiniSdk</span><span class="o">.</span><span class="n">release</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_mini_api</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_play_action</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">action_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">command</span><span class="p">():</span>
+            <span class="n">action</span> <span class="o">=</span> <span class="n">PlayAction</span><span class="p">(</span><span class="n">action_name</span><span class="o">=</span><span class="n">action_name</span><span class="p">)</span>
+            <span class="k">return</span> <span class="k">await</span> <span class="n">action</span><span class="o">.</span><span class="n">execute</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_execute_with_reconnect</span><span class="p">(</span><span class="n">command</span><span class="p">,</span> <span class="n">action_name</span><span class="p">)</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_play_expression</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">expression_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">command</span><span class="p">():</span>
+            <span class="n">expression</span> <span class="o">=</span> <span class="n">PlayExpression</span><span class="p">(</span><span class="n">express_name</span><span class="o">=</span><span class="n">expression_name</span><span class="p">)</span>
+            <span class="k">return</span> <span class="k">await</span> <span class="n">expression</span><span class="o">.</span><span class="n">execute</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_execute_with_reconnect</span><span class="p">(</span><span class="n">command</span><span class="p">,</span> <span class="n">expression_name</span><span class="p">)</span>
+
+<div class="viewcode-block" id="Alphamini.animate">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.Alphamini.animate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">animate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">animation_type</span><span class="p">,</span> <span class="n">animation_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">run_async</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Unified SDK wrapper for action/expression controls.</span>
+
+<span class="sd">        animation_type supports:</span>
+<span class="sd">        - SDKAnimationType.ACTION / SDKAnimationType.EXPRESSION</span>
+<span class="sd">        - "action" / "expression" (case-insensitive)</span>
+<span class="sd">        """</span>
+        <span class="n">normalized_type</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_normalize_animation_type</span><span class="p">(</span><span class="n">animation_type</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sdk_test_mode</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"MiniSDK test mode: animate(type=</span><span class="si">%s</span><span class="s2">, id=</span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span> <span class="n">normalized_type</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">animation_id</span><span class="p">)</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_test_mode_result</span><span class="p">(</span><span class="n">run_async</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_require_sdk_loop</span><span class="p">()</span>
+        <span class="n">target_coro</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_play_action</span><span class="p">(</span><span class="n">animation_id</span><span class="p">)</span> <span class="k">if</span> <span class="n">normalized_type</span> <span class="o">==</span> <span class="n">SDKAnimationType</span><span class="o">.</span><span class="n">ACTION</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_play_expression</span><span class="p">(</span><span class="n">animation_id</span><span class="p">)</span>
+        <span class="n">fut</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run_coroutine_threadsafe</span><span class="p">(</span><span class="n">target_coro</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_animation_futures</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fut</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">run_async</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">fut</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">fut</span></div>
+
+
+<div class="viewcode-block" id="Alphamini.set_mouth_lamp">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.Alphamini.set_mouth_lamp">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_mouth_lamp</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">color</span><span class="p">:</span> <span class="n">MouthLampColor</span><span class="p">,</span>
+        <span class="n">mode</span><span class="p">:</span> <span class="n">MouthLampMode</span><span class="p">,</span>
+        <span class="n">duration</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">breath_duration</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span>
+        <span class="n">run_async</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Set AlphaMini mouth lamp color/mode.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sdk_test_mode</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="s2">"MiniSDK test mode: set_mouth_lamp(color=</span><span class="si">%s</span><span class="s2">, mode=</span><span class="si">%s</span><span class="s2">, duration=</span><span class="si">%s</span><span class="s2">, breath_duration=</span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span>
+                <span class="n">color</span><span class="p">,</span>
+                <span class="n">mode</span><span class="p">,</span>
+                <span class="n">duration</span><span class="p">,</span>
+                <span class="n">breath_duration</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_test_mode_result</span><span class="p">(</span><span class="n">run_async</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_require_sdk_loop</span><span class="p">()</span>
+        <span class="n">fut</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run_coroutine_threadsafe</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_set_mouth_lamp</span><span class="p">(</span><span class="n">color</span><span class="p">,</span> <span class="n">mode</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">breath_duration</span><span class="p">),</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_animation_futures</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fut</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">run_async</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">fut</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">fut</span></div>
+
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_set_mouth_lamp</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">color</span><span class="p">:</span> <span class="n">MouthLampColor</span><span class="p">,</span>
+        <span class="n">mode</span><span class="p">:</span> <span class="n">MouthLampMode</span><span class="p">,</span>
+        <span class="n">duration</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">breath_duration</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">command</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="n">MouthLampMode</span><span class="o">.</span><span class="n">BREATH</span><span class="p">:</span>
+                <span class="n">action</span> <span class="o">=</span> <span class="n">SetMouthLamp</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="n">MouthLampMode</span><span class="o">.</span><span class="n">BREATH</span><span class="p">,</span> <span class="n">breath_duration</span><span class="o">=</span><span class="n">breath_duration</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">action</span> <span class="o">=</span> <span class="n">SetMouthLamp</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="n">MouthLampMode</span><span class="o">.</span><span class="n">NORMAL</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">)</span>
+            <span class="k">return</span> <span class="k">await</span> <span class="n">action</span><span class="o">.</span><span class="n">execute</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_execute_with_reconnect</span><span class="p">(</span><span class="n">command</span><span class="p">,</span> <span class="s2">"mouth_lamp"</span><span class="p">)</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_execute_with_reconnect</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">command_factory</span><span class="p">,</span> <span class="n">command_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_connect_mini_sdk_once</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="k">await</span> <span class="n">command_factory</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">first_error</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"MiniSDK command '</span><span class="si">%s</span><span class="s2">' failed, reconnecting once: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">command_name</span><span class="p">,</span> <span class="n">first_error</span><span class="p">)</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_disconnect_mini_sdk</span><span class="p">()</span>
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                <span class="k">pass</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_connect_mini_sdk_once</span><span class="p">()</span>
+            <span class="k">return</span> <span class="k">await</span> <span class="n">command_factory</span><span class="p">()</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_normalize_animation_type</span><span class="p">(</span><span class="n">animation_type</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">animation_type</span><span class="p">,</span> <span class="n">SDKAnimationType</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">animation_type</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">animation_type</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="n">normalized</span> <span class="o">=</span> <span class="n">animation_type</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">normalized</span> <span class="o">==</span> <span class="n">SDKAnimationType</span><span class="o">.</span><span class="n">ACTION</span><span class="o">.</span><span class="n">value</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">SDKAnimationType</span><span class="o">.</span><span class="n">ACTION</span>
+            <span class="k">if</span> <span class="n">normalized</span> <span class="o">==</span> <span class="n">SDKAnimationType</span><span class="o">.</span><span class="n">EXPRESSION</span><span class="o">.</span><span class="n">value</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">SDKAnimationType</span><span class="o">.</span><span class="n">EXPRESSION</span>
+        <span class="k">raise</span> <span class="n">DeviceExecutionError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Unsupported animation_type '</span><span class="si">{</span><span class="n">animation_type</span><span class="si">}</span><span class="s2">'. Use SDKAnimationType or 'action'/'expression'."</span>
+        <span class="p">)</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_test_mode_result</span><span class="p">(</span><span class="n">run_async</span><span class="p">:</span> <span class="nb">bool</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">run_async</span><span class="p">:</span>
+            <span class="n">completed</span> <span class="o">=</span> <span class="n">Future</span><span class="p">()</span>
+            <span class="n">completed</span><span class="o">.</span><span class="n">set_result</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">completed</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">mic</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_connector</span><span class="p">(</span><span class="n">MiniMicrophone</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">speaker</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_connector</span><span class="p">(</span><span class="n">MiniSpeaker</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">camera</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_connector</span><span class="p">(</span><span class="n">MiniCamera</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_try_recover_ssh_daemon</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">host</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">8022</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"SSH port </span><span class="si">{port}</span><span class="s2"> is unreachable on </span><span class="si">{host}</span><span class="s2">. Attempting lightweight recovery before reinstall..."</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                <span class="n">port</span><span class="o">=</span><span class="n">port</span><span class="p">,</span> <span class="n">host</span><span class="o">=</span><span class="n">host</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+
+        <span class="c1"># First, run a simple command through the py-pkg path. On some robots</span>
+        <span class="c1"># this is enough to trigger shell init that brings sshd back.</span>
+        <span class="n">probe_command</span> <span class="o">=</span> <span class="s2">"if echo sic_probe &gt;/dev/null 2&gt;&amp;1; then exit 0; else exit 41; fi"</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span><span class="n">probe_command</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_ssh_available</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="n">host</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="n">port</span><span class="p">):</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">"SSH became available after lightweight run_py_pkg probe."</span><span class="p">)</span>
+                <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">pass</span>
+
+        <span class="c1"># Retry once more before attempting explicit daemon restart.</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span><span class="n">probe_command</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_ssh_available</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="n">host</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="n">port</span><span class="p">):</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">"SSH became available after second run_py_pkg probe."</span><span class="p">)</span>
+                <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">pass</span>
+
+        <span class="c1"># SSH is likely not installed or misconfigured. Fall back to full reinstall.</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+<div class="viewcode-block" id="Alphamini.install_ssh">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.Alphamini.install_ssh">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">install_ssh</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># Updating the package manager</span>
+        <span class="n">cmd_source_main</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"echo 'deb https://packages.termux.dev/apt/termux-main stable main' &gt; "</span>
+            <span class="s2">"/data/data/com.termux/files/usr/etc/apt/sources.list"</span>
+        <span class="p">)</span>
+        <span class="n">cmd_source_game</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"echo 'deb https://packages.termux.dev/apt/termux-games games stable' &gt; "</span>
+            <span class="s2">"/data/data/com.termux/files/usr/etc/apt/sources.list.d/game.list"</span>
+        <span class="p">)</span>
+        <span class="n">cmd_source_science</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"echo 'deb https://packages.termux.dev/apt/termux-science science stable' &gt; "</span>
+            <span class="s2">"/data/data/com.termux/files/usr/etc/apt/sources.list.d/science.list"</span>
+        <span class="p">)</span>
+        <span class="n">cmd_source_verify</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"head /data/data/com.termux/files/usr/etc/apt/sources.list -n 5"</span>
+        <span class="p">)</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Updating the sources.list files..."</span><span class="p">)</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span><span class="n">cmd_source_main</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span><span class="n">cmd_source_game</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span><span class="n">cmd_source_science</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Verifying that the source file has been updated"</span><span class="p">)</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span><span class="n">cmd_source_verify</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Update the package manager..."</span><span class="p">)</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span><span class="s2">"apt update &amp;&amp; apt clean"</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="c1"># this is necessary otherwise the system pkgs that later `apt` (precisely the https method under `apt`) will link to the old libssl.so.1.1, while</span>
+        <span class="c1"># apt install -y openssl will install the new libssl.so.3</span>
+        <span class="c1"># and throw error like "library "libssl.so.1.1" not found"</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Upgrade the package manager..."</span><span class="p">)</span>
+        <span class="c1"># this will prompt the interactive openssl.cnf (Y/I/N/O/D/Z) [default=N] and hang, so pipe 'N' to it to avoid the prompt</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span><span class="s2">"echo 'N' | apt upgrade -y"</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span><span class="s2">"echo 'N' | apt upgrade -y"</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span><span class="s2">"echo 'N' | apt upgrade -y"</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span><span class="s2">"echo 'N' | apt upgrade -y"</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Installing ssh..."</span><span class="p">)</span>
+        <span class="c1"># Install openssh</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span>
+            <span class="s2">"echo 'N' | apt install -y openssh"</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)</span>
+
+        <span class="c1"># this is necessary for running ssh-keygen -A, otherwise it will throw CANNOT LINK EXECUTABLE "ssh-keygen": library "libcrypto.so.3" not found</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span>
+            <span class="s2">"echo 'N' | apt install -y openssl"</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Set missing host keys</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span><span class="s2">"ssh-keygen -A"</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="c1"># Set password</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s1">'echo -e "</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_password</span><span class="si">}</span><span class="se">\n</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_password</span><span class="si">}</span><span class="s1">" | passwd'</span><span class="p">,</span>
+            <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span>
+            <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Start ssh and ftp-server</span>
+        <span class="c1"># The ssh port for mini is 8022</span>
+        <span class="c1"># ssh u0_a25@ip --p 8022</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span><span class="s2">"sshd"</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="c1"># only add sshd to bashrc if it's not there</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span>
+            <span class="s2">"grep -q 'sshd' ~/.bashrc || echo 'sshd' &gt;&gt; ~/.bashrc"</span><span class="p">,</span>
+            <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span>
+            <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="c1"># install ftp</span>
+        <span class="c1"># The ftp port for mini is 8021</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span>
+            <span class="s2">"pkg install -y busybox termux-services"</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span>
+            <span class="s2">"source $PREFIX/etc/profile.d/start-services.sh"</span><span class="p">,</span>
+            <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span>
+            <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span><span class="s2">"sv-enable ftpd"</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span><span class="s2">"sv up ftpd"</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"The alphamini's ip-address is: "</span><span class="p">)</span>
+        <span class="n">Tool</span><span class="o">.</span><span class="n">run_py_pkg</span><span class="p">(</span><span class="s2">"ifconfig"</span><span class="p">,</span> <span class="n">robot_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Connect to alphamini with: ssh u0_a25@&lt;ip&gt; -p 8022"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Alphamini.check_sic_install">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.Alphamini.check_sic_install">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_sic_install</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Runs a script on Alphamini to see if SIC is installed there</span>
+<span class="sd">        """</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">stdout</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">exit_status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+<span class="w">            </span><span class="sd">"""</span>
+<span class="sd">                    # state if SIC is already installed</span>
+<span class="sd">                    if [ -d ~/.venv_sic ]; then</span>
+<span class="sd">                        # activate virtual environment if it exists</span>
+<span class="sd">                        source ~/.venv_sic/bin/activate;</span>
+
+<span class="sd">                        # check if sic_framework is importable in this venv</span>
+<span class="sd">                        python -c "import sic_framework" &gt;/dev/null 2&gt;&amp;1 &amp;&amp; {{</span>
+<span class="sd">                            echo "SIC already installed";</span>
+
+<span class="sd">                            # upgrade the social-interaction-cloud package</span>
+<span class="sd">                            pip install --upgrade social-interaction-cloud=={version} --no-deps;</span>
+<span class="sd">                        }}</span>
+<span class="sd">                    fi;</span>
+<span class="sd">                    """</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                <span class="n">version</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">sic_version</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+
+        <span class="n">output</span> <span class="o">=</span> <span class="n">stdout</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="s2">"SIC already installed"</span> <span class="ow">in</span> <span class="n">output</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span></div>
+
+
+<div class="viewcode-block" id="Alphamini.is_system_package_installed">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.Alphamini.is_system_package_installed">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_system_package_installed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pkg_name</span><span class="p">):</span>
+        <span class="n">pkg_install_cmd</span> <span class="o">=</span> <span class="s2">"""</span>
+<span class="s2">            pkg list-installed | grep -w </span><span class="si">{pkg_name}</span>
+<span class="s2">        """</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+            <span class="n">pkg_name</span><span class="o">=</span><span class="n">pkg_name</span>
+        <span class="p">)</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">stdout</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">exit_status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span><span class="n">pkg_install_cmd</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"installed"</span> <span class="ow">in</span> <span class="n">stdout</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="si">{pkg_name}</span><span class="s2"> is already installed"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">pkg_name</span><span class="o">=</span><span class="n">pkg_name</span><span class="p">))</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span></div>
+
+
+<div class="viewcode-block" id="Alphamini.install_sic">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.Alphamini.install_sic">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">install_sic</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Run the install script for the Alphamini</span>
+<span class="sd">        """</span>
+        <span class="c1"># Check if some system packages are installed</span>
+        <span class="n">packages</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"portaudio"</span><span class="p">,</span> <span class="s2">"python-numpy"</span><span class="p">,</span> <span class="s2">"python-pillow"</span><span class="p">,</span> <span class="s2">"git"</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">pkg</span> <span class="ow">in</span> <span class="n">packages</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_system_package_installed</span><span class="p">(</span><span class="n">pkg</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Installing package: </span><span class="si">{pkg}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">pkg</span><span class="o">=</span><span class="n">pkg</span><span class="p">))</span>
+                <span class="n">_</span><span class="p">,</span> <span class="n">stdout</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">exit_status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span><span class="s2">"pkg install -y </span><span class="si">{pkg}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">pkg</span><span class="o">=</span><span class="n">pkg</span><span class="p">))</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">stdout</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">())</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Installing SIC on the Alphamini..."</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"This may take a while..."</span><span class="p">)</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">stdout</span><span class="p">,</span> <span class="n">stderr</span><span class="p">,</span> <span class="n">exit_status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+<span class="w">            </span><span class="sd">"""</span>
+<span class="sd">                # create virtual environment</span>
+<span class="sd">                rm -rf .venv_sic</span>
+<span class="sd">                python -m venv .venv_sic --system-site-packages;</span>
+<span class="sd">                source ~/.venv_sic/bin/activate;</span>
+
+<span class="sd">                # install required packages and perform a clean sic installation</span>
+<span class="sd">                pip install social-interaction-cloud=={version} --no-deps;</span>
+<span class="sd">                pip install redis six pyaudio alphamini websockets==13.1 protobuf==3.20.3</span>
+
+<span class="sd">                """</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                <span class="n">version</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">sic_version</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+
+        <span class="n">output</span> <span class="o">=</span> <span class="n">stdout</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+        <span class="n">error</span> <span class="o">=</span> <span class="n">stderr</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="s2">"Successfully installed social-interaction-cloud"</span> <span class="ow">in</span> <span class="n">output</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">DeviceInstallationError</span><span class="p">(</span>
+                <span class="s2">"Failed to install sic. Standard error stream from install command: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                    <span class="n">error</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"SIC successfully installed"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Alphamini.install_tailscale">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.Alphamini.install_tailscale">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">install_tailscale</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Install, start, and authenticate Tailscale in userspace mode on the robot.</span>
+<span class="sd">        """</span>
+        <span class="c1"># Install binary if missing</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+<span class="w">            </span><span class="sd">"""</span>
+<span class="sd">            if [ ! -x ~/tailscale/tailscale ]; then</span>
+<span class="sd">                pkg install -y wget socat</span>
+<span class="sd">                mkdir -p ~/tailscale &amp;&amp; cd ~/tailscale</span>
+<span class="sd">                wget -q https://pkgs.tailscale.com/stable/tailscale_1.96.4_arm64.tgz</span>
+<span class="sd">                tar xzf tailscale_1.96.4_arm64.tgz --strip-components=1</span>
+<span class="sd">                rm -f tailscale_1.96.4_arm64.tgz</span>
+<span class="sd">            fi</span>
+<span class="sd">            mkdir -p ~/.tailscale_state</span>
+<span class="sd">            """</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Check if daemon is already running with the correct socket</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">stdout</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+            <span class="s2">"pgrep -f tailscaled &gt; /dev/null 2&gt;&amp;1 &amp;&amp; [ -S ~/tailscale/tailscaled.sock ] &amp;&amp; echo ok"</span>
+        <span class="p">)</span>
+        <span class="n">daemon_running</span> <span class="o">=</span> <span class="s2">"ok"</span> <span class="ow">in</span> <span class="n">stdout</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">daemon_running</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span><span class="s2">"pkill -f tailscaled || true; rm -f ~/tailscale/tailscaled.sock"</span><span class="p">)</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+            <span class="c1"># Start daemon in its own thread (same pattern as run_sic for SIC)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+                <span class="s2">"cd ~/tailscale &amp;&amp; ./tailscaled --tun=userspace-networking "</span>
+                <span class="s2">"--socks5-server=localhost:1055 "</span>
+                <span class="s2">"--statedir=$HOME/.tailscale_state "</span>
+                <span class="s2">"--socket=$HOME/tailscale/tailscaled.sock "</span>
+                <span class="s2">"&gt; ~/tailscale/tailscaled.log 2&gt;&amp;1"</span><span class="p">,</span>
+                <span class="n">create_thread</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">get_pty</span><span class="o">=</span><span class="kc">False</span>
+            <span class="p">)</span>
+            <span class="c1"># Wait up to 10s for socket to appear</span>
+            <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">):</span>
+                <span class="n">_</span><span class="p">,</span> <span class="n">stdout</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span><span class="s2">"[ -S ~/tailscale/tailscaled.sock ] &amp;&amp; echo ok"</span><span class="p">)</span>
+                <span class="k">if</span> <span class="s2">"ok"</span> <span class="ow">in</span> <span class="n">stdout</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">():</span>
+                    <span class="k">break</span>
+                <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">DeviceInstallationError</span><span class="p">(</span>
+                    <span class="s2">"Tailscale daemon failed to start. Check ~/tailscale/tailscaled.log"</span>
+                <span class="p">)</span>
+
+        <span class="c1"># Check auth state</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">stdout</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+            <span class="s2">"~/tailscale/tailscale --socket ~/tailscale/tailscaled.sock status &gt;/dev/null 2&gt;&amp;1 &amp;&amp; echo ok"</span>
+        <span class="p">)</span>
+        <span class="n">authenticated</span> <span class="o">=</span> <span class="s2">"ok"</span> <span class="ow">in</span> <span class="n">stdout</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">authenticated</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">tailscale_authkey</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">DeviceInstallationError</span><span class="p">(</span>
+                    <span class="s2">"Tailscale is not authenticated and no tailscale_authkey provided. "</span>
+                    <span class="s2">"Generate one at https://login.tailscale.com/admin/settings/keys"</span>
+                <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Authenticating Tailscale with auth key..."</span><span class="p">)</span>
+            <span class="c1"># The key goes through the standard input, because commands are logged</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">stdout</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+                <span class="s2">"IFS= read -r TS_KEY; "</span>
+                <span class="s1">'~/tailscale/tailscale --socket ~/tailscale/tailscaled.sock up --authkey "$TS_KEY" 2&gt;&amp;1'</span><span class="p">,</span>
+                <span class="n">stdin_text</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">tailscale_authkey</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="n">output</span> <span class="o">=</span> <span class="n">stdout</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tailscale_authkey</span><span class="p">,</span> <span class="s2">"[hidden]"</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"tailscale up output: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">output</span><span class="p">))</span>
+            <span class="c1"># Verify auth succeeded</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">stdout</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+                <span class="s2">"~/tailscale/tailscale --socket ~/tailscale/tailscaled.sock status &gt;/dev/null 2&gt;&amp;1 &amp;&amp; echo ok"</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="s2">"ok"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">stdout</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">():</span>
+                <span class="k">raise</span> <span class="n">DeviceInstallationError</span><span class="p">(</span>
+                    <span class="s2">"Tailscale authentication failed. The auth key may be invalid, "</span>
+                    <span class="s2">"expired, or already consumed. Generate a new one at "</span>
+                    <span class="s2">"https://login.tailscale.com/admin/settings/keys"</span>
+                <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Tailscale authenticated successfully"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Tailscale already authenticated"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Alphamini._configure_tailscale_env">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.Alphamini._configure_tailscale_env">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_configure_tailscale_env</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">venv_name</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Add Tailscale env vars to a venv's activate script (no-op if venv missing)."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+<span class="w">            </span><span class="sd">"""</span>
+<span class="sd">            ACT=~/{venv}/bin/activate</span>
+<span class="sd">            [ -f "$ACT" ] &amp;&amp; ! grep -q 'TS_SOCKET' "$ACT" &amp;&amp; cat &gt;&gt; "$ACT" &lt;&lt; 'EOF'</span>
+<span class="sd">export PATH="$HOME/tailscale:$PATH"</span>
+<span class="sd">export TS_SOCKET="$HOME/tailscale/tailscaled.sock"</span>
+<span class="sd">EOF</span>
+<span class="sd">            true</span>
+<span class="sd">            """</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">venv</span><span class="o">=</span><span class="n">venv_name</span><span class="p">)</span>
+        <span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_redis_host_for_device</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">redis_ip</span>
+
+<div class="viewcode-block" id="Alphamini._ensure_socat_bridge">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.Alphamini._ensure_socat_bridge">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_ensure_socat_bridge</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Start a socat bridge so the Redis port on the robot's 127.0.0.1 tunnels to the host's Tailscale IP."""</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">redis_port</span><span class="p">,</span> <span class="n">redis_password</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">app</span><span class="o">.</span><span class="n">get_connected_redis_settings</span><span class="p">()</span>
+        <span class="c1"># Get this host's Tailscale IP (the machine running SIC)</span>
+        <span class="n">ts_host_ip</span> <span class="o">=</span> <span class="n">utils</span><span class="o">.</span><span class="n">get_ip_adress</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">ts_host_ip</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"100."</span><span class="p">):</span>
+            <span class="k">return</span>  <span class="c1"># Not a Tailscale IP, skip</span>
+
+        <span class="c1"># Kill any stale socat first</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span><span class="s2">"pkill -f socat || true"</span><span class="p">)</span>
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+        <span class="c1"># Start socat in its own thread (same pattern as tailscaled / SIC)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+            <span class="s2">"socat TCP4-LISTEN:</span><span class="si">{port}</span><span class="s2">,bind=127.0.0.1,reuseaddr,fork "</span>
+            <span class="s2">"SOCKS5:127.0.0.1:</span><span class="si">{ts_host_ip}</span><span class="s2">:</span><span class="si">{port}</span><span class="s2">,socksport=1055"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">ts_host_ip</span><span class="o">=</span><span class="n">ts_host_ip</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="n">redis_port</span><span class="p">),</span>
+            <span class="n">create_thread</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">get_pty</span><span class="o">=</span><span class="kc">False</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Verify bridge works end-to-end with a Redis ping. The password is sent with its length, so that it can</span>
+        <span class="c1"># contain spaces and quotes, and through the standard input, so that it is not logged.</span>
+        <span class="n">ping</span> <span class="o">=</span> <span class="s2">"*2</span><span class="se">\r\n</span><span class="s2">$4</span><span class="se">\r\n</span><span class="s2">AUTH</span><span class="se">\r\n</span><span class="s2">$</span><span class="si">{}</span><span class="se">\r\n</span><span class="si">{}</span><span class="se">\r\n</span><span class="s2">PING</span><span class="se">\r\n</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+            <span class="nb">len</span><span class="p">(</span><span class="n">redis_password</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)),</span> <span class="n">redis_password</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">stdout</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+                <span class="s2">"(cat; sleep 1) | nc 127.0.0.1 </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">redis_port</span><span class="p">),</span> <span class="n">stdin_text</span><span class="o">=</span><span class="n">ping</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="s2">"PONG"</span> <span class="ow">in</span> <span class="n">stdout</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">():</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Socat Redis bridge verified"</span><span class="p">)</span>
+                <span class="k">return</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="n">DeviceExecutionError</span><span class="p">(</span>
+            <span class="s2">"Socat Redis bridge failed to connect to host Redis. "</span>
+            <span class="s2">"Check that Redis is running on the host and accessible via Tailscale."</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Alphamini.create_test_environment">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.Alphamini.create_test_environment">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_test_environment</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Creates a test environment on the Alphamini</span>
+
+<span class="sd">        To use test environment, you must pass in a repo to the device initialization. For example:</span>
+<span class="sd">        </span>
+<span class="sd">        - Mini(ip, mini_id, mini_password, redis_ip, dev_test=True, test_repo=PATH_TO_REPO) OR</span>
+<span class="sd">        - Mini(ip, mini_id, mini_password, redis_ip, dev_test=True)</span>
+
+<span class="sd">        If you do not pass in a repo, it will assume the repo to test is already installed in a test environment on the Alphamini.</span>
+
+<span class="sd">        This function:</span>
+<span class="sd">        </span>
+<span class="sd">        - checks to see if test environment exists</span>
+<span class="sd">        - if test_venv exists and no repo is passed in (self.test_repo), return True (no need to do anything)</span>
+<span class="sd">        - if test_venv exists but a new repo has been passed in:</span>
+<span class="sd">        </span>
+<span class="sd">          1. uninstall old version of social-interaction-cloud on Alphamini</span>
+<span class="sd">          2. zip the parts of the provided repo that are needed to install it</span>
+<span class="sd">          3. scp zip file over to alphamini, to 'sic_to_test' folder</span>
+<span class="sd">          4. unzip repo and install</span>
+<span class="sd">          </span>
+<span class="sd">        - if test_venv does not exist:</span>
+<span class="sd">        </span>
+<span class="sd">          1. check to make sure a test repo has been passed in to device initialization. If not, raise RuntimeError</span>
+<span class="sd">          2. if repo has been passed in, create a new .test_venv and install repo</span>
+<span class="sd">        """</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">init_test_venv</span><span class="p">():</span>
+<span class="w">            </span><span class="sd">"""</span>
+<span class="sd">            Initialize a new test virtual environment</span>
+<span class="sd">            """</span>
+            <span class="c1"># start with a clean slate just to be sure</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">stdout</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">exit_status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+<span class="w">                    </span><span class="sd">"""</span>
+<span class="sd">                    rm -rf ~/.test_venv</span>
+
+<span class="sd">                    # create virtual environment</span>
+<span class="sd">                    python -m venv .test_venv --system-site-packages;</span>
+<span class="sd">                    source ~/.test_venv/bin/activate;</span>
+
+<span class="sd">                    # install required packages and perform a clean sic installation</span>
+<span class="sd">                    pip install PyTurboJPEG redis six pyaudio alphamini websockets==13.1 protobuf==3.20.3</span>
+<span class="sd">                    """</span>
+                <span class="p">)</span>
+
+            <span class="c1"># test to make sure the virtual environment was created and that key</span>
+            <span class="c1"># packages can be imported</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">exit_status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+<span class="w">                </span><span class="sd">"""</span>
+<span class="sd">                source ~/.test_venv/bin/activate;</span>
+<span class="sd">                """</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="n">exit_status</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">DeviceInstallationError</span><span class="p">(</span>
+                    <span class="s2">"Failed to create test virtual environment with required packages "</span>
+                <span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">uninstall_old_repo</span><span class="p">():</span>
+<span class="w">            </span><span class="sd">"""</span>
+<span class="sd">            Uninstall the old version of social-interaction-cloud on Alphamini</span>
+<span class="sd">            """</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">stdout</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">exit_status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+<span class="w">                </span><span class="sd">"""</span>
+<span class="sd">                source ~/.test_venv/bin/activate;</span>
+<span class="sd">                pip uninstall social-interaction-cloud -y</span>
+<span class="sd">                """</span>
+            <span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">install_new_repo</span><span class="p">():</span>
+<span class="w">            </span><span class="sd">"""</span>
+<span class="sd">            Install the new repo on Alphamini</span>
+<span class="sd">            """</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Zipping up dev repo"</span><span class="p">)</span>
+            <span class="n">zipped_path</span> <span class="o">=</span> <span class="n">utils</span><span class="o">.</span><span class="n">zip_sic_repository</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">test_repo</span><span class="p">)</span>
+
+            <span class="c1"># get the basename of the repo</span>
+            <span class="n">repo_name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">test_repo</span><span class="p">)</span>
+
+            <span class="c1"># create the sic_in_test folder on Mini</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">stdout</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">exit_status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+<span class="w">                </span><span class="sd">"""</span>
+<span class="sd">                cd ~;</span>
+<span class="sd">                rm -rf sic_in_test;</span>
+<span class="sd">                mkdir sic_in_test;</span>
+<span class="sd">                """</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                    <span class="n">repo_name</span><span class="o">=</span><span class="n">repo_name</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Transferring zip file over to Mini"</span><span class="p">)</span>
+
+            <span class="c1"># Use SFTP instead of SCP to avoid Android FORTIFY umask issue</span>
+            <span class="n">sftp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh</span><span class="o">.</span><span class="n">open_sftp</span><span class="p">()</span>
+            <span class="n">remote_path</span> <span class="o">=</span> <span class="s2">"/data/data/com.termux/files/home/sic_in_test/"</span> <span class="o">+</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">zipped_path</span><span class="p">)</span>
+            <span class="n">sftp</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">zipped_path</span><span class="p">,</span> <span class="n">remote_path</span><span class="p">)</span>
+            <span class="n">sftp</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+            <span class="n">_</span><span class="p">,</span> <span class="n">stdout</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">exit_status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+<span class="w">                </span><span class="sd">"""</span>
+<span class="sd">                source ~/.test_venv/bin/activate;</span>
+<span class="sd">                cd /data/data/com.termux/files/home/sic_in_test/;</span>
+<span class="sd">                unzip {repo_name};</span>
+<span class="sd">                cd {repo_name};</span>
+<span class="sd">                pip install -e . --no-deps;</span>
+<span class="sd">                """</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                    <span class="n">repo_name</span><span class="o">=</span><span class="n">repo_name</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+
+            <span class="c1"># check to see if the repo was installed successfully</span>
+            <span class="k">if</span> <span class="n">exit_status</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">DeviceInstallationError</span><span class="p">(</span><span class="s2">"Failed to install social-interaction-cloud"</span><span class="p">)</span>
+
+        <span class="c1"># check to see if test environment already exists</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">stdout</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">exit_status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+<span class="w">            </span><span class="sd">"""</span>
+<span class="sd">            source ~/.test_venv/bin/activate;</span>
+<span class="sd">            """</span>
+        <span class="p">)</span>
+
+        <span class="c1"># if the environment can be activated, also verify that key Python</span>
+        <span class="c1"># packages are importable. If imports fail, we treat the environment</span>
+        <span class="c1"># as broken and re-initialise it.</span>
+        <span class="n">pkg_status</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">exit_status</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">pkg_status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span>
+<span class="w">                </span><span class="sd">"""</span>
+<span class="sd">                source ~/.test_venv/bin/activate;</span>
+<span class="sd">                python -c "import sic_framework" &amp;&amp; python -c "import mini"</span>
+<span class="sd">                """</span>
+            <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">exit_status</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">pkg_status</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">test_repo</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="s2">"Test environment already created on Mini with required packages present "</span>
+                <span class="s2">"and no new dev repo provided... skipping test_venv setup"</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">elif</span> <span class="n">exit_status</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">pkg_status</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">test_repo</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="s2">"Test environment already created on Mini and new dev repo provided... uninstalling old repo and installing new one"</span>
+            <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">"This process may take a minute or two... Please hold tight!"</span>
+            <span class="p">)</span>
+            <span class="n">uninstall_old_repo</span><span class="p">()</span>
+            <span class="n">install_new_repo</span><span class="p">()</span>
+        <span class="k">elif</span> <span class="p">(</span><span class="n">exit_status</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">pkg_status</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">test_repo</span><span class="p">:</span>
+            <span class="c1"># environment exists but is missing required packages</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="s2">"Test environment on Mini is missing required packages... reinitialising test environment and installing new repo"</span>
+            <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">"This process may take a minute or two... Please hold tight!"</span>
+            <span class="p">)</span>
+            <span class="n">init_test_venv</span><span class="p">()</span>
+            <span class="n">install_new_repo</span><span class="p">()</span>
+        <span class="k">elif</span> <span class="p">(</span><span class="n">exit_status</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">pkg_status</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">test_repo</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
+                <span class="s2">"Test environment on Mini is missing required packages and no new dev repo provided... raising RuntimeError"</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="n">DeviceInstallationError</span><span class="p">(</span>
+                <span class="s2">"Need to provide repo to recreate broken test environment"</span>
+            <span class="p">)</span>
+        <span class="k">elif</span> <span class="n">exit_status</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">test_repo</span><span class="p">:</span>
+            <span class="c1"># test environment not created, so create one</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="s2">"Test environment not created on Mini and new dev repo provided... creating test environment and installing new repo"</span>
+            <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">"This process may take a minute or two... Please hold tight!"</span>
+            <span class="p">)</span>
+            <span class="n">init_test_venv</span><span class="p">()</span>
+            <span class="n">install_new_repo</span><span class="p">()</span>
+        <span class="k">elif</span> <span class="n">exit_status</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">test_repo</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
+                <span class="s2">"No test environment present on Mini and no new dev repo provided... raising RuntimeError"</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="n">DeviceInstallationError</span><span class="p">(</span><span class="s2">"Need to provide repo to create test environment"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
+                <span class="s2">"Activating test environment on Mini resulted in unknown exit status: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                    <span class="n">exit_status</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="n">DeviceInstallationError</span><span class="p">(</span>
+                <span class="s2">"Unknown error occurred while creating test environment on Mini"</span>
+            <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Alphamini.run_sic">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.Alphamini.run_sic">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_sic</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Running sic on alphamini..."</span><span class="p">)</span>
+        <span class="n">use_tailscale</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"USE_TAILSCALE"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"1"</span><span class="p">,</span> <span class="s2">"true"</span><span class="p">,</span> <span class="s2">"yes"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">use_tailscale</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_configure_tailscale_env</span><span class="p">(</span><span class="s2">".venv_sic"</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_configure_tailscale_env</span><span class="p">(</span><span class="s2">".test_venv"</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_socat_bridge</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">stop_cmd</span> <span class="o">=</span> <span class="s2">"""</span>
+<span class="s2">            echo 'Killing all previous robot wrapper processes';</span>
+<span class="s2">            # pkill returns 1 when no process matched; treat that as success.</span>
+<span class="s2">            pkill -f "python -m </span><span class="si">{alphamini_module}</span><span class="s2">" || true</span>
+<span class="s2">        """</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+            <span class="n">alphamini_module</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device_module</span>
+        <span class="p">)</span>
+
+        <span class="c1"># stop alphamini</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Killing previously running SIC processes"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stop_cmd</span><span class="p">)</span>
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">start_cmd</span> <span class="o">=</span> <span class="s2">"""</span>
+<span class="s2">            python -m </span><span class="si">{alphamini_module}</span><span class="s2"> --redis_ip=</span><span class="si">{redis_ip}</span><span class="s2"> --client_id </span><span class="si">{client_id}</span><span class="s2"> --alphamini_id </span><span class="si">{mini_id}</span><span class="s2">;</span>
+<span class="s2">        """</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+            <span class="n">alphamini_module</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device_module</span><span class="p">,</span>
+            <span class="n">redis_ip</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">redis_ip</span><span class="p">,</span>
+            <span class="n">client_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_client_id</span><span class="p">,</span>
+            <span class="n">mini_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mini_id</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="c1"># if this is a dev test, we want to use the test environment instead.</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dev_test</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Using developer test environment..."</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">start_cmd</span> <span class="o">=</span> <span class="p">(</span>
+<span class="w">                </span><span class="sd">"""</span>
+<span class="sd">                source .test_venv/bin/activate;</span>
+<span class="sd">            """</span>
+                <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">start_cmd</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">start_cmd</span> <span class="o">=</span> <span class="p">(</span>
+<span class="w">                </span><span class="sd">"""</span>
+<span class="sd">                source .venv_sic/bin/activate;</span>
+<span class="sd">            """</span>
+                <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">start_cmd</span>
+            <span class="p">)</span>
+
+        <span class="n">redis_environment</span><span class="p">,</span> <span class="n">start_stdin</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_redis_environment</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">start_cmd</span> <span class="o">=</span> <span class="n">redis_environment</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">start_cmd</span>
+
+        <span class="c1"># Inject USE_TAILSCALE for this session only (non-persistent)</span>
+        <span class="k">if</span> <span class="n">use_tailscale</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">start_cmd</span> <span class="o">=</span> <span class="s2">"export USE_TAILSCALE=1; "</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">start_cmd</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"starting SIC on alphamini"</span><span class="p">)</span>
+
+        <span class="c1"># start alphamini</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ssh_command</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">start_cmd</span><span class="p">,</span> <span class="n">create_thread</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">stdin_text</span><span class="o">=</span><span class="n">start_stdin</span><span class="p">,</span> <span class="n">get_pty</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Pinging ComponentManager on Alphamini"</span><span class="p">)</span>
+
+        <span class="c1"># Wait for SIC to start</span>
+        <span class="n">ping_tries</span> <span class="o">=</span> <span class="mi">5</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ping_tries</span><span class="p">):</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">response</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_redis</span><span class="o">.</span><span class="n">request</span><span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">device_ip</span><span class="p">,</span> <span class="n">SICPingRequest</span><span class="p">(),</span> <span class="n">timeout</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_PING_TIMEOUT</span><span class="p">,</span> <span class="n">block</span><span class="o">=</span><span class="kc">True</span>
+                <span class="p">)</span>
+                <span class="k">if</span> <span class="n">response</span> <span class="o">==</span> <span class="n">SICPongMessage</span><span class="p">():</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                        <span class="s2">"ComponentManager on ip </span><span class="si">{}</span><span class="s2"> has started!"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device_ip</span><span class="p">)</span>
+                    <span class="p">)</span>
+                    <span class="k">break</span>
+            <span class="k">except</span> <span class="ne">TimeoutError</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
+                    <span class="s2">"ComponentManager on ip </span><span class="si">{}</span><span class="s2"> hasn't started yet... retrying ping </span><span class="si">{}</span><span class="s2"> more times"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">device_ip</span><span class="p">,</span> <span class="n">ping_tries</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">i</span>
+                    <span class="p">)</span>
+                <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">DeviceExecutionError</span><span class="p">(</span>
+                <span class="s2">"Could not start SIC on remote device</span><span class="se">\n</span><span class="s2">See SIC logs for details. "</span>
+                <span class="s2">"If the robot cannot connect to Redis, check the firewall of the computer that runs Redis"</span>
+            <span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__del__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"logfile"</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logfile</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+<div class="viewcode-block" id="Alphamini.stop_device">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.Alphamini.stop_device">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop_device</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Stops the device and all its components.</span>
+
+<span class="sd">        Makes sure the process is killed and the device is stopped.</span>
+<span class="sd">        """</span>
+        <span class="c1"># send StopRequest to ComponentManager</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_redis</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device_ip</span><span class="p">,</span> <span class="n">SICStopServerRequest</span><span class="p">(),</span> <span class="n">block</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+        <span class="c1"># stop pending Mini SDK actions and release SDK resources</span>
+        <span class="k">for</span> <span class="n">fut</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_animation_futures</span><span class="p">:</span>
+            <span class="n">fut</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_animation_futures</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">disconnect_mini_sdk</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">pass</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop</span><span class="o">.</span><span class="n">is_running</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop</span><span class="o">.</span><span class="n">call_soon_threadsafe</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop</span><span class="o">.</span><span class="n">stop</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop_thread</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_loop_thread</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="Alphamini._is_ssh_available">
+<a class="viewcode-back" href="../../../api/devices.html#sic_framework.devices.alphamini.Alphamini._is_ssh_available">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_is_ssh_available</span><span class="p">(</span><span class="n">host</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">8022</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">5</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Check if an SSH connection is possible by testing if the port is open.</span>
+
+<span class="sd">        :param host: SSH server hostname or IP</span>
+<span class="sd">        :param port: SSH port (default 22)</span>
+<span class="sd">        :param timeout: Timeout for connection attempt (default 5 seconds)</span>
+<span class="sd">        :return: True if SSH connection is possible, False otherwise</span>
+<span class="sd">        """</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">with</span> <span class="n">socket</span><span class="o">.</span><span class="n">create_connection</span><span class="p">((</span><span class="n">host</span><span class="p">,</span> <span class="n">port</span><span class="p">),</span> <span class="n">timeout</span><span class="p">):</span>
+                <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">except</span> <span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">timeout</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">error</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">False</span></div>
+</div>
+
+
+
+<span class="n">mini_component_list</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">MiniMicrophoneSensor</span><span class="p">,</span>
+    <span class="n">MiniSpeakerComponent</span><span class="p">,</span>
+    <span class="n">MiniCameraSensor</span><span class="p">,</span>
+<span class="p">]</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">()</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--redis_ip"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"IP address where Redis is running"</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--client_id"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Client that is using this device"</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--alphamini_id"</span><span class="p">,</span>
+        <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span>
+        <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Provide the last 5 digits of the robot's serial number"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+
+    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"DB_IP"</span><span class="p">]</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">redis_ip</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"ALPHAMINI_ID"</span><span class="p">]</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">alphamini_id</span>
+    <span class="n">SICComponentManager</span><span class="p">(</span><span class="n">mini_component_list</span><span class="p">,</span> <span class="n">client_id</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">client_id</span><span class="p">,</span> <span class="n">component_group</span><span class="o">=</span><span class="s2">"Alphamini"</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

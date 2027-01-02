@@ -1,0 +1,516 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.devices.audio_playback &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.devices.audio_playback</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.devices.audio_playback</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">audio_playback.py</span>
+
+<span class="sd">This module contains the AudioPlayback class, which speakers use to play audio while it is still arriving, and to stop it.</span>
+
+<span class="sd">It must work with Python 2.7, because the speakers of NAO and Pepper can use it too.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">collections</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">AudioPlaybackMessage</span>
+
+<span class="c1"># Python 2.7 has no monotonic clock</span>
+<span class="n">_now</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="s2">"monotonic"</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">)</span>
+
+<span class="n">BYTES_PER_SAMPLE</span> <span class="o">=</span> <span class="mi">2</span>
+
+
+<div class="viewcode-block" id="Sound">
+<a class="viewcode-back" href="../../../api/device_components.html#sic_framework.devices.audio_playback.Sound">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Sound</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Audio that is played as one whole: a request, a message or a stream of chunks.</span>
+
+<span class="sd">    :param channels: The number of interleaved channels in the audio</span>
+<span class="sd">    :type channels: int</span>
+<span class="sd">    :param stream_id: The ID of the stream, or None for a request or message</span>
+<span class="sd">    :type stream_id: str</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="Sound.__init__">
+<a class="viewcode-back" href="../../../api/device_components.html#sic_framework.devices.audio_playback.Sound.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channels</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">stream_id</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stream_id</span> <span class="o">=</span> <span class="n">stream_id</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">channels</span> <span class="o">=</span> <span class="n">channels</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">frame_size</span> <span class="o">=</span> <span class="n">BYTES_PER_SAMPLE</span> <span class="o">*</span> <span class="n">channels</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">is_complete</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># no more audio will arrive</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">is_stopped</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">seconds</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># the duration of the audio that was given to the device</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">error</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">done</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>  <span class="c1"># set when the sound has ended, for any reason</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_parts</span> <span class="o">=</span> <span class="n">collections</span><span class="o">.</span><span class="n">deque</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_position</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># in the first part</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_incomplete_frame</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">""</span></div>
+
+
+<div class="viewcode-block" id="Sound.add">
+<a class="viewcode-back" href="../../../api/device_components.html#sic_framework.devices.audio_playback.Sound.add">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">waveform</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Add audio to the end of this sound.</span>
+
+<span class="sd">        An incomplete frame at the end is kept for the next time. Dropping it would shift all later bytes</span>
+<span class="sd">        of the stream, which turns them into noise.</span>
+
+<span class="sd">        :param waveform: 16-bit audio, with interleaved channels</span>
+<span class="sd">        :type waveform: bytes</span>
+<span class="sd">        :param sample_rate: The sample rate of the audio</span>
+<span class="sd">        :type sample_rate: int</span>
+<span class="sd">        """</span>
+        <span class="n">waveform</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_incomplete_frame</span> <span class="o">+</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">waveform</span><span class="p">)</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">waveform</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">waveform</span><span class="p">)</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">frame_size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_incomplete_frame</span> <span class="o">=</span> <span class="n">waveform</span><span class="p">[</span><span class="n">end</span><span class="p">:]</span>
+        <span class="k">if</span> <span class="n">end</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_parts</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">waveform</span><span class="p">[:</span><span class="n">end</span><span class="p">],</span> <span class="n">sample_rate</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="Sound.take_block">
+<a class="viewcode-back" href="../../../api/device_components.html#sic_framework.devices.audio_playback.Sound.take_block">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">take_block</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">seconds</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Take the next block of audio out of this sound.</span>
+
+<span class="sd">        :param seconds: The maximum duration of the block</span>
+<span class="sd">        :type seconds: float</span>
+<span class="sd">        :return: The audio and its sample rate, or None if there is no audio now</span>
+<span class="sd">        :rtype: tuple[bytes, int] | None</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parts</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">waveform</span><span class="p">,</span> <span class="n">sample_rate</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parts</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">size</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">sample_rate</span> <span class="o">*</span> <span class="n">seconds</span><span class="p">))</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">frame_size</span>
+        <span class="n">block</span> <span class="o">=</span> <span class="n">waveform</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_position</span> <span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_position</span> <span class="o">+</span> <span class="n">size</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_position</span> <span class="o">+=</span> <span class="n">size</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_position</span> <span class="o">&gt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">waveform</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_parts</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_position</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">return</span> <span class="n">block</span><span class="p">,</span> <span class="n">sample_rate</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="AudioPlayback">
+<a class="viewcode-back" href="../../../api/device_components.html#sic_framework.devices.audio_playback.AudioPlayback">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AudioPlayback</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    A queue of audio, and a thread that plays it in small blocks.</span>
+
+<span class="sd">    Sounds are played in the order in which they arrive. Between two blocks, the thread checks if it has to stop.</span>
+<span class="sd">    The methods can be used from every thread. They do not wait until audio has been played.</span>
+
+<span class="sd">    :param write: Plays a block of audio: ``write(waveform, sample_rate, channels)``. It must wait while the device has</span>
+<span class="sd">        enough audio, because a stop only drops the audio that ``clear`` can drop.</span>
+<span class="sd">    :type write: function</span>
+<span class="sd">    :param clear: Drops the audio that the device has received but not played yet</span>
+<span class="sd">    :type clear: function</span>
+<span class="sd">    :param get_delay: Returns how many seconds of audio the device holds during playback</span>
+<span class="sd">    :type get_delay: function</span>
+<span class="sd">    :param output_message: Sends the AudioPlaybackMessages about streams</span>
+<span class="sd">    :type output_message: function</span>
+<span class="sd">    :param signal_to_stop: The thread ends when this event is set</span>
+<span class="sd">    :type signal_to_stop: threading.Event</span>
+<span class="sd">    :param stopped: This event is set when the thread has ended</span>
+<span class="sd">    :type stopped: threading.Event</span>
+<span class="sd">    :param logger: The logger of the speaker</span>
+<span class="sd">    :type logger: logging.Logger</span>
+<span class="sd">    :param finish: Called when the device has all audio of a sound, for a device that must know this. It must not wait.</span>
+<span class="sd">    :type finish: function</span>
+<span class="sd">    """</span>
+
+    <span class="n">BLOCK_SECONDS</span> <span class="o">=</span> <span class="mf">0.03</span>
+
+    <span class="n">CHUNK_TIMEOUT</span> <span class="o">=</span> <span class="mf">10.0</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    How many seconds to wait for the next chunk of a stream. Then the stream is stopped, so that an application that</span>
+<span class="sd">    crashed does not block the speaker.</span>
+<span class="sd">    """</span>
+
+    <span class="n">MAX_ENDED_STREAMS</span> <span class="o">=</span> <span class="mi">100</span>
+<span class="w">    </span><span class="sd">"""How many IDs of ended streams to remember, to ignore chunks that arrive too late."""</span>
+
+    <span class="n">_POLL_SECONDS</span> <span class="o">=</span> <span class="mf">0.1</span>
+
+<div class="viewcode-block" id="AudioPlayback.__init__">
+<a class="viewcode-back" href="../../../api/device_components.html#sic_framework.devices.audio_playback.AudioPlayback.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">write</span><span class="p">,</span> <span class="n">clear</span><span class="p">,</span> <span class="n">get_delay</span><span class="p">,</span> <span class="n">output_message</span><span class="p">,</span> <span class="n">signal_to_stop</span><span class="p">,</span> <span class="n">stopped</span><span class="p">,</span> <span class="n">logger</span><span class="p">,</span> <span class="n">finish</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_write</span> <span class="o">=</span> <span class="n">write</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_clear</span> <span class="o">=</span> <span class="n">clear</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_get_delay</span> <span class="o">=</span> <span class="n">get_delay</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_output_message</span> <span class="o">=</span> <span class="n">output_message</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_signal_to_stop</span> <span class="o">=</span> <span class="n">signal_to_stop</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stopped</span> <span class="o">=</span> <span class="n">stopped</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_logger</span> <span class="o">=</span> <span class="n">logger</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_finish</span> <span class="o">=</span> <span class="n">finish</span>
+
+        <span class="c1"># Protects everything below, and wakes up the thread</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_changed</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Condition</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span> <span class="o">=</span> <span class="n">collections</span><span class="o">.</span><span class="n">deque</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_ending</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># streams of which the device still plays the last part, with the time when it ends</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_ended_streams</span> <span class="o">=</span> <span class="n">collections</span><span class="o">.</span><span class="n">deque</span><span class="p">(</span><span class="n">maxlen</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">MAX_ENDED_STREAMS</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_clear_requested</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_is_closed</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="c1"># Only used by the thread</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_last_written</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_waiting_since</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_run</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"AudioPlayback"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_thread</span><span class="o">.</span><span class="n">daemon</span> <span class="o">=</span> <span class="kc">True</span></div>
+
+
+<div class="viewcode-block" id="AudioPlayback.start">
+<a class="viewcode-back" href="../../../api/device_components.html#sic_framework.devices.audio_playback.AudioPlayback.start">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Start the thread that plays the audio."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="AudioPlayback.play">
+<a class="viewcode-back" href="../../../api/device_components.html#sic_framework.devices.audio_playback.AudioPlayback.play">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">play</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">waveform</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">,</span> <span class="n">channels</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Add audio that is already complete to the queue.</span>
+
+<span class="sd">        :param waveform: 16-bit audio, with interleaved channels</span>
+<span class="sd">        :type waveform: bytes</span>
+<span class="sd">        :param sample_rate: The sample rate of the audio</span>
+<span class="sd">        :type sample_rate: int</span>
+<span class="sd">        :param channels: The number of channels in the audio</span>
+<span class="sd">        :type channels: int</span>
+<span class="sd">        :return: The sound. Wait for its ``done`` event to know when the device has all of it, or when it was stopped.</span>
+<span class="sd">        :rtype: Sound</span>
+<span class="sd">        """</span>
+        <span class="n">sound</span> <span class="o">=</span> <span class="n">Sound</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span>
+        <span class="n">sound</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">waveform</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">)</span>
+        <span class="n">sound</span><span class="o">.</span><span class="n">is_complete</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_changed</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_closed</span><span class="p">:</span>
+                <span class="n">sound</span><span class="o">.</span><span class="n">done</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sound</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_changed</span><span class="o">.</span><span class="n">notify_all</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">sound</span></div>
+
+
+<div class="viewcode-block" id="AudioPlayback.play_chunk">
+<a class="viewcode-back" href="../../../api/device_components.html#sic_framework.devices.audio_playback.AudioPlayback.play_chunk">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">play_chunk</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">chunk</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Add a chunk to its stream. The first chunk of a stream puts the stream in the queue.</span>
+
+<span class="sd">        :param chunk: The chunk</span>
+<span class="sd">        :type chunk: AudioChunkMessage</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">chunk</span><span class="o">.</span><span class="n">stream_id</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Ignoring an audio chunk without a stream_id"</span><span class="p">)</span>
+            <span class="k">return</span>
+
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_changed</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_closed</span> <span class="ow">or</span> <span class="n">chunk</span><span class="o">.</span><span class="n">stream_id</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ended_streams</span><span class="p">:</span>
+                <span class="k">return</span>
+            <span class="k">for</span> <span class="n">sound</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">sound</span><span class="o">.</span><span class="n">stream_id</span> <span class="o">==</span> <span class="n">chunk</span><span class="o">.</span><span class="n">stream_id</span><span class="p">:</span>
+                    <span class="k">break</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">sound</span> <span class="o">=</span> <span class="n">Sound</span><span class="p">(</span><span class="n">stream_id</span><span class="o">=</span><span class="n">chunk</span><span class="o">.</span><span class="n">stream_id</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sound</span><span class="p">)</span>
+
+            <span class="n">sound</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">chunk</span><span class="o">.</span><span class="n">waveform</span><span class="p">,</span> <span class="n">chunk</span><span class="o">.</span><span class="n">sample_rate</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">chunk</span><span class="o">.</span><span class="n">is_last</span><span class="p">:</span>
+                <span class="n">sound</span><span class="o">.</span><span class="n">is_complete</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_ended_streams</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">chunk</span><span class="o">.</span><span class="n">stream_id</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_changed</span><span class="o">.</span><span class="n">notify_all</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="AudioPlayback.stop">
+<a class="viewcode-back" href="../../../api/device_components.html#sic_framework.devices.audio_playback.AudioPlayback.stop">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">stream_id</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Stop a stream, or everything that is playing or waiting.</span>
+
+<span class="sd">        :param stream_id: The stream to stop. None stops all audio, including requests.</span>
+<span class="sd">        :type stream_id: str</span>
+<span class="sd">        """</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_changed</span><span class="p">:</span>
+            <span class="n">sounds</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span><span class="n">sound</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">sound</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ending</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">sound</span> <span class="ow">in</span> <span class="n">sounds</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">stream_id</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">sound</span><span class="o">.</span><span class="n">stream_id</span> <span class="o">==</span> <span class="n">stream_id</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_mark_stopped</span><span class="p">(</span><span class="n">sound</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">stream_id</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="c1"># Also when the queue is empty, because the device can still play the last part of a request</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_clear_requested</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">elif</span> <span class="n">stream_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ended_streams</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_ended_streams</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">stream_id</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_changed</span><span class="o">.</span><span class="n">notify_all</span><span class="p">()</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_mark_stopped</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sound</span><span class="p">):</span>
+        <span class="n">sound</span><span class="o">.</span><span class="n">is_stopped</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="n">sound</span><span class="o">.</span><span class="n">stream_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">sound</span><span class="o">.</span><span class="n">stream_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ended_streams</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_ended_streams</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sound</span><span class="o">.</span><span class="n">stream_id</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">while</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_signal_to_stop</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_handle_stops</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_handle_finished_streams</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_play_next_block</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_changed</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_is_closed</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="n">sounds</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+            <span class="c1"># Requests that still wait must return, or the component cannot clean up</span>
+            <span class="k">for</span> <span class="n">sound</span> <span class="ow">in</span> <span class="n">sounds</span><span class="p">:</span>
+                <span class="n">sound</span><span class="o">.</span><span class="n">done</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stopped</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_handle_stops</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_changed</span><span class="p">:</span>
+            <span class="n">stopped</span> <span class="o">=</span> <span class="p">[</span><span class="n">sound</span> <span class="k">for</span> <span class="n">sound</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span> <span class="k">if</span> <span class="n">sound</span><span class="o">.</span><span class="n">is_stopped</span><span class="p">]</span>
+            <span class="n">stopped</span> <span class="o">+=</span> <span class="p">[</span><span class="n">sound</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">sound</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ending</span> <span class="k">if</span> <span class="n">sound</span><span class="o">.</span><span class="n">is_stopped</span><span class="p">]</span>
+            <span class="n">clear</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_clear_requested</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="n">sound</span> <span class="ow">is</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_written</span> <span class="k">for</span> <span class="n">sound</span> <span class="ow">in</span> <span class="n">stopped</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_clear_requested</span> <span class="o">=</span> <span class="kc">False</span>
+            <span class="k">if</span> <span class="n">stopped</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span> <span class="o">=</span> <span class="n">collections</span><span class="o">.</span><span class="n">deque</span><span class="p">(</span><span class="n">sound</span> <span class="k">for</span> <span class="n">sound</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">sound</span><span class="o">.</span><span class="n">is_stopped</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_ending</span> <span class="o">=</span> <span class="p">[(</span><span class="n">end</span><span class="p">,</span> <span class="n">sound</span><span class="p">)</span> <span class="k">for</span> <span class="n">end</span><span class="p">,</span> <span class="n">sound</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ending</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">sound</span><span class="o">.</span><span class="n">is_stopped</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="n">clear</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_written</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">sound</span> <span class="ow">in</span> <span class="n">stopped</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">sound</span> <span class="ow">is</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_written</span><span class="p">:</span>
+                    <span class="n">sound</span><span class="o">.</span><span class="n">seconds</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">sound</span><span class="o">.</span><span class="n">seconds</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_delay</span><span class="p">())</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_last_written</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_clear</span><span class="p">()</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Could not clear the audio of the speaker: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
+
+        <span class="k">for</span> <span class="n">sound</span> <span class="ow">in</span> <span class="n">stopped</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_end</span><span class="p">(</span><span class="n">sound</span><span class="p">,</span> <span class="n">AudioPlaybackMessage</span><span class="o">.</span><span class="n">STOPPED</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_handle_finished_streams</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_changed</span><span class="p">:</span>
+            <span class="n">now</span> <span class="o">=</span> <span class="n">_now</span><span class="p">()</span>
+            <span class="n">finished</span> <span class="o">=</span> <span class="p">[</span><span class="n">sound</span> <span class="k">for</span> <span class="n">end</span><span class="p">,</span> <span class="n">sound</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ending</span> <span class="k">if</span> <span class="n">end</span> <span class="o">&lt;=</span> <span class="n">now</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">sound</span><span class="o">.</span><span class="n">is_stopped</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_ending</span> <span class="o">=</span> <span class="p">[(</span><span class="n">end</span><span class="p">,</span> <span class="n">sound</span><span class="p">)</span> <span class="k">for</span> <span class="n">end</span><span class="p">,</span> <span class="n">sound</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ending</span> <span class="k">if</span> <span class="n">sound</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">finished</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">sound</span> <span class="ow">in</span> <span class="n">finished</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_end</span><span class="p">(</span><span class="n">sound</span><span class="p">,</span> <span class="n">AudioPlaybackMessage</span><span class="o">.</span><span class="n">FINISHED</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_play_next_block</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_changed</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_clear_requested</span><span class="p">:</span>
+                <span class="k">return</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_changed</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_time_to_wait</span><span class="p">())</span>
+                <span class="k">return</span>
+            <span class="n">sound</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">sound</span><span class="o">.</span><span class="n">is_stopped</span><span class="p">:</span>
+                <span class="k">return</span>
+
+            <span class="n">block</span> <span class="o">=</span> <span class="n">sound</span><span class="o">.</span><span class="n">take_block</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">BLOCK_SECONDS</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">block</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">sound</span><span class="o">.</span><span class="n">is_complete</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_wait_for_chunk</span><span class="p">(</span><span class="n">sound</span><span class="p">)</span>
+                <span class="k">return</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_waiting_since</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">if</span> <span class="n">block</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">sound</span><span class="o">.</span><span class="n">stream_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">delay</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_delay</span><span class="p">()</span> <span class="k">if</span> <span class="n">sound</span><span class="o">.</span><span class="n">seconds</span> <span class="k">else</span> <span class="mi">0</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_ending</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">_now</span><span class="p">()</span> <span class="o">+</span> <span class="n">delay</span><span class="p">,</span> <span class="n">sound</span><span class="p">))</span>
+
+        <span class="k">if</span> <span class="n">block</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_finish</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_finish</span><span class="p">()</span>
+                <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Could not finish the audio of the speaker: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">sound</span><span class="o">.</span><span class="n">stream_id</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_end</span><span class="p">(</span><span class="n">sound</span><span class="p">)</span>
+            <span class="k">return</span>
+
+        <span class="n">waveform</span><span class="p">,</span> <span class="n">sample_rate</span> <span class="o">=</span> <span class="n">block</span>
+        <span class="n">is_first</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">sound</span><span class="o">.</span><span class="n">seconds</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_write</span><span class="p">(</span><span class="n">waveform</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">,</span> <span class="n">sound</span><span class="o">.</span><span class="n">channels</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_fail</span><span class="p">(</span><span class="n">sound</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+            <span class="k">return</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_last_written</span> <span class="o">=</span> <span class="n">sound</span>
+        <span class="n">sound</span><span class="o">.</span><span class="n">seconds</span> <span class="o">+=</span> <span class="nb">float</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">waveform</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="n">sound</span><span class="o">.</span><span class="n">frame_size</span> <span class="o">*</span> <span class="n">sample_rate</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">is_first</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_report</span><span class="p">(</span><span class="n">sound</span><span class="p">,</span> <span class="n">AudioPlaybackMessage</span><span class="o">.</span><span class="n">STARTED</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_wait_for_chunk</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sound</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_waiting_since</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_waiting_since</span> <span class="o">=</span> <span class="n">_now</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">_now</span><span class="p">()</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_waiting_since</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">CHUNK_TIMEOUT</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">"Stopping audio stream </span><span class="si">{}</span><span class="s2">: no audio arrived for </span><span class="si">{}</span><span class="s2"> seconds, and the last chunk was not "</span>
+                <span class="s2">"marked with is_last"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">sound</span><span class="o">.</span><span class="n">stream_id</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">CHUNK_TIMEOUT</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_waiting_since</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_mark_stopped</span><span class="p">(</span><span class="n">sound</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_changed</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_time_to_wait</span><span class="p">())</span>
+
+<div class="viewcode-block" id="AudioPlayback._time_to_wait">
+<a class="viewcode-back" href="../../../api/device_components.html#sic_framework.devices.audio_playback.AudioPlayback._time_to_wait">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_time_to_wait</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Wait until the next stream has finished, but keep checking if the component has to stop."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ending</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_POLL_SECONDS</span>
+        <span class="n">first_end</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">end</span> <span class="k">for</span> <span class="n">end</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ending</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_POLL_SECONDS</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.001</span><span class="p">,</span> <span class="n">first_end</span> <span class="o">-</span> <span class="n">_now</span><span class="p">()))</span></div>
+
+
+<div class="viewcode-block" id="AudioPlayback._fail">
+<a class="viewcode-back" href="../../../api/device_components.html#sic_framework.devices.audio_playback.AudioPlayback._fail">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_fail</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sound</span><span class="p">,</span> <span class="n">error</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""End a sound that the device could not play. A request gives the error to the application."""</span>
+        <span class="n">sound</span><span class="o">.</span><span class="n">error</span> <span class="o">=</span> <span class="n">error</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Could not play audio: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">error</span><span class="p">))</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_changed</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">sound</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">sound</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_mark_stopped</span><span class="p">(</span><span class="n">sound</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_end</span><span class="p">(</span><span class="n">sound</span><span class="p">,</span> <span class="n">AudioPlaybackMessage</span><span class="o">.</span><span class="n">STOPPED</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sound</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">state</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_report</span><span class="p">(</span><span class="n">sound</span><span class="p">,</span> <span class="n">state</span><span class="p">)</span>
+        <span class="n">sound</span><span class="o">.</span><span class="n">done</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_report</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sound</span><span class="p">,</span> <span class="n">state</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">sound</span><span class="o">.</span><span class="n">stream_id</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_output_message</span><span class="p">(</span><span class="n">AudioPlaybackMessage</span><span class="p">(</span><span class="n">sound</span><span class="o">.</span><span class="n">stream_id</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">sound</span><span class="o">.</span><span class="n">seconds</span><span class="p">))</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Could not send the state of audio stream </span><span class="si">{}</span><span class="s2">: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">sound</span><span class="o">.</span><span class="n">stream_id</span><span class="p">,</span> <span class="n">e</span><span class="p">))</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

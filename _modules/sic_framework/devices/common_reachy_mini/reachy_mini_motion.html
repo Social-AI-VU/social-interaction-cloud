@@ -1,0 +1,550 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.devices.common_reachy_mini.reachy_mini_motion &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.devices.common_reachy_mini.reachy_mini_motion</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.devices.common_reachy_mini.reachy_mini_motion</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">reachy_mini.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_head_pose</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.component_manager_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICComponentManager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.connector</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICConnector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICConfMessage</span><span class="p">,</span> <span class="n">SICMessage</span><span class="p">,</span> <span class="n">SICRequest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.actuator_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICActuator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_sic_instance</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_reachy_mini.reachy_mini_autonomous</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ReachyMiniAutonomousActuator</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="n">DEFAULT_ANIMATION_LIBRARIES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"emotions"</span><span class="p">:</span> <span class="s2">"pollen-robotics/reachy-mini-emotions-library"</span><span class="p">,</span>
+    <span class="s2">"dances"</span><span class="p">:</span> <span class="s2">"pollen-robotics/reachy-mini-dances-library"</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<div class="viewcode-block" id="ReachyMiniMotionConf">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniMotionConf">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniMotionConf</span><span class="p">(</span><span class="n">SICConfMessage</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    :param animation_libraries: Mapping of library name to the Hugging Face</span>
+<span class="sd">        dataset holding its recorded moves. Defaults to Pollen's emotions and</span>
+<span class="sd">        dances libraries; add your own recorded-move datasets here.</span>
+<span class="sd">    :param preload_animations: Download/load the libraries in the background</span>
+<span class="sd">        on start, so the first animation request does not have to wait.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniMotionConf.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniMotionConf.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">animation_libraries</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">preload_animations</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniMotionConf</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">animation_libraries</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">animation_libraries</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">DEFAULT_ANIMATION_LIBRARIES</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">animation_libraries</span> <span class="o">=</span> <span class="n">animation_libraries</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">preload_animations</span> <span class="o">=</span> <span class="n">preload_animations</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniHeadRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniHeadRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniHeadRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Move Reachy Mini's head to a target pose.</span>
+
+<span class="sd">    Translation values are in millimeters when mm=True, meters otherwise.</span>
+<span class="sd">    Rotation values are in degrees when degrees=True, radians otherwise.</span>
+
+<span class="sd">    :param x: Translation along X axis.</span>
+<span class="sd">    :param y: Translation along Y axis.</span>
+<span class="sd">    :param z: Translation along Z axis.</span>
+<span class="sd">    :param roll: Rotation around X axis.</span>
+<span class="sd">    :param pitch: Rotation around Y axis.</span>
+<span class="sd">    :param yaw: Rotation around Z axis.</span>
+<span class="sd">    :param duration: Movement duration in seconds.</span>
+<span class="sd">    :param method: Interpolation method ("linear", "minjerk", "ease_in_out", "cartoon").</span>
+<span class="sd">    :param degrees: Whether rotation values are in degrees.</span>
+<span class="sd">    :param mm: Whether translation values are in millimeters.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniHeadRequest.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniHeadRequest.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">z</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">roll</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">pitch</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">yaw</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+                 <span class="n">duration</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"minjerk"</span><span class="p">,</span> <span class="n">degrees</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">mm</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniHeadRequest</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">=</span> <span class="n">x</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">y</span> <span class="o">=</span> <span class="n">y</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">z</span> <span class="o">=</span> <span class="n">z</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">roll</span> <span class="o">=</span> <span class="n">roll</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pitch</span> <span class="o">=</span> <span class="n">pitch</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">yaw</span> <span class="o">=</span> <span class="n">yaw</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">duration</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">method</span> <span class="o">=</span> <span class="n">method</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">degrees</span> <span class="o">=</span> <span class="n">degrees</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mm</span> <span class="o">=</span> <span class="n">mm</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniAntennaRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniAntennaRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniAntennaRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Move Reachy Mini's antennas.</span>
+
+<span class="sd">    :param right: Right antenna angle in radians.</span>
+<span class="sd">    :param left: Left antenna angle in radians.</span>
+<span class="sd">    :param duration: Movement duration in seconds.</span>
+<span class="sd">    :param method: Interpolation method.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniAntennaRequest.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniAntennaRequest.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">left</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"minjerk"</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniAntennaRequest</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">right</span> <span class="o">=</span> <span class="n">right</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">left</span> <span class="o">=</span> <span class="n">left</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">duration</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">method</span> <span class="o">=</span> <span class="n">method</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniBodyYawRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniBodyYawRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniBodyYawRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Rotate Reachy Mini's body around the vertical axis.</span>
+
+<span class="sd">    :param yaw: Target yaw angle in radians.</span>
+<span class="sd">    :param duration: Movement duration in seconds.</span>
+<span class="sd">    :param method: Interpolation method.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniBodyYawRequest.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniBodyYawRequest.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">yaw</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"minjerk"</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniBodyYawRequest</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">yaw</span> <span class="o">=</span> <span class="n">yaw</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">duration</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">method</span> <span class="o">=</span> <span class="n">method</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniFullMotionRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniFullMotionRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniFullMotionRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Combined motion command for head, antennas, and body.</span>
+
+<span class="sd">    :param head: 4x4 pose matrix (numpy array) or None.</span>
+<span class="sd">    :param antennas: [right, left] angles in radians or None.</span>
+<span class="sd">    :param body_yaw: Body yaw in radians or None.</span>
+<span class="sd">    :param duration: Movement duration in seconds.</span>
+<span class="sd">    :param method: Interpolation method.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniFullMotionRequest.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniFullMotionRequest.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">head</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">antennas</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">body_yaw</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                 <span class="n">duration</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"minjerk"</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniFullMotionRequest</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">head</span> <span class="o">=</span> <span class="n">head</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">antennas</span> <span class="o">=</span> <span class="n">antennas</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">body_yaw</span> <span class="o">=</span> <span class="n">body_yaw</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">duration</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">method</span> <span class="o">=</span> <span class="n">method</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniSetTargetRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniSetTargetRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniSetTargetRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Instant (non-interpolated) position command for real-time control.</span>
+
+<span class="sd">    :param head: 4x4 pose matrix (numpy array) or None.</span>
+<span class="sd">    :param antennas: [right, left] angles in radians or None.</span>
+<span class="sd">    :param body_yaw: Body yaw in radians or None.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniSetTargetRequest.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniSetTargetRequest.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">head</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">antennas</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">body_yaw</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniSetTargetRequest</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">head</span> <span class="o">=</span> <span class="n">head</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">antennas</span> <span class="o">=</span> <span class="n">antennas</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">body_yaw</span> <span class="o">=</span> <span class="n">body_yaw</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniAnimationRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniAnimationRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniAnimationRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Play a recorded animation, such as an emotion or a dance, by name.</span>
+
+<span class="sd">    Either the short or full name works, like ``NaoqiAnimationRequest``:</span>
+
+<span class="sd">    - ``"cheerful1"``, ``"sad1"``, ``"simple_nod"``: searched in all libraries</span>
+<span class="sd">    - ``"emotions/cheerful1"``, ``"dances/simple_nod"``: from that library</span>
+
+<span class="sd">    Use :class:`ReachyMiniGetAnimationsRequest` to list the available names.</span>
+<span class="sd">    The request returns once the animation has finished.</span>
+
+<span class="sd">    :param animation_name: The animation name or path.</span>
+<span class="sd">    :param sound: Play the sound that comes with the animation, if any</span>
+<span class="sd">        (most emotions have one).</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniAnimationRequest.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniAnimationRequest.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">animation_name</span><span class="p">,</span> <span class="n">sound</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniAnimationRequest</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">animation_name</span> <span class="o">=</span> <span class="n">animation_name</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sound</span> <span class="o">=</span> <span class="n">sound</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniGetAnimationsRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniGetAnimationsRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniGetAnimationsRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""List the animations available to :class:`ReachyMiniAnimationRequest`.</span>
+
+<span class="sd">    Replies with a :class:`ReachyMiniAnimationsMessage`.</span>
+<span class="sd">    """</span>
+
+    <span class="k">pass</span></div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniAnimationsMessage">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniAnimationsMessage">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniAnimationsMessage</span><span class="p">(</span><span class="n">SICMessage</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Available animations per library.</span>
+
+<span class="sd">    :param animations: Dict of library name to a sorted list of animation names,</span>
+<span class="sd">        e.g. ``{"emotions": ["amazed1", ...], "dances": ["chicken_peck", ...]}``.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniAnimationsMessage.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniAnimationsMessage.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">animations</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniAnimationsMessage</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">animations</span> <span class="o">=</span> <span class="n">animations</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniMotionActuator">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniMotionActuator">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniMotionActuator</span><span class="p">(</span><span class="n">SICActuator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Controls Reachy Mini head, antenna, and body motion."""</span>
+
+<div class="viewcode-block" id="ReachyMiniMotionActuator.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniMotionActuator.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniMotionActuator</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.reachy_mini</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReachyMiniDevice</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">mini</span> <span class="o">=</span> <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_mini_instance</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_animation_libraries</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_animation_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">preload_animations</span><span class="p">:</span>
+            <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span>
+                <span class="n">target</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_preload_animations</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"ReachyMiniAnimationPreload"</span><span class="p">,</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="p">)</span><span class="o">.</span><span class="n">start</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniMotionActuator.get_conf">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniMotionActuator.get_conf">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_conf</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">ReachyMiniMotionConf</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniMotionActuator.get_inputs">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniMotionActuator.get_inputs">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_inputs</span><span class="p">():</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="n">ReachyMiniHeadRequest</span><span class="p">,</span>
+            <span class="n">ReachyMiniAntennaRequest</span><span class="p">,</span>
+            <span class="n">ReachyMiniBodyYawRequest</span><span class="p">,</span>
+            <span class="n">ReachyMiniFullMotionRequest</span><span class="p">,</span>
+            <span class="n">ReachyMiniSetTargetRequest</span><span class="p">,</span>
+            <span class="n">ReachyMiniAnimationRequest</span><span class="p">,</span>
+            <span class="n">ReachyMiniGetAnimationsRequest</span><span class="p">,</span>
+        <span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniMotionActuator.get_output">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniMotionActuator.get_output">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_output</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">SICMessage</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniMotionActuator.execute">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniMotionActuator.execute">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniHeadRequest</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_move_head</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniAntennaRequest</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_move_antennas</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniBodyYawRequest</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_move_body</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniFullMotionRequest</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_move_full</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniSetTargetRequest</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_set_target</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniAnimationRequest</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_play_animation</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniGetAnimationsRequest</span><span class="p">):</span>
+                <span class="k">return</span> <span class="n">ReachyMiniAnimationsMessage</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_list_animations</span><span class="p">())</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Motion command failed: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="n">SICMessage</span><span class="p">()</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_move_head</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+        <span class="n">pose</span> <span class="o">=</span> <span class="n">create_head_pose</span><span class="p">(</span>
+            <span class="n">x</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">z</span><span class="p">,</span>
+            <span class="n">roll</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">roll</span><span class="p">,</span> <span class="n">pitch</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">pitch</span><span class="p">,</span> <span class="n">yaw</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">yaw</span><span class="p">,</span>
+            <span class="n">degrees</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">degrees</span><span class="p">,</span> <span class="n">mm</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">mm</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_goto</span><span class="p">(</span><span class="n">head</span><span class="o">=</span><span class="n">pose</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">duration</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">method</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_move_antennas</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_goto</span><span class="p">(</span>
+            <span class="n">antennas</span><span class="o">=</span><span class="p">[</span><span class="n">request</span><span class="o">.</span><span class="n">right</span><span class="p">,</span> <span class="n">request</span><span class="o">.</span><span class="n">left</span><span class="p">],</span>
+            <span class="n">duration</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">duration</span><span class="p">,</span>
+            <span class="n">method</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">method</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_move_body</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_goto</span><span class="p">(</span>
+            <span class="n">body_yaw</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">yaw</span><span class="p">,</span>
+            <span class="n">duration</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">duration</span><span class="p">,</span>
+            <span class="n">method</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">method</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_move_full</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_goto</span><span class="p">(</span>
+            <span class="n">head</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">head</span><span class="p">,</span>
+            <span class="n">antennas</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">antennas</span><span class="p">,</span>
+            <span class="n">body_yaw</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">body_yaw</span><span class="p">,</span>
+            <span class="n">duration</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">duration</span><span class="p">,</span>
+            <span class="n">method</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">method</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_set_target</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+        <span class="n">autonomous</span> <span class="o">=</span> <span class="n">ReachyMiniAutonomousActuator</span><span class="o">.</span><span class="n">get_instance</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">autonomous</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">autonomous</span><span class="o">.</span><span class="n">set_target</span><span class="p">(</span><span class="n">head</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">head</span><span class="p">,</span> <span class="n">antennas</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">antennas</span><span class="p">,</span>
+                                  <span class="n">body_yaw</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">body_yaw</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">set_target</span><span class="p">(</span><span class="n">head</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">head</span><span class="p">,</span> <span class="n">antennas</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">antennas</span><span class="p">,</span>
+                                 <span class="n">body_yaw</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">body_yaw</span><span class="p">)</span>
+
+<div class="viewcode-block" id="ReachyMiniMotionActuator._goto">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniMotionActuator._goto">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_goto</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">head</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">antennas</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">body_yaw</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"minjerk"</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Run an interpolated move, blended with the autonomous movement when it is running."""</span>
+        <span class="n">autonomous</span> <span class="o">=</span> <span class="n">ReachyMiniAutonomousActuator</span><span class="o">.</span><span class="n">get_instance</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">autonomous</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">autonomous</span><span class="o">.</span><span class="n">goto</span><span class="p">(</span><span class="n">head</span><span class="o">=</span><span class="n">head</span><span class="p">,</span> <span class="n">antennas</span><span class="o">=</span><span class="n">antennas</span><span class="p">,</span> <span class="n">body_yaw</span><span class="o">=</span><span class="n">body_yaw</span><span class="p">,</span>
+                            <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">goto_target</span><span class="p">(</span><span class="n">head</span><span class="o">=</span><span class="n">head</span><span class="p">,</span> <span class="n">antennas</span><span class="o">=</span><span class="n">antennas</span><span class="p">,</span> <span class="n">body_yaw</span><span class="o">=</span><span class="n">body_yaw</span><span class="p">,</span>
+                                  <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_play_animation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+        <span class="n">move</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_animation</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">animation_name</span><span class="p">)</span>
+        <span class="n">sound_path</span> <span class="o">=</span> <span class="n">move</span><span class="o">.</span><span class="n">sound_path</span> <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">sound</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">autonomous</span> <span class="o">=</span> <span class="n">ReachyMiniAutonomousActuator</span><span class="o">.</span><span class="n">get_instance</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">autonomous</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">autonomous</span><span class="o">.</span><span class="n">play_animation</span><span class="p">(</span><span class="n">move</span><span class="p">,</span> <span class="n">sound_path</span><span class="o">=</span><span class="n">sound_path</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">play_move</span><span class="p">(</span><span class="n">move</span><span class="p">,</span> <span class="n">initial_goto_duration</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">sound</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">sound</span><span class="p">)</span>
+
+<div class="viewcode-block" id="ReachyMiniMotionActuator._find_animation">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniMotionActuator._find_animation">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_find_animation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Resolve a short (``"sad1"``) or full (``"emotions/sad1"``) name to a recorded move."""</span>
+        <span class="n">library_name</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">short_name</span> <span class="o">=</span> <span class="n">name</span><span class="o">.</span><span class="n">rpartition</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">library_name</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">library_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">animation_libraries</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Unknown animation library '</span><span class="si">{}</span><span class="s2">'. Available: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                    <span class="n">library_name</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">animation_libraries</span><span class="p">)))</span>
+            <span class="n">candidates</span> <span class="o">=</span> <span class="p">[</span><span class="n">library_name</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">candidates</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">animation_libraries</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">candidate</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">:</span>
+            <span class="n">library</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_animation_library</span><span class="p">(</span><span class="n">candidate</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">short_name</span> <span class="ow">in</span> <span class="n">library</span><span class="o">.</span><span class="n">moves</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">library</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">short_name</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"Unknown animation '</span><span class="si">{}</span><span class="s2">'. Use ReachyMiniGetAnimationsRequest to list the "</span>
+            <span class="s2">"available animations."</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">name</span><span class="p">))</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_list_animations</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="n">name</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_get_animation_library</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">list_moves</span><span class="p">())</span>
+            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">animation_libraries</span>
+        <span class="p">}</span>
+
+<div class="viewcode-block" id="ReachyMiniMotionActuator._get_animation_library">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniMotionActuator._get_animation_library">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_animation_library</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Load a library on first use; downloads it from Hugging Face if not cached yet."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">reachy_mini.motion.recorded_move</span><span class="w"> </span><span class="kn">import</span> <span class="n">RecordedMoves</span>
+
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_animation_lock</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_animation_libraries</span><span class="p">:</span>
+                <span class="n">dataset</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">animation_libraries</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Loading animation library '</span><span class="si">{}</span><span class="s2">' (</span><span class="si">{}</span><span class="s2">)"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">dataset</span><span class="p">))</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_animation_libraries</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">RecordedMoves</span><span class="p">(</span><span class="n">dataset</span><span class="p">)</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_animation_libraries</span><span class="p">[</span><span class="n">name</span><span class="p">]</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_preload_animations</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">animation_libraries</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_get_animation_library</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Could not load animation library '</span><span class="si">{}</span><span class="s2">': </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">e</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_cleanup</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">pass</span></div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniMotion">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_motion.ReachyMiniMotion">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniMotion</span><span class="p">(</span><span class="n">SICConnector</span><span class="p">):</span>
+    <span class="n">component_class</span> <span class="o">=</span> <span class="n">ReachyMiniMotionActuator</span>
+    <span class="n">component_group</span> <span class="o">=</span> <span class="s2">"ReachyMini"</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">SICComponentManager</span><span class="p">([</span><span class="n">ReachyMiniMotionActuator</span><span class="p">],</span> <span class="n">component_group</span><span class="o">=</span><span class="s2">"ReachyMini"</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

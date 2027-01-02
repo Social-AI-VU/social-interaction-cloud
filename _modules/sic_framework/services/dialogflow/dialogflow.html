@@ -1,0 +1,582 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.services.dialogflow.dialogflow &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.services.dialogflow.dialogflow</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.services.dialogflow.dialogflow</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">TODO explain dialogflow</span>
+<span class="sd">bi-directional stream</span>
+<span class="sd">a response is sent per audio chunk, but sending a long audio chunk might generate multiple responses.</span>
+
+<span class="sd">https://github.com/googleapis/python-dialogflow/blob/main/samples/snippets/detect_intent_stream.py</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">google</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">google.cloud</span><span class="w"> </span><span class="kn">import</span> <span class="n">dialogflow</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">google.oauth2.service_account</span><span class="w"> </span><span class="kn">import</span> <span class="n">Credentials</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">six.moves</span><span class="w"> </span><span class="kn">import</span> <span class="n">queue</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICComponentManager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.commands</span><span class="w"> </span><span class="kn">import</span> <span class="n">service_command</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.service_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICService</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.connector</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICConnector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">AudioMessage</span><span class="p">,</span>
+    <span class="n">SICConfMessage</span><span class="p">,</span>
+    <span class="n">SICMessage</span><span class="p">,</span>
+    <span class="n">SICRequest</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_sic_instance</span>
+
+
+<div class="viewcode-block" id="GetIntentRequest">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.GetIntentRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GetIntentRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<div class="viewcode-block" id="GetIntentRequest.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.GetIntentRequest.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">session_id</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">contexts_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Every dialogflow conversation must use a (semi) unique conversation id to keep track</span>
+<span class="sd">        of the conversation. The conversation is forgotten after 20 minutes.</span>
+<span class="sd">        :param session_id: a (randomly generated) id, but the same one for the whole conversation</span>
+<span class="sd">        :param contexts_dict: a dictionary containing context_name-lifespan pairs, e.g., contexts_dict = {"name": 5, "food": 5}.</span>
+<span class="sd">        The context_name is used for forming the unique identifier of the context. lifespan_count is the number of</span>
+<span class="sd">        conversational query requests after which the context expires</span>
+<span class="sd">        """</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">session_id</span> <span class="o">=</span> <span class="n">session_id</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">contexts_dict</span> <span class="o">=</span> <span class="n">contexts_dict</span> <span class="k">if</span> <span class="n">contexts_dict</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{}</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="StopListeningMessage">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.StopListeningMessage">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">StopListeningMessage</span><span class="p">(</span><span class="n">SICMessage</span><span class="p">):</span>
+<div class="viewcode-block" id="StopListeningMessage.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.StopListeningMessage.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">session_id</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Stop the conversation and determine a last intent. Dialogflow automatically stops listening when it thinks the</span>
+<span class="sd">        user is done talking, but this can be used to force intent detection as well.</span>
+<span class="sd">        :param session_id: a (randomly generated) id, but the same one for the whole conversation</span>
+<span class="sd">        """</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">session_id</span> <span class="o">=</span> <span class="n">session_id</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="RecognitionResult">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.RecognitionResult">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">RecognitionResult</span><span class="p">(</span><span class="n">SICMessage</span><span class="p">):</span>
+<div class="viewcode-block" id="RecognitionResult.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.RecognitionResult.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">response</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Dialogflow's understanding of the conversation up to that point. Is streamed during the execution of the request</span>
+<span class="sd">        to provide interim results.</span>
+
+<span class="sd">        Python code example::</span>
+
+<span class="sd">            message = RecognitionResult()</span>
+<span class="sd">            text = message.response.recognition_result.transcript</span>
+
+<span class="sd">        Example data::</span>
+
+<span class="sd">            recognition_result {</span>
+<span class="sd">              message_type: TRANSCRIPT</span>
+<span class="sd">              transcript: "hey how are you"</span>
+<span class="sd">              is_final: true</span>
+<span class="sd">              confidence: 0.948654055595398</span>
+<span class="sd">              speech_end_offset {</span>
+<span class="sd">                seconds: 1</span>
+<span class="sd">                nanos: 770000000</span>
+<span class="sd">              }</span>
+<span class="sd">              language_code: "en-us"</span>
+<span class="sd">            }</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">response</span> <span class="o">=</span> <span class="n">response</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="QueryResult">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.QueryResult">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">QueryResult</span><span class="p">(</span><span class="n">SICMessage</span><span class="p">):</span>
+<div class="viewcode-block" id="QueryResult.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.QueryResult.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">response</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The Dialogflow agent's response.</span>
+
+<span class="sd">        Python code example::</span>
+
+<span class="sd">            message = QueryResult()</span>
+<span class="sd">            text = message.response.query_result.fulfillment_text</span>
+<span class="sd">            intent_name = message.response.query_result.intent.display_name</span>
+
+<span class="sd">        Example data::</span>
+
+<span class="sd">            response_id: "3bd4cd13-78a0-411c-afaf-6facf23a4649-18dedd3b"</span>
+<span class="sd">            query_result {</span>
+<span class="sd">              query_text: "hey how are you"</span>
+<span class="sd">              action: "input.welcome"</span>
+<span class="sd">              parameters {</span>
+<span class="sd">              }</span>
+<span class="sd">              all_required_params_present: true</span>
+<span class="sd">              fulfillment_text: "Greetings! How can I assist?"</span>
+<span class="sd">              fulfillment_messages {</span>
+<span class="sd">                text {</span>
+<span class="sd">                  text: "Greetings! How can I assist?"</span>
+<span class="sd">                }</span>
+<span class="sd">              }</span>
+<span class="sd">              intent {</span>
+<span class="sd">                name: "projects/dialogflow-test-project-376814/agent/intents/6f3dc378-8b67-4e85-86c0-4c02f818abef"</span>
+<span class="sd">                display_name: "Default Welcome Intent"</span>
+<span class="sd">              }</span>
+<span class="sd">              intent_detection_confidence: 0.4754425585269928</span>
+<span class="sd">              language_code: "en"</span>
+<span class="sd">            }</span>
+<span class="sd">            webhook_status {</span>
+<span class="sd">            }</span>
+<span class="sd">        """</span>
+        <span class="c1"># the raw dialogflow response</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">response</span> <span class="o">=</span> <span class="n">response</span>
+
+        <span class="c1"># some helper variables that extract useful data</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">intent</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="s2">"query_result"</span> <span class="ow">in</span> <span class="n">response</span> <span class="ow">and</span> <span class="n">response</span><span class="o">.</span><span class="n">query_result</span><span class="o">.</span><span class="n">intent</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">intent</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">query_result</span><span class="o">.</span><span class="n">intent</span><span class="o">.</span><span class="n">display_name</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">fulfillment_message</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="s2">"query_result"</span> <span class="ow">in</span> <span class="n">response</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span>
+            <span class="n">response</span><span class="o">.</span><span class="n">query_result</span><span class="o">.</span><span class="n">fulfillment_messages</span>
+        <span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">fulfillment_message</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span>
+                <span class="n">response</span><span class="o">.</span><span class="n">query_result</span><span class="o">.</span><span class="n">fulfillment_messages</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">text</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="DialogflowConf">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.DialogflowConf">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DialogflowConf</span><span class="p">(</span><span class="n">SICConfMessage</span><span class="p">):</span>
+<div class="viewcode-block" id="DialogflowConf.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.DialogflowConf.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">keyfile_json</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
+        <span class="n">sample_rate_hertz</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">44100</span><span class="p">,</span>
+        <span class="n">audio_encoding</span><span class="o">=</span><span class="n">dialogflow</span><span class="o">.</span><span class="n">AudioEncoding</span><span class="o">.</span><span class="n">AUDIO_ENCODING_LINEAR_16</span><span class="p">,</span>
+        <span class="n">language</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"en-US"</span><span class="p">,</span>
+        <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        :param keyfile_json: Dict of google service account json key file, which has access to your dialogflow</span>
+<span class="sd">                                    agent. Example `keyfile_json = json.load(open("my-dialogflow-project.json"))`</span>
+<span class="sd">        :param sample_rate_hertz: 44100Hz by default. Use 16000 for a Nao/Pepper robot.</span>
+<span class="sd">        :param audio_encoding: encoding for the audio</span>
+<span class="sd">        :param language: the language of the Dialogflow agent</span>
+<span class="sd">        :param timeout: the maximum time in seconds to wait for a response from Dialogflow. Default is None, which means no timeout,</span>
+<span class="sd">                                    and it will listen indefinitely until it thinks the user is done talking.</span>
+<span class="sd">        """</span>
+        <span class="n">SICConfMessage</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+        <span class="c1"># init Dialogflow variables</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">language_code</span> <span class="o">=</span> <span class="n">language</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">project_id</span> <span class="o">=</span> <span class="n">keyfile_json</span><span class="p">[</span><span class="s2">"project_id"</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">keyfile_json</span> <span class="o">=</span> <span class="n">keyfile_json</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sample_rate_hertz</span> <span class="o">=</span> <span class="n">sample_rate_hertz</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">audio_encoding</span> <span class="o">=</span> <span class="n">audio_encoding</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">timeout</span> <span class="o">=</span> <span class="n">timeout</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="DialogflowComponent">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.DialogflowComponent">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DialogflowComponent</span><span class="p">(</span><span class="n">SICService</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Notes:</span>
+<span class="sd">        This service listens to both AudioMessages and GetIntentRequests.</span>
+<span class="sd">        As soon as an intent is received, it will start streaming the audio to dialogflow, and while it is listening</span>
+<span class="sd">        send out intermediate results as RecognitionResult messages. This all occurs on the same channel.</span>
+
+<span class="sd">        Requires audio to be no more than 250ms chunks as interim results are given a few times a second, and we block</span>
+<span class="sd">        reading a request until a new audio message is available.</span>
+
+<span class="sd">        The buffer length is 1 such that it discards audio before we request it to listen. The buffer is updated as</span>
+<span class="sd">        new audio becomes available by the register_message_handler. This queue enables the generator to wait for new</span>
+<span class="sd">        audio messages, and yield them to dialogflow. The request generator SHOULD be quite fast, fast enough</span>
+<span class="sd">        that it won't drop messages due to the queue size of 1.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="DialogflowComponent.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.DialogflowComponent.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">responses</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">dialogflow_is_init</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">init_dialogflow</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="DialogflowComponent.init_dialogflow">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.DialogflowComponent.init_dialogflow">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">init_dialogflow</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># Setup session client</span>
+        <span class="n">credentials</span> <span class="o">=</span> <span class="n">Credentials</span><span class="o">.</span><span class="n">from_service_account_info</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">keyfile_json</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">session_client</span> <span class="o">=</span> <span class="n">dialogflow</span><span class="o">.</span><span class="n">SessionsClient</span><span class="p">(</span><span class="n">credentials</span><span class="o">=</span><span class="n">credentials</span><span class="p">)</span>
+
+        <span class="c1"># Set default audio parameters</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dialogflow_audio_config</span> <span class="o">=</span> <span class="n">dialogflow</span><span class="o">.</span><span class="n">InputAudioConfig</span><span class="p">(</span>
+            <span class="n">audio_encoding</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">audio_encoding</span><span class="p">,</span>
+            <span class="n">language_code</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">language_code</span><span class="p">,</span>
+            <span class="n">sample_rate_hertz</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">sample_rate_hertz</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="c1"># TODO for text to speech, add this to the first StreamingDetectIntentRequest call</span>
+        <span class="n">synt_conf</span> <span class="o">=</span> <span class="n">dialogflow</span><span class="o">.</span><span class="n">SynthesizeSpeechConfig</span><span class="p">(</span>
+            <span class="n">effects_profile_id</span><span class="o">=</span><span class="s2">"en-US-Neural2-F"</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">output_audio_config</span> <span class="o">=</span> <span class="n">dialogflow</span><span class="o">.</span><span class="n">OutputAudioConfig</span><span class="p">(</span>
+            <span class="n">audio_encoding</span><span class="o">=</span><span class="n">dialogflow</span><span class="o">.</span><span class="n">OutputAudioEncoding</span><span class="o">.</span><span class="n">OUTPUT_AUDIO_ENCODING_MP3</span><span class="p">,</span>
+            <span class="n">sample_rate_hertz</span><span class="o">=</span><span class="mi">44100</span><span class="p">,</span>
+            <span class="n">synthesize_speech_config</span><span class="o">=</span><span class="n">synt_conf</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">query_input</span> <span class="o">=</span> <span class="n">dialogflow</span><span class="o">.</span><span class="n">QueryInput</span><span class="p">(</span>
+            <span class="n">audio_config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">dialogflow_audio_config</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">message_was_final</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">audio_buffer</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dialogflow_is_init</span> <span class="o">=</span> <span class="kc">True</span>
+
+        <span class="c1"># Initialize a collection of contexts to be activated before this query is executed.</span>
+        <span class="c1"># See more details at https://cloud.google.com/python/docs/reference/dialogflow/latest/google.cloud.dialogflow_v2.types.Context.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dialogflow_context</span> <span class="o">=</span> <span class="p">[]</span></div>
+
+
+<div class="viewcode-block" id="DialogflowComponent.on_message">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.DialogflowComponent.on_message">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_message</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">AudioMessage</span><span class="p">):</span>
+            <span class="c1"># update the audio message in the queue</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">audio_buffer</span><span class="o">.</span><span class="n">put_nowait</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">waveform</span><span class="p">)</span>
+            <span class="k">except</span> <span class="n">queue</span><span class="o">.</span><span class="n">Full</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">audio_buffer</span><span class="o">.</span><span class="n">get_nowait</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">audio_buffer</span><span class="o">.</span><span class="n">put_nowait</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">waveform</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">StopListeningMessage</span><span class="p">):</span>
+            <span class="c1"># force the request generator to break, which indicates to dialogflow we want an intent for the</span>
+            <span class="c1"># audio sent so far.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">message_was_final</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+            <span class="c1"># time.sleep(1)</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="n">session_client</span>
+            <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
+                <span class="k">pass</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">dialogflow_is_init</span> <span class="o">=</span> <span class="kc">False</span></div>
+
+
+<div class="viewcode-block" id="DialogflowComponent.on_request">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.DialogflowComponent.on_request">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">dialogflow_is_init</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">init_dialogflow</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">GetIntentRequest</span><span class="p">):</span>
+            <span class="n">reply</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_intent</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">reply</span>
+
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">"Unknown request type </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">request</span><span class="p">)))</span></div>
+
+
+<div class="viewcode-block" id="DialogflowComponent.request_generator">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.DialogflowComponent.request_generator">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">request_generator</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">session_path</span><span class="p">,</span> <span class="n">query_params</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="c1"># first request to Dialogflow needs to be a setup request with the session parameters</span>
+            <span class="c1"># optional: output_audio_config=self.output_audio_config</span>
+            <span class="k">yield</span> <span class="n">dialogflow</span><span class="o">.</span><span class="n">StreamingDetectIntentRequest</span><span class="p">(</span>
+                <span class="n">session</span><span class="o">=</span><span class="n">session_path</span><span class="p">,</span>
+                <span class="n">query_input</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">query_input</span><span class="p">,</span>
+                <span class="n">query_params</span><span class="o">=</span><span class="n">query_params</span><span class="p">,</span>
+            <span class="p">)</span>
+
+            <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+
+            <span class="k">while</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">message_was_final</span><span class="o">.</span><span class="n">is_set</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_signal_to_stop</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">timeout</span> <span class="o">!=</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">timeout</span><span class="p">:</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                            <span class="s2">"Request is longer than </span><span class="si">{timeout}</span><span class="s2"> seconds, stopping dialogflow request"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                                <span class="n">timeout</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">timeout</span>
+                            <span class="p">)</span>
+                        <span class="p">)</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">message_was_final</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+                        <span class="k">break</span>
+
+                <span class="c1"># Use a timeout so stop() can terminate promptly even if no audio arrives.</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">chunk</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">audio_buffer</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+                <span class="k">except</span> <span class="n">queue</span><span class="o">.</span><span class="n">Empty</span><span class="p">:</span>
+                    <span class="k">continue</span>
+
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">chunk</span><span class="p">,</span> <span class="nb">bytearray</span><span class="p">):</span>
+                    <span class="n">chunk</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+
+                <span class="k">yield</span> <span class="n">dialogflow</span><span class="o">.</span><span class="n">StreamingDetectIntentRequest</span><span class="p">(</span><span class="n">input_audio</span><span class="o">=</span><span class="n">chunk</span><span class="p">)</span>
+
+            <span class="c1"># unset flag for next loop</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">message_was_final</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="c1"># log the message instead of gRPC hiding the error, but do crash</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s2">"Exception in request iterator"</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="n">e</span></div>
+
+
+<div class="viewcode-block" id="DialogflowComponent.get_conf">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.DialogflowComponent.get_conf">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_conf</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">DialogflowConf</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="DialogflowComponent.get_inputs">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.DialogflowComponent.get_inputs">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_inputs</span><span class="p">():</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">GetIntentRequest</span><span class="p">,</span> <span class="n">StopListeningMessage</span><span class="p">,</span> <span class="n">AudioMessage</span><span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="DialogflowComponent.get_output">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.DialogflowComponent.get_output">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_output</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">QueryResult</span></div>
+
+
+<div class="viewcode-block" id="DialogflowComponent.get_intent">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.DialogflowComponent.get_intent">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_intent</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">input</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">message_was_final</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>  <span class="c1"># unset final message flag</span>
+
+        <span class="n">session_path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">session_client</span><span class="o">.</span><span class="n">session_path</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">project_id</span><span class="p">,</span> <span class="nb">input</span><span class="o">.</span><span class="n">session_id</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+            <span class="s2">"Executing dialogflow request with session id </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">input</span><span class="o">.</span><span class="n">session_id</span><span class="p">)</span>
+        <span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">context_name</span><span class="p">,</span> <span class="n">lifespan</span> <span class="ow">in</span> <span class="nb">input</span><span class="o">.</span><span class="n">contexts_dict</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">context_id</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"projects/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">project_id</span><span class="si">}</span><span class="s2">/agent/sessions/</span><span class="si">{</span><span class="nb">input</span><span class="o">.</span><span class="n">session_id</span><span class="si">}</span><span class="s2">/contexts/</span><span class="si">{</span><span class="n">context_name</span><span class="si">}</span><span class="s2">"</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">dialogflow_context</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="n">dialogflow</span><span class="o">.</span><span class="n">Context</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">context_id</span><span class="p">,</span> <span class="n">lifespan_count</span><span class="o">=</span><span class="n">lifespan</span><span class="p">)</span>
+            <span class="p">)</span>
+
+        <span class="c1"># add parameters for this request</span>
+        <span class="n">query_params</span> <span class="o">=</span> <span class="n">dialogflow</span><span class="o">.</span><span class="n">QueryParameters</span><span class="p">(</span><span class="n">contexts</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">dialogflow_context</span><span class="p">)</span>
+        <span class="n">requests</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">request_generator</span><span class="p">(</span>
+            <span class="n">session_path</span><span class="p">,</span> <span class="n">query_params</span>
+        <span class="p">)</span>  <span class="c1"># get bi-directional request iterator</span>
+
+        <span class="c1"># responses is a bidirectional iterator object, providing after</span>
+        <span class="c1"># consuming each yielded request in the requests generator</span>
+        <span class="c1"># Errors from Google (e.g. OutOfRange "Audio Timeout Error" when no audio arrives for a while) can be</span>
+        <span class="c1"># raised when starting the stream and while reading responses. Catch both so the request handler</span>
+        <span class="c1"># thread keeps running and the next request starts a fresh stream.</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">responses</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">session_client</span><span class="o">.</span><span class="n">streaming_detect_intent</span><span class="p">(</span><span class="n">requests</span><span class="p">)</span>
+
+            <span class="k">for</span> <span class="n">response</span> <span class="ow">in</span> <span class="n">responses</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">recognition_result</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
+                        <span class="s2">"Recognition_result: "</span> <span class="o">+</span> <span class="n">response</span><span class="o">.</span><span class="n">recognition_result</span><span class="o">.</span><span class="n">transcript</span>
+                    <span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_redis</span><span class="o">.</span><span class="n">send_message</span><span class="p">(</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">component_channel</span><span class="p">,</span> <span class="n">RecognitionResult</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+                    <span class="p">)</span>
+                <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">query_result</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Received intent: "</span> <span class="o">+</span> <span class="n">response</span><span class="o">.</span><span class="n">query_result</span><span class="o">.</span><span class="n">action</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                        <span class="s2">"Received transcript: "</span> <span class="o">+</span> <span class="n">response</span><span class="o">.</span><span class="n">query_result</span><span class="o">.</span><span class="n">query_text</span>
+                    <span class="p">)</span>
+                    <span class="k">return</span> <span class="n">QueryResult</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">recognition_result</span><span class="o">.</span><span class="n">is_final</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"----- FINAL -----"</span><span class="p">)</span>
+                    <span class="c1"># Stop sending audio to dialogflow as it detected the person stopped speaking, but continue this loop</span>
+                    <span class="c1"># to receive the query result</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">message_was_final</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+        <span class="k">except</span> <span class="n">google</span><span class="o">.</span><span class="n">api_core</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">GoogleAPICallError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">"Dialogflow request failed, returning an empty result: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="n">QueryResult</span><span class="p">(</span><span class="nb">dict</span><span class="p">())</span>
+
+        <span class="k">return</span> <span class="n">QueryResult</span><span class="p">(</span><span class="nb">dict</span><span class="p">())</span></div>
+
+
+<div class="viewcode-block" id="DialogflowComponent.stop">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.DialogflowComponent.stop">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span>
+        <span class="c1"># Signal any in-flight streaming iterator to stop producing requests.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">message_was_final</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dialogflow_is_init</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">DialogflowComponent</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">stop</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_cleanup</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># Best-effort close of underlying client resources.</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">client</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"session_client"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">client</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">client</span><span class="p">,</span> <span class="s2">"close"</span><span class="p">):</span>
+                <span class="n">client</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">pass</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"session_client"</span><span class="p">):</span>
+                <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="n">session_client</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">pass</span></div>
+
+
+
+<div class="viewcode-block" id="Dialogflow">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.Dialogflow">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Dialogflow</span><span class="p">(</span><span class="n">SICConnector</span><span class="p">):</span>
+    <span class="n">component_class</span> <span class="o">=</span> <span class="n">DialogflowComponent</span>
+    <span class="n">component_group</span> <span class="o">=</span> <span class="s2">"Dialogflow"</span></div>
+
+
+
+<div class="viewcode-block" id="main">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.dialogflow.dialogflow.main">[docs]</a>
+<span class="nd">@service_command</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">SICComponentManager</span><span class="p">([</span><span class="n">DialogflowComponent</span><span class="p">],</span> <span class="n">component_group</span><span class="o">=</span><span class="s2">"Dialogflow"</span><span class="p">)</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

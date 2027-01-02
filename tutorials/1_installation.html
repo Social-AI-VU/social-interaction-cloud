@@ -1,0 +1,282 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1: Installation &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../_static/sic_mini_logo.svg"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="2: Your First Own Application" href="first_application.html" />
+    <link rel="prev" title="Tutorials" href="../tutorials.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../tutorials.html">Tutorials</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../tutorials.html#tutorial-1-installation">Tutorial 1: Installation</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">1: Installation</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-need">What you need</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-1-make-your-own-project">Step 1: make your own project</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-2-install">Step 2: install</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-3-start-redis">Step 3: start Redis</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-4-run-your-application">Step 4: run your application</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#if-it-does-not-work">If it does not work</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#get-the-demos">Get the demos</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-to-do-next">What to do next</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-2-your-first-own-application">Tutorial 2: Your First Own Application</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-3-using-a-service">Tutorial 3: Using a Service</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-4-listen-and-speak">Tutorial 4: Listen and Speak</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-5-talk-with-a-language-model">Tutorial 5: Talk with a Language Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-6-your-application-on-a-nao">Tutorial 6: Your Application on a NAO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-7-motion-of-the-nao">Tutorial 7: Motion of the NAO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-8-your-application-on-a-reachy-mini">Tutorial 8: Your Application on a Reachy Mini</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-9-a-structured-conversation-with-nardial">Tutorial 9: A Structured Conversation with Nardial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#extra-dialogflow">Extra: Dialogflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#further-reading">Further reading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../tutorials.html">Tutorials</a></li>
+      <li class="breadcrumb-item active">1: Installation</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorials/1_installation.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="installation">
+<h1>1: Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h1>
+<p>In this tutorial you make your own project and see your own camera in it. You need a computer with a camera.
+You do not need a robot or a key for a service.</p>
+<p>You start from <a class="reference external" href="https://github.com/Social-AI-VU/sic-app-template">sic-app-template</a>, a small project that has everything
+to run an application with the Social Interaction Cloud (SIC).</p>
+<section id="what-you-need">
+<h2>What you need<a class="headerlink" href="#what-you-need" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Python 3.10 to 3.14.</strong> We recommend <a class="reference external" href="https://www.python.org/downloads/">Python 3.12</a>, because all extras of SIC support it.</p></li>
+<li><p><strong>Git.</strong> On Windows, use the <a class="reference external" href="https://git-scm.com/downloads/win">installer of Git</a> and keep the default settings.
+On macOS, use <code class="docutils literal notranslate"><span class="pre">brew</span> <span class="pre">install</span> <span class="pre">git</span></code>. On Ubuntu and Debian, use <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt</span> <span class="pre">install</span> <span class="pre">git</span></code>.</p></li>
+<li><p><strong>A GitHub account</strong>, to keep your own copy of the project.</p></li>
+</ul>
+</section>
+<section id="step-1-make-your-own-project">
+<h2>Step 1: make your own project<a class="headerlink" href="#step-1-make-your-own-project" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p>Open <a class="reference external" href="https://github.com/Social-AI-VU/sic-app-template">sic-app-template</a> on GitHub.</p></li>
+<li><p>Choose <strong>Use this template</strong>, and then <strong>Create a new repository</strong>.</p></li>
+<li><p>Clone your new repository, and go to its folder. Use your own names in these commands:</p></li>
+</ol>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/YOUR-NAME/YOUR-PROJECT.git
+<span class="nb">cd</span><span class="w"> </span>YOUR-PROJECT
+</pre></div>
+</div>
+</section>
+<section id="step-2-install">
+<h2>Step 2: install<a class="headerlink" href="#step-2-install" title="Link to this heading"></a></h2>
+<p>Open the block of your system, and run the commands in the folder of your project. They make a virtual environment in <code class="docutils literal notranslate"><span class="pre">.venv</span></code>,
+install SIC in it, and make the file <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code> for your settings.</p>
+<div class="dropdown admonition">
+<p class="admonition-title">Windows (PowerShell)</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">-m</span> <span class="n">venv</span> <span class="p">.</span><span class="n">venv</span>
+<span class="p">.</span><span class="n">venv</span><span class="p">\</span><span class="n">Scripts</span><span class="p">\</span><span class="n">Activate</span><span class="p">.</span><span class="n">ps1</span>
+<span class="n">pip</span> <span class="n">install</span> <span class="n">-r</span> <span class="n">requirements</span><span class="p">.</span><span class="n">txt</span>
+<span class="nb">copy </span><span class="n">conf</span><span class="p">\.</span><span class="n">example_env</span> <span class="n">conf</span><span class="p">\.</span><span class="n">env</span>
+</pre></div>
+</div>
+<p>If Windows does not allow the second line, run this first:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Set-ExecutionPolicy</span> <span class="n">-Scope</span> <span class="k">Process</span> <span class="n">RemoteSigned</span>
+</pre></div>
+</div>
+<p>Redis is already in the project, in <code class="docutils literal notranslate"><span class="pre">conf\redis</span></code>.</p>
+</div>
+<div class="dropdown admonition">
+<p class="admonition-title">macOS</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>brew<span class="w"> </span>install<span class="w"> </span>redis
+python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+cp<span class="w"> </span>conf/.example_env<span class="w"> </span>conf/.env
+</pre></div>
+</div>
+</div>
+<div class="dropdown admonition">
+<p class="admonition-title">Ubuntu and Debian</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>redis-server<span class="w"> </span>libportaudio2<span class="w"> </span>python3-venv
+sudo<span class="w"> </span>systemctl<span class="w"> </span>disable<span class="w"> </span>--now<span class="w"> </span>redis-server<span class="w">   </span><span class="c1"># we start Redis ourselves</span>
+python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+cp<span class="w"> </span>conf/.example_env<span class="w"> </span>conf/.env
+</pre></div>
+</div>
+</div>
+<p>You see <code class="docutils literal notranslate"><span class="pre">(.venv)</span></code> at the start of the line when the environment is active. Activate it again in every new terminal.</p>
+<p>You do not have to change <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code> now. Later you put the keys for services there. Never share this file.</p>
+</section>
+<section id="step-3-start-redis">
+<h2>Step 3: start Redis<a class="headerlink" href="#step-3-start-redis" title="Link to this heading"></a></h2>
+<p>The parts of SIC talk to each other through <a class="reference external" href="https://redis.io/">Redis</a>, so Redis must run when you use SIC.
+Start it in the folder of your project, and keep the terminal open:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p><strong>System</strong></p></th>
+<th class="head"><p><strong>Command</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Windows</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">conf\redis\redis-server.exe</span> <span class="pre">conf/redis/redis.conf</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>macOS, Ubuntu and Debian</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">redis-server</span> <span class="pre">conf/redis/redis.conf</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="step-4-run-your-application">
+<h2>Step 4: run your application<a class="headerlink" href="#step-4-run-your-application" title="Link to this heading"></a></h2>
+<p>Open a second terminal in the folder of your project. Activate the environment, and start the application:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>app.py
+</pre></div>
+</div>
+<p><strong>What you should see:</strong> a window with the image of your camera. Press <code class="docutils literal notranslate"><span class="pre">q</span></code> in that window to stop.</p>
+<p>The message <code class="docutils literal notranslate"><span class="pre">Turbojpeg</span> <span class="pre">not</span> <span class="pre">found,</span> <span class="pre">falling</span> <span class="pre">back</span> <span class="pre">to</span> <span class="pre">PIL</span></code> is not a problem. See <a class="reference internal" href="../faq/comprehensive_faq.html#faq-laggy-camera"><span class="std std-ref">Very laggy camera output</span></a> if you want to
+make the camera faster.</p>
+</section>
+<section id="if-it-does-not-work">
+<h2>If it does not work<a class="headerlink" href="#if-it-does-not-work" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Cannot</span> <span class="pre">connect</span> <span class="pre">to</span> <span class="pre">Redis</span></code>: the message tells the likely cause. Usually Redis is not running yet. See <a class="reference internal" href="../faq/comprehensive_faq.html#faq-redis-connect"><span class="std std-ref">Could not connect to Redis server</span></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Address</span> <span class="pre">already</span> <span class="pre">in</span> <span class="pre">use</span></code>: see <a class="reference internal" href="../faq/comprehensive_faq.html#faq-redis-in-use"><span class="std std-ref">Redis address already in use</span></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">password</span> <span class="pre">in</span> <span class="pre">DB_PASS</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">the</span> <span class="pre">password</span> <span class="pre">of</span> <span class="pre">this</span> <span class="pre">Redis</span> <span class="pre">server</span></code>: see <a class="reference internal" href="../faq/comprehensive_faq.html#faq-redis-password"><span class="std std-ref">Redis password is wrong</span></a>.</p></li>
+<li><p>The image is upside down: update SIC with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">--upgrade</span> <span class="pre">social-interaction-cloud</span></code>. SIC 2.6.0 and older can do this.</p></li>
+<li><p>No window with your camera: see <a class="reference internal" href="../faq/comprehensive_faq.html#faq-camera-not-showing"><span class="std std-ref">Camera output not showing</span></a>. On macOS, allow the terminal to use the camera, and start
+the application again.</p></li>
+</ul>
+</section>
+<section id="get-the-demos">
+<h2>Get the demos<a class="headerlink" href="#get-the-demos" title="Link to this heading"></a></h2>
+<p>The later tutorials use <a class="reference external" href="https://github.com/Social-AI-VU/sic-demos">sic-demos</a>, a collection of examples for every
+robot and service. Clone it next to your project, not inside it. The demos have their own file with settings, so make that too.
+Start in the folder of your project:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>..
+git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Social-AI-VU/sic-demos.git
+cp<span class="w"> </span>sic-demos/conf/.example_env<span class="w"> </span>sic-demos/conf/.env
+</pre></div>
+</div>
+<p>The demos can use the environment of your project, so you do not have to install SIC again.</p>
+</section>
+<section id="what-to-do-next">
+<h2>What to do next<a class="headerlink" href="#what-to-do-next" title="Link to this heading"></a></h2>
+<p>Continue with <a class="reference internal" href="first_application.html"><span class="doc">2: Your First Own Application</span></a>. There you change <code class="docutils literal notranslate"><span class="pre">app.py</span></code>, the application of your project.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../tutorials.html" class="btn btn-neutral float-left" title="Tutorials" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="first_application.html" class="btn btn-neutral float-right" title="2: Your First Own Application" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

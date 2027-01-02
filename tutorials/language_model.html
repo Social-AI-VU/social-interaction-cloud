@@ -1,0 +1,398 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5: Talk with a Language Model &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../_static/sic_mini_logo.svg"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="6: Your Application on a NAO" href="nao.html" />
+    <link rel="prev" title="4: Listen and Speak" href="listen_and_speak.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../tutorials.html">Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-1-installation">Tutorial 1: Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-2-your-first-own-application">Tutorial 2: Your First Own Application</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-3-using-a-service">Tutorial 3: Using a Service</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-4-listen-and-speak">Tutorial 4: Listen and Speak</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../tutorials.html#tutorial-5-talk-with-a-language-model">Tutorial 5: Talk with a Language Model</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">5: Talk with a Language Model</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#step-1-choose-a-provider-and-get-a-key">Step 1: choose a provider and get a key</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-2-install-the-packages">Step 2: install the packages</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-3-let-the-model-answer">Step 3: let the model answer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#how-it-works">How it works</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-4-give-it-a-role">Step 4: give it a role</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-5-let-it-remember">Step 5: let it remember</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#before-you-use-this-with-other-people">Before you use this with other people</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#save-your-work-on-github">Save your work on GitHub</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#try-it-yourself">Try it yourself</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#if-it-does-not-work">If it does not work</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-to-do-next">What to do next</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-6-your-application-on-a-nao">Tutorial 6: Your Application on a NAO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-7-motion-of-the-nao">Tutorial 7: Motion of the NAO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-8-your-application-on-a-reachy-mini">Tutorial 8: Your Application on a Reachy Mini</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-9-a-structured-conversation-with-nardial">Tutorial 9: A Structured Conversation with Nardial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#extra-dialogflow">Extra: Dialogflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#further-reading">Further reading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../tutorials.html">Tutorials</a></li>
+      <li class="breadcrumb-item active">5: Talk with a Language Model</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorials/language_model.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="talk-with-a-language-model">
+<h1>5: Talk with a Language Model<a class="headerlink" href="#talk-with-a-language-model" title="Link to this heading"></a></h1>
+<p>In this tutorial you have a conversation with your computer. You say something, a large language model (LLM) thinks of an
+answer, and your computer says it.</p>
+<p>You continue with <code class="docutils literal notranslate"><span class="pre">talk.py</span></code> from <a class="reference internal" href="listen_and_speak.html"><span class="doc">4: Listen and Speak</span></a>. You also need a key of OpenAI, Anthropic or Hugging Face. Did you
+skip the speaking part of that tutorial? Then you can read the answers in the terminal.</p>
+<section id="step-1-choose-a-provider-and-get-a-key">
+<h2>Step 1: choose a provider and get a key<a class="headerlink" href="#step-1-choose-a-provider-and-get-a-key" title="Link to this heading"></a></h2>
+<p>The language model runs on the computers of a company, the <em>provider</em>. Choose one, and make a key on its website:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p><strong>Provider</strong></p></th>
+<th class="head"><p><strong>Make a key</strong></p></th>
+<th class="head"><p><strong>Line for conf/.env</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>OpenAI</p></td>
+<td><p><a class="reference external" href="https://platform.openai.com/api-keys">API keys of OpenAI</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OPENAI_API_KEY=your-key</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Anthropic</p></td>
+<td><p><a class="reference external" href="https://platform.claude.com/settings/keys">API keys of Anthropic</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ANTHROPIC_API_KEY=your-key</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Hugging Face</p></td>
+<td><p><a class="reference external" href="https://huggingface.co/settings/tokens">Tokens of Hugging Face</a>, with the permission
+“Make calls to Inference Providers”</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">HF_TOKEN=your-key</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Mistral</p></td>
+<td><p><a class="reference external" href="https://console.mistral.ai">Console of Mistral</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MISTRAL_API_KEY=your-key</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Put the line of your provider in <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code> of your project, with your own key.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Everyone who has your key can use the model at your cost. Never put it in your code, and never share <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code>.
+Set a limit for the costs on the website of your provider, if it has one.</p>
+</div>
+</section>
+<section id="step-2-install-the-packages">
+<h2>Step 2: install the packages<a class="headerlink" href="#step-2-install-the-packages" title="Link to this heading"></a></h2>
+<p>Open <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> in your project. Add <code class="docutils literal notranslate"><span class="pre">llm</span></code> to the names between the brackets, or <code class="docutils literal notranslate"><span class="pre">llm-anthropic</span></code> if you use
+Anthropic. For example:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>social-interaction-cloud[local-whisper-stt,google-tts,llm]&gt;=2.6.1
+</pre></div>
+</div>
+<p>Activate the environment of your project, and install the packages:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+</pre></div>
+</div>
+<p>With <code class="docutils literal notranslate"><span class="pre">llm-anthropic</span></code>, this can take several minutes on Windows. The first start of <code class="docutils literal notranslate"><span class="pre">run-llm</span></code> is then slow too.</p>
+</section>
+<section id="step-3-let-the-model-answer">
+<h2>Step 3: let the model answer<a class="headerlink" href="#step-3-let-the-model-answer" title="Link to this heading"></a></h2>
+<p>Change <code class="docutils literal notranslate"><span class="pre">talk.py</span></code> in four places. First, add this line to the imports at the top:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.services.llm</span><span class="w"> </span><span class="kn">import</span> <span class="n">LLM</span><span class="p">,</span> <span class="n">LLMConf</span><span class="p">,</span> <span class="n">LLMRequest</span>
+</pre></div>
+</div>
+<p>Second, add these lines at the end of <code class="docutils literal notranslate"><span class="pre">setup()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">llm</span> <span class="o">=</span> <span class="n">LLM</span><span class="p">(</span>
+    <span class="n">conf</span><span class="o">=</span><span class="n">LLMConf</span><span class="p">(</span>
+        <span class="n">provider</span><span class="o">=</span><span class="s2">"openai"</span><span class="p">,</span>
+        <span class="n">model</span><span class="o">=</span><span class="s2">"gpt-6-luna"</span><span class="p">,</span>
+        <span class="n">reasoning_effort</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
+        <span class="n">max_tokens</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span>
+        <span class="n">system_message</span><span class="o">=</span><span class="s2">"You are a friendly robot. Answer in one or two short sentences."</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>This is for OpenAI. For another provider, change these settings:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 24.0%" />
+<col style="width: 32.0%" />
+<col style="width: 22.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p><strong>Setting</strong></p></th>
+<th class="head"><p><strong>Anthropic</strong></p></th>
+<th class="head"><p><strong>Hugging Face</strong></p></th>
+<th class="head"><p><strong>Mistral</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">provider</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;anthropic&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;huggingface&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;mistral&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">model</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;claude-haiku-5-5&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;deepseek-ai/DeepSeek-V4.1-Flash:fastest&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;mistral-small-2603&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reasoning_effort</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code></p></td>
+<td><p>Remove this line</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_tokens</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">150</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1000</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">150</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Third, add a function above <code class="docutils literal notranslate"><span class="pre">run()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">think</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Ask the language model for an answer."""</span>
+    <span class="n">reply</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">LLMRequest</span><span class="p">(</span><span class="n">prompt</span><span class="o">=</span><span class="n">text</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">reply</span><span class="o">.</span><span class="n">error</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">reply</span><span class="o">.</span><span class="n">response</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"No answer:"</span><span class="p">,</span> <span class="n">reply</span><span class="o">.</span><span class="n">error</span> <span class="ow">or</span> <span class="n">reply</span><span class="o">.</span><span class="n">finish_reason</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">"Sorry, I have no answer."</span>
+    <span class="k">return</span> <span class="n">reply</span><span class="o">.</span><span class="n">response</span>
+</pre></div>
+</div>
+<p>Last, change <code class="docutils literal notranslate"><span class="pre">run()</span></code>. Replace all lines from <code class="docutils literal notranslate"><span class="pre">print(&quot;You</span> <span class="pre">said:&quot;,</span> <span class="pre">text)</span></code> up to and including <code class="docutils literal notranslate"><span class="pre">break</span></code> by these lines. Leave out
+the line with <code class="docutils literal notranslate"><span class="pre">self.say()</span></code> if you skipped the speaking part:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"You said:"</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+<span class="k">if</span> <span class="s2">"stop"</span> <span class="ow">in</span> <span class="n">text</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span>
+    <span class="k">break</span>
+<span class="n">answer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">think</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Robot:"</span><span class="p">,</span> <span class="n">answer</span><span class="p">)</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">say</span><span class="p">(</span><span class="n">answer</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Start Redis, <code class="docutils literal notranslate"><span class="pre">run-local-whisper</span></code> and <code class="docutils literal notranslate"><span class="pre">run-google-tts</span></code>, as in <a class="reference internal" href="listen_and_speak.html"><span class="doc">4: Listen and Speak</span></a>. Open one more terminal, activate the
+environment, and start the service for language models. It reads your key from <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>run-llm<span class="w"> </span>--env-file<span class="w"> </span>conf/.env
+</pre></div>
+</div>
+<p>Then start <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">talk.py</span></code>, and ask a question.</p>
+<p><strong>What you should see:</strong> your question after <code class="docutils literal notranslate"><span class="pre">You</span> <span class="pre">said:</span></code>, and an answer after <code class="docutils literal notranslate"><span class="pre">Robot:</span></code>. Your computer also says the answer.</p>
+</section>
+<section id="how-it-works">
+<h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
+<p>Every sentence goes through three services:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>microphone -&gt; Whisper -&gt; text -&gt; language model -&gt; answer -&gt; Google -&gt; speakers
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">system_message</span></code> tells the model who it is and how to answer. The person who talks with it does not see this text.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">max_tokens</span></code> limits the length of an answer. A token is a part of a word.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reasoning_effort=&quot;none&quot;</span></code> lets the model answer without reasoning first. That is faster, so it suits a conversation.
+Not every model can do this.</p></li>
+</ul>
+</section>
+<section id="step-4-give-it-a-role">
+<h2>Step 4: give it a role<a class="headerlink" href="#step-4-give-it-a-role" title="Link to this heading"></a></h2>
+<p>Change <code class="docutils literal notranslate"><span class="pre">system_message</span></code>, and start <code class="docutils literal notranslate"><span class="pre">talk.py</span></code> again. For example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">system_message</span><span class="o">=</span><span class="s2">"You are a robot in a museum about space. You like to ask questions. Answer in one or two short sentences."</span><span class="p">,</span>
+</pre></div>
+</div>
+<p>Keep the sentence about short answers. The answers are spoken, and long answers are tiring to listen to.</p>
+</section>
+<section id="step-5-let-it-remember">
+<h2>Step 5: let it remember<a class="headerlink" href="#step-5-let-it-remember" title="Link to this heading"></a></h2>
+<p>Say “My name is Sam”, and then ask “What is my name?” The model does not know. It only gets your last sentence, and it
+remembers nothing by itself. Your application must send the earlier sentences each time.</p>
+<p>Add this line at the end of <code class="docutils literal notranslate"><span class="pre">setup()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">conversation</span> <span class="o">=</span> <span class="p">[]</span>
+</pre></div>
+</div>
+<p>Then replace the function <code class="docutils literal notranslate"><span class="pre">think()</span></code> by this one:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">think</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Ask the language model for an answer, and remember the conversation."""</span>
+    <span class="n">reply</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">LLMRequest</span><span class="p">(</span><span class="n">prompt</span><span class="o">=</span><span class="n">text</span><span class="p">,</span> <span class="n">context_messages</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">conversation</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">reply</span><span class="o">.</span><span class="n">error</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">reply</span><span class="o">.</span><span class="n">response</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"No answer:"</span><span class="p">,</span> <span class="n">reply</span><span class="o">.</span><span class="n">error</span> <span class="ow">or</span> <span class="n">reply</span><span class="o">.</span><span class="n">finish_reason</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">"Sorry, I have no answer."</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">conversation</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">text</span><span class="p">})</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">conversation</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"assistant"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">reply</span><span class="o">.</span><span class="n">response</span><span class="p">})</span>
+    <span class="k">return</span> <span class="n">reply</span><span class="o">.</span><span class="n">response</span>
+</pre></div>
+</div>
+<p><strong>What you should see:</strong> the model now knows your name. It forgets the conversation when you stop the application.</p>
+</section>
+<section id="before-you-use-this-with-other-people">
+<h2>Before you use this with other people<a class="headerlink" href="#before-you-use-this-with-other-people" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>The text goes to a company.</strong> Whisper keeps the voice on your computer, but the provider gets everything that people say, as
+text. Google gets the answers. Tell people this before they start, and ask them not to say private things.</p></li>
+<li><p><strong>A study needs more.</strong> Check the rules of your university and your data management plan first, certainly for a study with
+children. <a class="reference internal" href="../api/llm.html"><span class="doc">LLM service</span></a> tells more about the providers.</p></li>
+<li><p><strong>The model can be wrong.</strong> It can make things up, or say something that does not suit your study. Test it well, and stay
+nearby when people talk with it.</p></li>
+<li><p><strong>Write down the model that you used.</strong> Another model gives other answers.</p></li>
+</ul>
+</section>
+<section id="save-your-work-on-github">
+<h2>Save your work on GitHub<a class="headerlink" href="#save-your-work-on-github" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>add<span class="w"> </span>talk.py<span class="w"> </span>requirements.txt
+git<span class="w"> </span>status
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Talk with a language model"</span>
+git<span class="w"> </span>push
+</pre></div>
+</div>
+<p>Look at the output of <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">status</span></code> before you go on. <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code> must not be in the list.</p>
+</section>
+<section id="try-it-yourself">
+<h2>Try it yourself<a class="headerlink" href="#try-it-yourself" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Let the robot start the conversation with a question.</p></li>
+<li><p>Let the model end the conversation in a friendly way when you say “stop”.</p></li>
+<li><p>Try another model, and compare how fast it answers and what it says.</p></li>
+</ul>
+</section>
+<section id="if-it-does-not-work">
+<h2>If it does not work<a class="headerlink" href="#if-it-does-not-work" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Could</span> <span class="pre">not</span> <span class="pre">connect</span> <span class="pre">to</span> <span class="pre">LLMComponent</span></code>: start <code class="docutils literal notranslate"><span class="pre">run-llm</span> <span class="pre">--env-file</span> <span class="pre">conf/.env</span></code> in its own terminal, and wait until it runs.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">provider</span> <span class="pre">'openai'</span> <span class="pre">needs</span> <span class="pre">a</span> <span class="pre">key</span></code>, or the name of your provider: check the name of the key in <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code>. Also check that
+you started <code class="docutils literal notranslate"><span class="pre">run-llm</span></code> with <code class="docutils literal notranslate"><span class="pre">--env-file</span> <span class="pre">conf/.env</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">server</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">accept</span> <span class="pre">the</span> <span class="pre">key</span></code>: compare the key in <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code> with the website of your provider. Start <code class="docutils literal notranslate"><span class="pre">run-llm</span></code>
+again after each change.</p></li>
+<li><p>An error about <code class="docutils literal notranslate"><span class="pre">quota</span></code>, <code class="docutils literal notranslate"><span class="pre">credit</span></code> or <code class="docutils literal notranslate"><span class="pre">billing</span></code>: add credit to your account at the provider.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">needs</span> <span class="pre">an</span> <span class="pre">extra</span> <span class="pre">package</span></code>: use <code class="docutils literal notranslate"><span class="pre">llm-anthropic</span></code> in step 2, and start <code class="docutils literal notranslate"><span class="pre">run-llm</span></code> again.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">answer:</span> <span class="pre">length</span></code>: the model used all its tokens before it could answer. Make <code class="docutils literal notranslate"><span class="pre">max_tokens</span></code> higher.</p></li>
+<li><p>For errors about listening, speaking or Redis, see the end of <a class="reference internal" href="listen_and_speak.html"><span class="doc">4: Listen and Speak</span></a>.</p></li>
+</ul>
+</section>
+<section id="what-to-do-next">
+<h2>What to do next<a class="headerlink" href="#what-to-do-next" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Continue with <a class="reference internal" href="nao.html"><span class="doc">6: Your Application on a NAO</span></a> if you have a NAO, or with <a class="reference internal" href="reachy_mini.html"><span class="doc">8: Your Application on a Reachy Mini</span></a> if you have a Reachy Mini.</p></li>
+<li><p>Do you want to decide yourself what the robot says, and when? <a class="reference external" href="https://github.com/Social-AI-VU/nardial/tree/main/docs/tutorial">Tell a story with Nardial</a>
+shows how to write a structured conversation.</p></li>
+<li><p><a class="reference internal" href="../api/llm.html"><span class="doc">LLM service</span></a> explains all settings, other providers, and how to use a model on your own server.</p></li>
+<li><p><a class="reference external" href="https://github.com/Social-AI-VU/sic-demos/blob/main/demos/desktop/demo_desktop_llm.py">demo_desktop_llm.py</a> shows how to receive
+an answer while the model still writes it.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="listen_and_speak.html" class="btn btn-neutral float-left" title="4: Listen and Speak" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="nao.html" class="btn btn-neutral float-right" title="6: Your Application on a NAO" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

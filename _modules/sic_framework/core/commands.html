@@ -1,0 +1,255 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.core.commands &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.core.commands</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.core.commands</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Shared start of the ``run-*`` commands: the ``--env-file`` option and clear errors about Redis.</span>
+
+<span class="sd">A command without options of its own only needs the decorator::</span>
+
+<span class="sd">    @service_command</span>
+<span class="sd">    def main():</span>
+<span class="sd">        SICComponentManager([MyComponent], component_group="MyService")</span>
+
+<span class="sd">A command with its own options makes a parser, and reads it with :func:`read_arguments`.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.sic_redis</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICRedisConnectionError</span>
+
+<span class="n">DEFAULT_ENV_FILE</span> <span class="o">=</span> <span class="s2">"conf/.env"</span>
+
+<span class="c1"># Whether this process loaded a file with --env-file</span>
+<span class="n">_env_file_loaded</span> <span class="o">=</span> <span class="kc">False</span>
+
+
+<div class="viewcode-block" id="read_arguments">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.commands.read_arguments">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">read_arguments</span><span class="p">(</span><span class="n">parser</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">arguments</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Read the command line, with ``--env-file`` as an extra option, and load that file.</span>
+
+<span class="sd">    Call this before anything connects to Redis or reads the environment.</span>
+
+<span class="sd">    :param parser: A parser with the options of the command itself, if it has any</span>
+<span class="sd">    :type parser: argparse.ArgumentParser</span>
+<span class="sd">    :param arguments: The arguments, by default those of the process</span>
+<span class="sd">    :type arguments: list[str]</span>
+<span class="sd">    :return: The arguments</span>
+<span class="sd">    :rtype: argparse.Namespace</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">parser</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Start this service of the Social Interaction Cloud."</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--env-file"</span><span class="p">,</span>
+        <span class="n">metavar</span><span class="o">=</span><span class="s2">"PATH"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"load settings such as DB_IP, DB_PORT, DB_PASS and keys from this file, for example </span><span class="si">{}</span><span class="s2">. "</span>
+        <span class="s2">"Variables that are already set in the environment keep their value."</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">DEFAULT_ENV_FILE</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">parsed</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">(</span><span class="n">arguments</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">parsed</span><span class="o">.</span><span class="n">env_file</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">parsed</span><span class="o">.</span><span class="n">env_file</span><span class="p">):</span>
+            <span class="n">parser</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"the file of --env-file does not exist: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">parsed</span><span class="o">.</span><span class="n">env_file</span><span class="p">)))</span>
+        <span class="n">load_env_file</span><span class="p">(</span><span class="n">parsed</span><span class="o">.</span><span class="n">env_file</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">parsed</span></div>
+
+
+
+<div class="viewcode-block" id="load_env_file">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.commands.load_env_file">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_env_file</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Load a file with settings, and print its full path. The environment wins over the file.</span>
+
+<span class="sd">    :param path: The path of the file</span>
+<span class="sd">    :type path: str</span>
+<span class="sd">    """</span>
+    <span class="k">global</span> <span class="n">_env_file_loaded</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">dotenv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dotenv</span>
+
+    <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">load_dotenv</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">_env_file_loaded</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="c1"># Not to stdout, because an MCP server uses that for its messages</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"Loaded the settings in </span><span class="si">{}</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">path</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="get_env_file_hint">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.commands.get_env_file_hint">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_env_file_hint</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Get a hint for an error about Redis, for when the user has a file with settings that was not loaded.</span>
+
+<span class="sd">    :return: The hint, or an empty string if it does not apply</span>
+<span class="sd">    :rtype: str</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">_env_file_loaded</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">DEFAULT_ENV_FILE</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">""</span>
+    <span class="k">return</span> <span class="s2">"The settings in </span><span class="si">{0}</span><span class="s2"> were not used. To use them, add: --env-file </span><span class="si">{0}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">DEFAULT_ENV_FILE</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="report_connection_error">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.commands.report_connection_error">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">report_connection_error</span><span class="p">(</span><span class="n">main</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Decorator for a command. If it cannot connect to Redis, it ends with a clear message instead of a traceback.</span>
+
+<span class="sd">    :param main: The function of the command</span>
+<span class="sd">    :type main: function</span>
+<span class="sd">    :return: The decorated function</span>
+<span class="sd">    :rtype: function</span>
+<span class="sd">    """</span>
+
+    <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">main</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">():</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">main</span><span class="p">()</span>
+        <span class="k">except</span> <span class="n">SICRedisConnectionError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">),</span> <span class="n">get_env_file_hint</span><span class="p">()]</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span> <span class="k">if</span> <span class="n">line</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">wrapper</span></div>
+
+
+
+<div class="viewcode-block" id="service_command">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.commands.service_command">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">service_command</span><span class="p">(</span><span class="n">main</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Decorator for a command without options of its own. Adds ``--env-file`` and clear errors about Redis.</span>
+
+<span class="sd">    :param main: The function of the command, without parameters</span>
+<span class="sd">    :type main: function</span>
+<span class="sd">    :return: The decorated function</span>
+<span class="sd">    :rtype: function</span>
+<span class="sd">    """</span>
+
+    <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">main</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">with_arguments</span><span class="p">():</span>
+        <span class="n">read_arguments</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">main</span><span class="p">()</span>
+
+    <span class="k">return</span> <span class="n">report_connection_error</span><span class="p">(</span><span class="n">with_arguments</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

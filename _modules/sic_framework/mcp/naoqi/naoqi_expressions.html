@@ -1,0 +1,360 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.mcp.naoqi.naoqi_expressions &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.mcp.naoqi.naoqi_expressions</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.mcp.naoqi.naoqi_expressions</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Expression catalog and playback for robots that run NAOqi (NAO and Pepper).</span>
+
+<span class="sd">The lists of expressions are in ``nao_expressions.py`` and ``pepper_expressions.py``.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Optional</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_naoqi.naoqi_motion</span><span class="w"> </span><span class="kn">import</span> <span class="n">NaoqiAnimationRequest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.mcp.expression_catalog</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_catalog</span><span class="p">,</span> <span class="n">catalog_to_json</span>
+
+
+<div class="viewcode-block" id="posture_entry">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_expressions.posture_entry">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">posture_entry</span><span class="p">(</span>
+    <span class="n">expression_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">target_posture</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">description</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.4</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return the catalog entry of a posture."""</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"id"</span><span class="p">:</span> <span class="n">expression_id</span><span class="p">,</span>
+        <span class="s2">"name"</span><span class="p">:</span> <span class="n">target_posture</span><span class="p">,</span>
+        <span class="s2">"description"</span><span class="p">:</span> <span class="n">description</span><span class="p">,</span>
+        <span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"posture"</span><span class="p">,</span>
+        <span class="s2">"default_args"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"target_posture"</span><span class="p">:</span> <span class="n">target_posture</span><span class="p">,</span> <span class="s2">"speed"</span><span class="p">:</span> <span class="n">speed</span><span class="p">},</span>
+    <span class="p">}</span></div>
+
+
+
+<div class="viewcode-block" id="animation_entries">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_expressions.animation_entries">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">animation_entries</span><span class="p">(</span><span class="n">folder</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return catalog entries for animations in one folder of the robot.</span>
+
+<span class="sd">    The same animation name can exist in several folders. So the name of an entry says when</span>
+<span class="sd">    the animation is for sitting or waiting.</span>
+
+<span class="sd">    :param folder: Folder below ``animations/``, for example ``Stand/Gestures``.</span>
+<span class="sd">    :param names: Names of the animations, with spaces in between.</span>
+<span class="sd">    """</span>
+    <span class="n">label</span> <span class="o">=</span> <span class="s2">""</span>
+    <span class="k">if</span> <span class="n">folder</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"Sit/"</span><span class="p">):</span>
+        <span class="n">label</span> <span class="o">=</span> <span class="s2">" (sitting)"</span>
+    <span class="k">elif</span> <span class="n">folder</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"/Waiting"</span><span class="p">):</span>
+        <span class="n">label</span> <span class="o">=</span> <span class="s2">" (waiting)"</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="p">{</span>
+            <span class="s2">"id"</span><span class="p">:</span> <span class="s2">"anim_</span><span class="si">{}</span><span class="s2">_</span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">folder</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">),</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span>
+            <span class="s2">"name"</span><span class="p">:</span> <span class="n">name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)</span> <span class="o">+</span> <span class="n">label</span><span class="p">,</span>
+            <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Play </span><span class="si">{}</span><span class="s2"> animation</span><span class="si">{}</span><span class="s2">."</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">label</span><span class="p">),</span>
+            <span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"animation"</span><span class="p">,</span>
+            <span class="s2">"default_args"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"animation_path"</span><span class="p">:</span> <span class="s2">"animations/</span><span class="si">{}</span><span class="s2">/</span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">name</span><span class="p">)},</span>
+        <span class="p">}</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+    <span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="NaoqiExpressions">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_expressions.NaoqiExpressions">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NaoqiExpressions</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The expressions of one robot: the catalog for agents, and playback.</span>
+
+<span class="sd">    An expression can be found by its id, its name, its posture or the last part of its animation</span>
+<span class="sd">    path. If a name fits several expressions, the first one in the list is used. So put standing</span>
+<span class="sd">    gestures before the other animations.</span>
+
+<span class="sd">    :param robot_type: Type of the robot in the catalog, for example ``nao``.</span>
+<span class="sd">    :param robot_name: Name of the robot in messages, for example ``NAO``.</span>
+<span class="sd">    :param catalog_version: Raise it when the list of expressions changes.</span>
+<span class="sd">    :param expressions: The catalog entries.</span>
+<span class="sd">    :param posture_request: Request class for postures. Takes the posture and the speed.</span>
+<span class="sd">    :param notes: Remarks for the reader of the catalog.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="NaoqiExpressions.__init__">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_expressions.NaoqiExpressions.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">robot_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">robot_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">catalog_version</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">expressions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span>
+        <span class="n">posture_request</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="n">Any</span><span class="p">],</span>
+        <span class="n">notes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">robot_type</span> <span class="o">=</span> <span class="n">robot_type</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span> <span class="o">=</span> <span class="n">robot_name</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">catalog_version</span> <span class="o">=</span> <span class="n">catalog_version</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">expressions</span> <span class="o">=</span> <span class="n">expressions</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">posture_request</span> <span class="o">=</span> <span class="n">posture_request</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">notes</span> <span class="o">=</span> <span class="n">notes</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_by_id</span> <span class="o">=</span> <span class="p">{</span><span class="n">entry</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]:</span> <span class="n">entry</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">expressions</span><span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_aliases</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_build_aliases</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="NaoqiExpressions._build_aliases">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_expressions.NaoqiExpressions._build_aliases">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_build_aliases</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Map common agent/user labels, in lower case, to catalog id values."""</span>
+        <span class="n">aliases</span> <span class="o">=</span> <span class="p">{</span><span class="n">expression_id</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span> <span class="n">expression_id</span> <span class="k">for</span> <span class="n">expression_id</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_by_id</span><span class="p">}</span>
+        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">expressions</span><span class="p">:</span>
+            <span class="n">args</span> <span class="o">=</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"default_args"</span><span class="p">]</span>
+            <span class="n">labels</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">entry</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
+                <span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"target_posture"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+                <span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"animation_path"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+            <span class="p">]</span>
+            <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">labels</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">label</span><span class="p">:</span>
+                    <span class="n">aliases</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">label</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"id"</span><span class="p">])</span>
+        <span class="k">return</span> <span class="n">aliases</span></div>
+
+
+<div class="viewcode-block" id="NaoqiExpressions.get_catalog">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_expressions.NaoqiExpressions.get_catalog">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_catalog</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the full expression catalog for agents and other MCP clients.</span>
+
+<span class="sd">        play_expression contract:</span>
+
+<span class="sd">        - Required: expression_id, one of the id values in expressions.</span>
+<span class="sd">        - Optional: speed (float), overrides posture transition speed for kind=posture only.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">build_catalog</span><span class="p">(</span>
+            <span class="n">robot_type</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">robot_type</span><span class="p">,</span>
+            <span class="n">catalog_version</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">catalog_version</span><span class="p">,</span>
+            <span class="n">expressions</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">expressions</span><span class="p">),</span>
+            <span class="n">play_expression</span><span class="o">=</span><span class="p">{</span>
+                <span class="s2">"description"</span><span class="p">:</span> <span class="p">(</span>
+                    <span class="s2">"Play a catalogued expression on the robot. Pass expression_id; "</span>
+                    <span class="s2">"for postures you may override speed (0.0-1.0)."</span>
+                <span class="p">),</span>
+                <span class="s2">"parameters"</span><span class="p">:</span> <span class="p">{</span>
+                    <span class="s2">"expression_id"</span><span class="p">:</span> <span class="p">{</span>
+                        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">,</span>
+                        <span class="s2">"required"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+                        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Catalog entry id (see expressions[].id)."</span><span class="p">,</span>
+                    <span class="p">},</span>
+                    <span class="s2">"speed"</span><span class="p">:</span> <span class="p">{</span>
+                        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"number"</span><span class="p">,</span>
+                        <span class="s2">"required"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+                        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Only for kind=posture. Transition speed; default from catalog."</span><span class="p">,</span>
+                    <span class="p">},</span>
+                <span class="p">},</span>
+            <span class="p">},</span>
+            <span class="n">expression_kinds</span><span class="o">=</span><span class="p">{</span>
+                <span class="s2">"posture"</span><span class="p">:</span> <span class="p">{</span>
+                    <span class="s2">"sic_request"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">posture_request</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
+                    <span class="s2">"args"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"target_posture"</span><span class="p">,</span> <span class="s2">"speed"</span><span class="p">],</span>
+                <span class="p">},</span>
+                <span class="s2">"animation"</span><span class="p">:</span> <span class="p">{</span>
+                    <span class="s2">"sic_request"</span><span class="p">:</span> <span class="s2">"NaoqiAnimationRequest"</span><span class="p">,</span>
+                    <span class="s2">"args"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"animation_path"</span><span class="p">],</span>
+                <span class="p">},</span>
+            <span class="p">},</span>
+            <span class="n">notes</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">notes</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NaoqiExpressions.get_json">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_expressions.NaoqiExpressions.get_json">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_json</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">indent</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Serialize the catalog for MCP tool responses."""</span>
+        <span class="k">return</span> <span class="n">catalog_to_json</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_catalog</span><span class="p">(),</span> <span class="n">indent</span><span class="o">=</span><span class="n">indent</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NaoqiExpressions.resolve">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_expressions.NaoqiExpressions.resolve">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">resolve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">expression_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Look up a catalog entry or raise KeyError."""</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">expression_id</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="n">found</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_aliases</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span>
+        <span class="k">if</span> <span class="n">found</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">known</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_by_id</span><span class="p">))</span>
+            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown expression_id </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">. Known ids: </span><span class="si">{</span><span class="n">known</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_by_id</span><span class="p">[</span><span class="n">found</span><span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="NaoqiExpressions.play">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_expressions.NaoqiExpressions.play">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">play</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">robot</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+        <span class="n">expression_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">speed</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">stub</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">logger</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Play one catalogued expression via ``robot.motion``.</span>
+
+<span class="sd">        :param robot: Connected Nao or Pepper device (ignored when stub is True).</span>
+<span class="sd">        :returns: Human-readable result message.</span>
+<span class="sd">        """</span>
+        <span class="n">entry</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="n">expression_id</span><span class="p">)</span>
+        <span class="n">kind</span> <span class="o">=</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">]</span>
+        <span class="n">args</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="s2">"default_args"</span><span class="p">])</span>
+
+        <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"posture"</span> <span class="ow">and</span> <span class="n">speed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">args</span><span class="p">[</span><span class="s2">"speed"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">speed</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">stub</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"STUB: Would play expression </span><span class="si">{</span><span class="n">expression_id</span><span class="si">!r}</span><span class="s2"> (</span><span class="si">{</span><span class="n">entry</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span><span class="si">}</span><span class="s2">, kind=</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">) "</span>
+                <span class="sa">f</span><span class="s2">"with args=</span><span class="si">{</span><span class="n">args</span><span class="si">!r}</span><span class="s2">."</span>
+            <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">robot</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span><span class="si">}</span><span class="s2"> device is not connected."</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"posture"</span><span class="p">:</span>
+            <span class="n">target</span><span class="p">,</span> <span class="n">posture_speed</span> <span class="o">=</span> <span class="n">args</span><span class="p">[</span><span class="s2">"target_posture"</span><span class="p">],</span> <span class="n">args</span><span class="p">[</span><span class="s2">"speed"</span><span class="p">]</span>
+            <span class="n">robot</span><span class="o">.</span><span class="n">motion</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">posture_request</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">posture_speed</span><span class="p">))</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span><span class="si">}</span><span class="s2"> posture </span><span class="si">{</span><span class="n">target</span><span class="si">!r}</span><span class="s2"> (speed=</span><span class="si">{</span><span class="n">posture_speed</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">)."</span>
+        <span class="k">elif</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"animation"</span><span class="p">:</span>
+            <span class="n">path</span> <span class="o">=</span> <span class="n">args</span><span class="p">[</span><span class="s2">"animation_path"</span><span class="p">]</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="c1"># Block so NAOqi errors (e.g. invalid BodyTalk paths) reach the MCP client.</span>
+                <span class="n">robot</span><span class="o">.</span><span class="n">motion</span><span class="o">.</span><span class="n">request</span><span class="p">(</span>
+                    <span class="n">NaoqiAnimationRequest</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">block</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">60.0</span>
+                <span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+                <span class="k">return</span> <span class="sa">f</span><span class="s2">"ERROR: Failed to play animation </span><span class="si">{</span><span class="n">path</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">"</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span><span class="si">}</span><span class="s2"> animation </span><span class="si">{</span><span class="n">path</span><span class="si">!r}</span><span class="s2"> (played)."</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Unsupported expression kind </span><span class="si">{</span><span class="n">kind</span><span class="si">!r}</span><span class="s2"> for </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">logger</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Expression </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">expression_id</span><span class="p">,</span> <span class="n">msg</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">msg</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

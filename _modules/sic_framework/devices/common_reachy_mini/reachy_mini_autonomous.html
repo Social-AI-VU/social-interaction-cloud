@@ -1,0 +1,944 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.devices.common_reachy_mini.reachy_mini_autonomous &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.devices.common_reachy_mini.reachy_mini_autonomous</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.devices.common_reachy_mini.reachy_mini_autonomous</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">reachy_mini.reachy_mini</span><span class="w"> </span><span class="kn">import</span> <span class="n">INIT_ANTENNAS_JOINT_POSITIONS</span><span class="p">,</span> <span class="n">INIT_HEAD_POSE</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">reachy_mini.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_head_pose</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">reachy_mini.utils.interpolation</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">compose_world_offset</span><span class="p">,</span>
+    <span class="n">linear_pose_interpolation</span><span class="p">,</span>
+    <span class="n">time_trajectory</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.component_manager_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICComponentManager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.connector</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICConnector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICConfMessage</span><span class="p">,</span> <span class="n">SICMessage</span><span class="p">,</span> <span class="n">SICRequest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.actuator_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICActuator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_sic_instance</span>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousConf">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousConf">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniAutonomousConf</span><span class="p">(</span><span class="n">SICConfMessage</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    :param speaking_movement: Wobble the head along with audio played on the speakers.</span>
+<span class="sd">    :param breathing: Play a subtle breathing motion whenever the robot is idle.</span>
+<span class="sd">    :param head_tracking: Follow the face of the person in front of the robot.</span>
+<span class="sd">    :param breathing_idle_delay: Seconds without motion requests before breathing starts.</span>
+<span class="sd">    :param audio_latency: Seconds between queueing audio and hearing it, used to</span>
+<span class="sd">        pause head tracking while the robot speaks.</span>
+<span class="sd">    :param control_rate: Rate (Hz) at which motor targets are sent while breathing.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniAutonomousConf.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousConf.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">speaking_movement</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">breathing</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">head_tracking</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                 <span class="n">breathing_idle_delay</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">audio_latency</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">control_rate</span><span class="o">=</span><span class="mi">50</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniAutonomousConf</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">speaking_movement</span> <span class="o">=</span> <span class="n">speaking_movement</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">breathing</span> <span class="o">=</span> <span class="n">breathing</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">head_tracking</span> <span class="o">=</span> <span class="n">head_tracking</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">breathing_idle_delay</span> <span class="o">=</span> <span class="n">breathing_idle_delay</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">audio_latency</span> <span class="o">=</span> <span class="n">audio_latency</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">control_rate</span> <span class="o">=</span> <span class="n">control_rate</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniSpeakingMovementRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniSpeakingMovementRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniSpeakingMovementRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Enable or disable head movement while the robot speaks.</span>
+
+<span class="sd">    :param value: True to enable, False to disable speaking movement.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniSpeakingMovementRequest.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniSpeakingMovementRequest.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniSpeakingMovementRequest</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">value</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniBreathingRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniBreathingRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniBreathingRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Enable or disable the idle breathing motion.</span>
+
+<span class="sd">    :param value: True to enable, False to disable breathing.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniBreathingRequest.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniBreathingRequest.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniBreathingRequest</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">value</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniListeningRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniListeningRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniListeningRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Tell the robot whether it is listening to the user.</span>
+
+<span class="sd">    While listening the antennas freeze and breathing pauses; afterwards they</span>
+<span class="sd">    blend back. Send ``True`` when the user starts speaking (e.g. on a voice</span>
+<span class="sd">    activity or speech recognition event) and ``False`` when they stop.</span>
+
+<span class="sd">    :param value: True while the user is speaking, False otherwise.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniListeningRequest.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniListeningRequest.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniListeningRequest</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">value</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniHeadTrackingRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniHeadTrackingRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniHeadTrackingRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Enable or disable following the user's face with the head.</span>
+
+<span class="sd">    :param value: True to enable, False to disable head tracking.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniHeadTrackingRequest.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniHeadTrackingRequest.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniHeadTrackingRequest</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">value</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniAutonomousActuator</span><span class="p">(</span><span class="n">SICActuator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Autonomous "life" movements for Reachy Mini.</span>
+
+<span class="sd">    - Speaking movement: the SDK's audio-reactive head wobble, applied by the</span>
+<span class="sd">      daemon on top of whatever pose the robot is in.</span>
+<span class="sd">    - Head tracking: the daemon's face tracking. It is paused while the robot</span>
+<span class="sd">      speaks so the head holds still on the user instead of fighting the wobble.</span>
+<span class="sd">    - Breathing: while it is enabled, this component owns the head, antenna and</span>
+<span class="sd">      body-yaw targets. A control loop sends ``set_target`` at ``control_rate``</span>
+<span class="sd">      Hz, composed of a base pose plus the breathing offset. The base pose is</span>
+<span class="sd">      the neutral pose until a motion request moves it elsewhere. Motion requests</span>
+<span class="sd">      handled by :class:`ReachyMiniMotionActuator` are interpolated inside this</span>
+<span class="sd">      loop, so they blend with breathing instead of fighting it. Breathing</span>
+<span class="sd">      fades in once no motion was requested for ``breathing_idle_delay``</span>
+<span class="sd">      seconds and fades out again for the next motion.</span>
+<span class="sd">    - Listening: freezes the antennas and pauses breathing while the user speaks.</span>
+<span class="sd">    - Animations: recorded moves (emotions, dances) requested via</span>
+<span class="sd">      :class:`ReachyMiniMotionActuator` are played inside the control loop, see</span>
+<span class="sd">      :meth:`play_animation`.</span>
+
+<span class="sd">    The speakers report played audio via :meth:`notify_speech`, and stopped audio via :meth:`stop_speech`.</span>
+<span class="sd">    """</span>
+
+    <span class="c1"># _control_loop() sets _stopped when it ends</span>
+    <span class="n">HAS_OWN_LOOP</span> <span class="o">=</span> <span class="kc">True</span>
+
+    <span class="c1"># Time constant for fading breathing in and out</span>
+    <span class="n">_FADE_S</span> <span class="o">=</span> <span class="mf">0.4</span>
+    <span class="c1"># Seconds to blend the antennas back after listening</span>
+    <span class="n">_ANTENNA_UNFREEZE_S</span> <span class="o">=</span> <span class="mf">0.4</span>
+    <span class="c1"># Seconds to move to the base pose when breathing takes over the motors</span>
+    <span class="n">_TAKEOVER_S</span> <span class="o">=</span> <span class="mf">1.0</span>
+    <span class="c1"># Antennas folded further than this (rad) mean the robot is asleep</span>
+    <span class="n">_ASLEEP_ANTENNA</span> <span class="o">=</span> <span class="mf">2.5</span>
+    <span class="c1"># Seconds to blend from the current pose into an animation</span>
+    <span class="n">_ANIMATION_BLEND_IN_S</span> <span class="o">=</span> <span class="mf">0.4</span>
+    <span class="c1"># Seconds to glide back to the base pose after an animation</span>
+    <span class="n">_ANIMATION_RETURN_S</span> <span class="o">=</span> <span class="mf">0.8</span>
+
+    <span class="n">_instance</span> <span class="o">=</span> <span class="kc">None</span>
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniAutonomousActuator</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.reachy_mini</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReachyMiniDevice</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">mini</span> <span class="o">=</span> <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_mini_instance</span>
+
+        <span class="c1"># _lock guards all state below and serialises motor commands</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">RLock</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_breathing_enabled</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">breathing</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_speaking_movement</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_head_tracking</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="c1"># Set by a go-to-sleep motion; the daemon's wobble and face tracking</span>
+        <span class="c1"># stay off until the next wake-up</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_asleep</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="c1"># Pose to breathe around: neutral until a motion request moves it</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_base_head</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">INIT_HEAD_POSE</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_base_antennas</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">INIT_ANTENNAS_JOINT_POSITIONS</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_last_head</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_last_antennas</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_last_body_yaw</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_move</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_animation</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_pending_body_yaw</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_paused</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_owns_motors</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_last_activity</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_breathing_gain</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_breathing_t0</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_listening</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_frozen_antennas</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_antenna_unfreeze</span> <span class="o">=</span> <span class="mf">1.0</span>
+
+        <span class="c1"># Not _lock: goto() can hold that one during a whole motion, and the speakers cannot wait for it</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_speech_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_speech_start</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_speech_end</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_tracking_paused</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_loop_thread</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator.get_conf">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator.get_conf">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_conf</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">ReachyMiniAutonomousConf</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator.get_inputs">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator.get_inputs">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_inputs</span><span class="p">():</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="n">ReachyMiniSpeakingMovementRequest</span><span class="p">,</span>
+            <span class="n">ReachyMiniBreathingRequest</span><span class="p">,</span>
+            <span class="n">ReachyMiniListeningRequest</span><span class="p">,</span>
+            <span class="n">ReachyMiniHeadTrackingRequest</span><span class="p">,</span>
+        <span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator.get_output">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator.get_output">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_output</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">SICMessage</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator.get_instance">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator.get_instance">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_instance</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the running autonomous actuator in this process, or None."""</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_instance</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator.start">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator.start">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniAutonomousActuator</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set_speaking_movement</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">speaking_movement</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set_head_tracking</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">head_tracking</span><span class="p">)</span>
+        <span class="n">ReachyMiniAutonomousActuator</span><span class="o">.</span><span class="n">_instance</span> <span class="o">=</span> <span class="bp">self</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_loop_thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span>
+            <span class="n">target</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_control_loop</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"ReachyMiniAutonomousLoop"</span><span class="p">,</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_loop_thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator.execute">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator.execute">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniSpeakingMovementRequest</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_set_speaking_movement</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniBreathingRequest</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_breathing_enabled</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniListeningRequest</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_set_listening</span><span class="p">(</span><span class="nb">bool</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">value</span><span class="p">))</span>
+            <span class="k">elif</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniHeadTrackingRequest</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_set_head_tracking</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">SICMessage</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator._daemon_movements_active">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator._daemon_movements_active">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_daemon_movements_active</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Whether the daemon's wobble and face tracking may move the head now."""</span>
+        <span class="k">return</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_paused</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_asleep</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_set_speaking_movement</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">enabled</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_speaking_movement</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">enabled</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_daemon_movements_active</span><span class="p">():</span>
+            <span class="k">return</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_speaking_movement</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">enable_wobbling</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">disable_wobbling</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_set_head_tracking</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">enabled</span><span class="p">):</span>
+        <span class="n">enabled</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">enabled</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">enabled</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">_head_tracking</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_head_tracking</span> <span class="o">=</span> <span class="n">enabled</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_tracking_paused</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_daemon_movements_active</span><span class="p">():</span>
+            <span class="k">return</span>
+        <span class="k">if</span> <span class="n">enabled</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">start_head_tracking</span><span class="p">(</span><span class="n">weight</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">stop_head_tracking</span><span class="p">()</span>
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator._switch_daemon_movements">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator._switch_daemon_movements">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_switch_daemon_movements</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">active</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Turn the enabled daemon movements on or off, keeping their settings."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_speaking</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_speaking_movement</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">active</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">enable_wobbling</span><span class="p">()</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">disable_wobbling</span><span class="p">()</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_head_tracking</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">active</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">start_head_tracking</span><span class="p">(</span><span class="n">weight</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">stop_head_tracking</span><span class="p">()</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_set_listening</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">listening</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">listening</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">_listening</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_listening</span> <span class="o">=</span> <span class="n">listening</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_last_activity</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">listening</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_antennas</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_frozen_antennas</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_last_antennas</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_antenna_unfreeze</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+    <span class="c1"># ------------------------------------------------------------------</span>
+    <span class="c1"># In-process API used by the other Reachy Mini components</span>
+    <span class="c1"># ------------------------------------------------------------------</span>
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator.notify_speech">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator.notify_speech">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">notify_speech</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">duration</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Register audio that was just queued for playback on the speakers.</span>
+
+<span class="sd">        Consecutive chunks extend the current utterance, matching the</span>
+<span class="sd">        sequential playback of the speaker queue.</span>
+
+<span class="sd">        :param duration: Duration of the queued audio in seconds.</span>
+<span class="sd">        """</span>
+        <span class="n">now</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_speech_lock</span><span class="p">:</span>
+            <span class="n">start</span> <span class="o">=</span> <span class="n">now</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">audio_latency</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_speech_end</span> <span class="o">&lt;</span> <span class="n">start</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_speech_start</span> <span class="o">=</span> <span class="n">start</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_speech_end</span> <span class="o">=</span> <span class="n">start</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_speech_end</span> <span class="o">+=</span> <span class="n">duration</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator.stop_speech">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator.stop_speech">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop_speech</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Register that the speakers dropped the audio that was still queued."""</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_speech_lock</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_speech_end</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_speech_end</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">())</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator.goto">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator.goto">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">goto</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">head</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">antennas</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">body_yaw</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"minjerk"</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Interpolated move, blending with the breathing if it is active.</span>
+
+<span class="sd">        Blocks until the move is finished, like ``ReachyMini.goto_target``.</span>
+<span class="sd">        """</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_last_activity</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stop_animation</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_owns_motors</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_paused</span><span class="p">:</span>
+                <span class="c1"># Breathing is off: let the SDK do the move. Holding the lock</span>
+                <span class="c1"># prevents the loop from taking over halfway through.</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">goto_target</span><span class="p">(</span><span class="n">head</span><span class="o">=</span><span class="n">head</span><span class="p">,</span> <span class="n">antennas</span><span class="o">=</span><span class="n">antennas</span><span class="p">,</span> <span class="n">body_yaw</span><span class="o">=</span><span class="n">body_yaw</span><span class="p">,</span>
+                                      <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_last_activity</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_remember_base</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">antennas</span><span class="p">)</span>
+                <span class="k">return</span>
+            <span class="n">done</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_start_move</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">antennas</span><span class="p">,</span> <span class="n">body_yaw</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">method</span><span class="p">)</span>
+        <span class="n">done</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">duration</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator._start_move">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator._start_move">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_start_move</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">head</span><span class="p">,</span> <span class="n">antennas</span><span class="p">,</span> <span class="n">body_yaw</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">start_yaw</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Start interpolating the base pose inside the loop; return the move's done event."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_move</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># Start the new move from wherever the previous one got to</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_move</span><span class="p">[</span><span class="s2">"done"</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">body_yaw</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">start_yaw</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">start_yaw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">get_current_joint_positions</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_move</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
+            <span class="n">t0</span><span class="o">=</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">(),</span> <span class="n">duration</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="n">duration</span><span class="p">,</span> <span class="mf">1e-3</span><span class="p">),</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span>
+            <span class="n">start_head</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_base_head</span><span class="p">,</span> <span class="n">target_head</span><span class="o">=</span><span class="n">head</span><span class="p">,</span>
+            <span class="n">start_antennas</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_base_antennas</span><span class="p">),</span> <span class="n">target_antennas</span><span class="o">=</span><span class="n">antennas</span><span class="p">,</span>
+            <span class="n">start_yaw</span><span class="o">=</span><span class="n">start_yaw</span><span class="p">,</span> <span class="n">target_yaw</span><span class="o">=</span><span class="n">body_yaw</span><span class="p">,</span>
+            <span class="n">done</span><span class="o">=</span><span class="n">threading</span><span class="o">.</span><span class="n">Event</span><span class="p">(),</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_move</span><span class="p">[</span><span class="s2">"done"</span><span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator._remember_base">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator._remember_base">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_remember_base</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">head</span><span class="p">,</span> <span class="n">antennas</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Keep the pose the robot was sent to, to breathe around it later."""</span>
+        <span class="k">if</span> <span class="n">head</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_base_head</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">antennas</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_base_antennas</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">antennas</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator.set_target">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator.set_target">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_target</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">head</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">antennas</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">body_yaw</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Immediate target, used as the new base pose if breathing is active."""</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_last_activity</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stop_animation</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_owns_motors</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_paused</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">set_target</span><span class="p">(</span><span class="n">head</span><span class="o">=</span><span class="n">head</span><span class="p">,</span> <span class="n">antennas</span><span class="o">=</span><span class="n">antennas</span><span class="p">,</span> <span class="n">body_yaw</span><span class="o">=</span><span class="n">body_yaw</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_remember_base</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">antennas</span><span class="p">)</span>
+                <span class="k">return</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_finish_move</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_remember_base</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">antennas</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">body_yaw</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_pending_body_yaw</span> <span class="o">=</span> <span class="n">body_yaw</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator.play_animation">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator.play_animation">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">play_animation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">move</span><span class="p">,</span> <span class="n">sound_path</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Play a recorded move (e.g. an emotion or dance) inside the control loop.</span>
+
+<span class="sd">        The animation blends in from the current pose, pauses head tracking</span>
+<span class="sd">        while it plays, and glides back to the base pose afterwards. A new</span>
+<span class="sd">        motion request or animation interrupts it. Blocks until it is done.</span>
+
+<span class="sd">        :param move: A ``reachy_mini.motion.move.Move``, e.g. a ``RecordedMove``.</span>
+<span class="sd">        :param sound_path: Optional sound file to play along with the move.</span>
+<span class="sd">        """</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="n">now</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_last_activity</span> <span class="o">=</span> <span class="n">now</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_paused</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Cannot play an animation while autonomous movement is paused"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_owns_motors</span><span class="p">:</span>
+                <span class="c1"># Take over right away: the animation blends in from where the</span>
+                <span class="c1"># robot is, and returns to the remembered base pose afterwards.</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_last_head</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">get_current_head_pose</span><span class="p">(),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_last_antennas</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">get_present_antenna_joint_positions</span><span class="p">())</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_breathing_gain</span> <span class="o">=</span> <span class="mf">0.0</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_owns_motors</span> <span class="o">=</span> <span class="kc">True</span>
+
+            <span class="n">previous</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_animation</span>
+            <span class="k">if</span> <span class="n">previous</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">previous</span><span class="p">[</span><span class="s2">"done"</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_move</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="c1"># Keep the base where the interrupted move got to</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_move</span><span class="p">[</span><span class="s2">"done"</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_move</span> <span class="o">=</span> <span class="kc">None</span>
+
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_head_tracking</span><span class="p">:</span>
+                <span class="c1"># The head follows the user's face: start from (and come back</span>
+                <span class="c1"># to) where it actually is, and hold tracking while animating.</span>
+                <span class="n">start_head</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">get_current_head_pose</span><span class="p">(),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tracking_paused</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">start_head_tracking</span><span class="p">(</span><span class="n">weight</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_tracking_paused</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="n">return_head</span> <span class="o">=</span> <span class="n">start_head</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">start_head</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_head</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_head</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_base_head</span>
+                <span class="n">return_head</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_base_head</span>
+            <span class="n">start_antennas</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_antennas</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_antennas</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_base_antennas</span>
+            <span class="n">start_yaw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_body_yaw</span>
+            <span class="k">if</span> <span class="n">start_yaw</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">start_yaw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">get_current_joint_positions</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+
+            <span class="k">if</span> <span class="n">previous</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="c1"># Interrupting another animation: still return to the pose from before it</span>
+                <span class="n">return_head</span> <span class="o">=</span> <span class="n">previous</span><span class="p">[</span><span class="s2">"return_head"</span><span class="p">]</span>
+                <span class="n">return_antennas</span> <span class="o">=</span> <span class="n">previous</span><span class="p">[</span><span class="s2">"return_antennas"</span><span class="p">]</span>
+                <span class="n">return_yaw</span> <span class="o">=</span> <span class="n">previous</span><span class="p">[</span><span class="s2">"return_yaw"</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">return_antennas</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_base_antennas</span><span class="p">)</span>
+                <span class="n">return_yaw</span> <span class="o">=</span> <span class="n">start_yaw</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">_animation</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
+                <span class="n">move</span><span class="o">=</span><span class="n">move</span><span class="p">,</span> <span class="n">t0</span><span class="o">=</span><span class="n">now</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">move</span><span class="o">.</span><span class="n">duration</span><span class="p">),</span>
+                <span class="n">start_head</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">start_head</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
+                <span class="n">start_antennas</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">start_antennas</span><span class="p">),</span> <span class="n">start_yaw</span><span class="o">=</span><span class="n">start_yaw</span><span class="p">,</span>
+                <span class="n">return_head</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">return_head</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
+                <span class="n">return_antennas</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">return_antennas</span><span class="p">),</span> <span class="n">return_yaw</span><span class="o">=</span><span class="n">return_yaw</span><span class="p">,</span>
+                <span class="n">done</span><span class="o">=</span><span class="n">threading</span><span class="o">.</span><span class="n">Event</span><span class="p">(),</span>
+            <span class="p">)</span>
+            <span class="n">done</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_animation</span><span class="p">[</span><span class="s2">"done"</span><span class="p">]</span>
+            <span class="n">duration</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_animation</span><span class="p">[</span><span class="s2">"duration"</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="n">sound_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">media</span><span class="o">.</span><span class="n">play_sound</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">sound_path</span><span class="p">))</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Could not play animation sound: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
+        <span class="n">done</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">duration</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ANIMATION_RETURN_S</span> <span class="o">+</span> <span class="mf">2.0</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator._stop_animation">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator._stop_animation">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_stop_animation</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Interrupt the current animation, keeping the pose it got to as base."""</span>
+        <span class="n">animation</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_animation</span>
+        <span class="k">if</span> <span class="n">animation</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_head</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_base_head</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_last_head</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_antennas</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_base_antennas</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_last_antennas</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_animation</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">animation</span><span class="p">[</span><span class="s2">"done"</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator.paused">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator.paused">[docs]</a>
+    <span class="nd">@contextmanager</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">paused</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">head</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">antennas</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">asleep</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Suspend autonomous movement while the caller drives the motors directly.</span>
+
+<span class="sd">        Speaking movement and head tracking are suspended too: the SDK's</span>
+<span class="sd">        motions play sounds, which would otherwise make the head wobble.</span>
+
+<span class="sd">        :param head: Pose the caller's motion ends in, used as the new base pose.</span>
+<span class="sd">            Pass it when known: the SDK's motions can return before the robot</span>
+<span class="sd">            has physically arrived, so reading the pose back is unreliable.</span>
+<span class="sd">        :param antennas: Antenna positions the caller's motion ends in.</span>
+<span class="sd">        :param asleep: The caller's motion puts the robot to sleep. All</span>
+<span class="sd">            autonomous movement then stays off until the next motion that</span>
+<span class="sd">            is not a go-to-sleep one, e.g. a wake-up.</span>
+
+<span class="sd">        Without them, the robot's pose on exit becomes the base pose.</span>
+<span class="sd">        Breathing fades back in once the robot is idle.</span>
+<span class="sd">        """</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stop_animation</span><span class="p">()</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_daemon_movements_active</span><span class="p">():</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_switch_daemon_movements</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_paused</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_finish_move</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">yield</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_paused</span> <span class="o">=</span> <span class="kc">False</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_last_activity</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+                <span class="c1"># The caller's last motion is still targeting this pose, so the</span>
+                <span class="c1"># loop just keeps sending it: no glide from the (lagging)</span>
+                <span class="c1"># measured pose, which would pull the head back mid-motion.</span>
+                <span class="k">if</span> <span class="n">head</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">head</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">get_current_head_pose</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">antennas</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">antennas</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">get_present_antenna_joint_positions</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_remember_base</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">antennas</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_breathing_gain</span> <span class="o">=</span> <span class="mf">0.0</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_asleep</span> <span class="o">=</span> <span class="n">asleep</span>
+                <span class="k">if</span> <span class="n">asleep</span><span class="p">:</span>
+                    <span class="c1"># Breathing only takes the motors back once the robot is awake</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_owns_motors</span> <span class="o">=</span> <span class="kc">False</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_switch_daemon_movements</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+    <span class="c1"># ------------------------------------------------------------------</span>
+    <span class="c1"># Control loop</span>
+    <span class="c1"># ------------------------------------------------------------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_control_loop</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">period</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">control_rate</span>
+        <span class="n">last</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">while</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_signal_to_stop</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+                <span class="n">now</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+                <span class="n">dt</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">last</span>
+                <span class="n">last</span> <span class="o">=</span> <span class="n">now</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">_update_head_tracking</span><span class="p">(</span><span class="n">now</span><span class="p">)</span>
+                        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_paused</span><span class="p">:</span>
+                            <span class="bp">self</span><span class="o">.</span><span class="n">_tick</span><span class="p">(</span><span class="n">now</span><span class="p">,</span> <span class="n">dt</span><span class="p">)</span>
+                <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Autonomous movement update failed: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
+                <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">period</span> <span class="o">-</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">now</span><span class="p">)))</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stopped</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator._update_head_tracking">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator._update_head_tracking">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_update_head_tracking</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">now</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Pause head tracking while speaking or animating, holding the head on the user."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_head_tracking</span> <span class="ow">or</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_daemon_movements_active</span><span class="p">():</span>
+            <span class="k">return</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_speech_lock</span><span class="p">:</span>
+            <span class="n">speaking</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_speech_start</span> <span class="o">&lt;=</span> <span class="n">now</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">_speech_end</span>
+        <span class="n">pause</span> <span class="o">=</span> <span class="n">speaking</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_animation</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">pause</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tracking_paused</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="k">if</span> <span class="n">pause</span><span class="p">:</span>
+            <span class="c1"># Animations pause tracking themselves; speech only pauses once a</span>
+            <span class="c1"># face is locked, else speech blocks acquiring one.</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">get_tracked_face</span><span class="p">(</span><span class="n">wait</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">detected</span><span class="p">:</span>
+                <span class="k">return</span>
+            <span class="n">anchor</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">get_current_head_pose</span><span class="p">(),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_owns_motors</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_finish_move</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_base_head</span> <span class="o">=</span> <span class="n">anchor</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">set_target</span><span class="p">(</span><span class="n">head</span><span class="o">=</span><span class="n">anchor</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">start_head_tracking</span><span class="p">(</span><span class="n">weight</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">start_head_tracking</span><span class="p">(</span><span class="n">weight</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_tracking_paused</span> <span class="o">=</span> <span class="n">pause</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_tick</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">now</span><span class="p">,</span> <span class="n">dt</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_owns_motors</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_breathing_enabled</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_asleep</span><span class="p">():</span>
+                <span class="k">return</span>
+            <span class="c1"># Don't interrupt a motion the robot is still finishing, e.g. the</span>
+            <span class="c1"># daemon's wake-up animation.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_wait_until_still</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_take_over_motors</span><span class="p">()</span>
+
+        <span class="n">body_yaw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_advance_move</span><span class="p">(</span><span class="n">now</span><span class="p">)</span>
+        <span class="n">base_head</span><span class="p">,</span> <span class="n">base_antennas</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_base_head</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_base_antennas</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_animation</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">base_head</span><span class="p">,</span> <span class="n">base_antennas</span><span class="p">,</span> <span class="n">body_yaw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_advance_animation</span><span class="p">(</span><span class="n">now</span><span class="p">)</span>
+
+        <span class="n">idle</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_move</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_animation</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_listening</span>
+                <span class="ow">and</span> <span class="n">now</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_activity</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">breathing_idle_delay</span><span class="p">)</span>
+        <span class="n">breathe</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_breathing_enabled</span> <span class="ow">and</span> <span class="n">idle</span>
+        <span class="k">if</span> <span class="n">breathe</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_breathing_gain</span> <span class="o">&lt;</span> <span class="mf">1e-2</span><span class="p">:</span>
+            <span class="c1"># Start each breathing cycle from its neutral phase</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_breathing_t0</span> <span class="o">=</span> <span class="n">now</span>
+        <span class="n">fade</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">dt</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">_FADE_S</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_breathing_gain</span> <span class="o">+=</span> <span class="n">fade</span> <span class="o">*</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">breathe</span><span class="p">)</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_breathing_gain</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="p">(</span><span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_breathing_enabled</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_breathing_gain</span> <span class="o">&lt;</span> <span class="mf">1e-2</span>
+                <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_move</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_animation</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="c1"># Faded out: send the clean base pose once and hand the motors back</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">set_target</span><span class="p">(</span><span class="n">head</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_base_head</span><span class="p">,</span> <span class="n">antennas</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_base_antennas</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_last_head</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_base_head</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_last_antennas</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_base_antennas</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_owns_motors</span> <span class="o">=</span> <span class="kc">False</span>
+            <span class="k">return</span>
+
+        <span class="n">head_offset</span><span class="p">,</span> <span class="n">antenna_offset</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_breathing_offsets</span><span class="p">(</span><span class="n">now</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_breathing_t0</span><span class="p">)</span>
+        <span class="n">head</span> <span class="o">=</span> <span class="n">compose_world_offset</span><span class="p">(</span><span class="n">base_head</span><span class="p">,</span> <span class="n">head_offset</span><span class="p">)</span>
+        <span class="n">antennas</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_blend_listening_antennas</span><span class="p">(</span>
+            <span class="p">[</span><span class="n">base_antennas</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">antenna_offset</span><span class="p">,</span> <span class="n">base_antennas</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">antenna_offset</span><span class="p">],</span> <span class="n">dt</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pending_body_yaw</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">body_yaw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pending_body_yaw</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_pending_body_yaw</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">set_target</span><span class="p">(</span><span class="n">head</span><span class="o">=</span><span class="n">head</span><span class="p">,</span> <span class="n">antennas</span><span class="o">=</span><span class="n">antennas</span><span class="p">,</span> <span class="n">body_yaw</span><span class="o">=</span><span class="n">body_yaw</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_last_head</span> <span class="o">=</span> <span class="n">head</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_last_antennas</span> <span class="o">=</span> <span class="n">antennas</span>
+        <span class="k">if</span> <span class="n">body_yaw</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_last_body_yaw</span> <span class="o">=</span> <span class="n">body_yaw</span>
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator._advance_move">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator._advance_move">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_advance_move</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">now</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Advance the current interpolated move; return the body yaw to send (or None)."""</span>
+        <span class="n">move</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_move</span>
+        <span class="k">if</span> <span class="n">move</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_last_activity</span> <span class="o">=</span> <span class="n">now</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="p">(</span><span class="n">now</span> <span class="o">-</span> <span class="n">move</span><span class="p">[</span><span class="s2">"t0"</span><span class="p">])</span> <span class="o">/</span> <span class="n">move</span><span class="p">[</span><span class="s2">"duration"</span><span class="p">]))</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">time_trajectory</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">move</span><span class="p">[</span><span class="s2">"method"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">move</span><span class="p">[</span><span class="s2">"target_head"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_base_head</span> <span class="o">=</span> <span class="n">linear_pose_interpolation</span><span class="p">(</span><span class="n">move</span><span class="p">[</span><span class="s2">"start_head"</span><span class="p">],</span> <span class="n">move</span><span class="p">[</span><span class="s2">"target_head"</span><span class="p">],</span> <span class="n">s</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">move</span><span class="p">[</span><span class="s2">"target_antennas"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_base_antennas</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">a</span> <span class="o">+</span> <span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span> <span class="o">*</span> <span class="n">s</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">move</span><span class="p">[</span><span class="s2">"start_antennas"</span><span class="p">],</span> <span class="n">move</span><span class="p">[</span><span class="s2">"target_antennas"</span><span class="p">])</span>
+            <span class="p">]</span>
+        <span class="n">body_yaw</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">move</span><span class="p">[</span><span class="s2">"target_yaw"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">body_yaw</span> <span class="o">=</span> <span class="n">move</span><span class="p">[</span><span class="s2">"start_yaw"</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="n">move</span><span class="p">[</span><span class="s2">"target_yaw"</span><span class="p">]</span> <span class="o">-</span> <span class="n">move</span><span class="p">[</span><span class="s2">"start_yaw"</span><span class="p">])</span> <span class="o">*</span> <span class="n">s</span>
+        <span class="k">if</span> <span class="n">t</span> <span class="o">&gt;=</span> <span class="mf">1.0</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_finish_move</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">body_yaw</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator._advance_animation">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator._advance_animation">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_advance_animation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">now</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Sample the current animation; return its (head, antennas, body_yaw) for this tick."""</span>
+        <span class="n">animation</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_animation</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_last_activity</span> <span class="o">=</span> <span class="n">now</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">animation</span><span class="p">[</span><span class="s2">"t0"</span><span class="p">]</span>
+        <span class="n">duration</span> <span class="o">=</span> <span class="n">animation</span><span class="p">[</span><span class="s2">"duration"</span><span class="p">]</span>
+        <span class="n">head</span><span class="p">,</span> <span class="n">antennas</span><span class="p">,</span> <span class="n">body_yaw</span> <span class="o">=</span> <span class="n">animation</span><span class="p">[</span><span class="s2">"move"</span><span class="p">]</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">duration</span> <span class="o">-</span> <span class="mf">1e-2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)))</span>
+        <span class="n">head</span> <span class="o">=</span> <span class="n">animation</span><span class="p">[</span><span class="s2">"start_head"</span><span class="p">]</span> <span class="k">if</span> <span class="n">head</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="n">antennas</span> <span class="o">=</span> <span class="n">animation</span><span class="p">[</span><span class="s2">"start_antennas"</span><span class="p">]</span> <span class="k">if</span> <span class="n">antennas</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">antennas</span><span class="p">]</span>
+        <span class="n">body_yaw</span> <span class="o">=</span> <span class="n">animation</span><span class="p">[</span><span class="s2">"start_yaw"</span><span class="p">]</span> <span class="k">if</span> <span class="n">body_yaw</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">body_yaw</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">t</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ANIMATION_BLEND_IN_S</span><span class="p">:</span>
+            <span class="c1"># Blend in from where the robot was, so the animation never jumps</span>
+            <span class="n">w</span> <span class="o">=</span> <span class="n">time_trajectory</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ANIMATION_BLEND_IN_S</span><span class="p">,</span> <span class="s2">"minjerk"</span><span class="p">)</span>
+            <span class="n">head</span> <span class="o">=</span> <span class="n">linear_pose_interpolation</span><span class="p">(</span><span class="n">animation</span><span class="p">[</span><span class="s2">"start_head"</span><span class="p">],</span> <span class="n">head</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
+            <span class="n">antennas</span> <span class="o">=</span> <span class="p">[</span><span class="n">a</span> <span class="o">+</span> <span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span> <span class="o">*</span> <span class="n">w</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">animation</span><span class="p">[</span><span class="s2">"start_antennas"</span><span class="p">],</span> <span class="n">antennas</span><span class="p">)]</span>
+            <span class="n">body_yaw</span> <span class="o">=</span> <span class="n">animation</span><span class="p">[</span><span class="s2">"start_yaw"</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="n">body_yaw</span> <span class="o">-</span> <span class="n">animation</span><span class="p">[</span><span class="s2">"start_yaw"</span><span class="p">])</span> <span class="o">*</span> <span class="n">w</span>
+
+        <span class="k">if</span> <span class="n">t</span> <span class="o">&gt;=</span> <span class="n">duration</span><span class="p">:</span>
+            <span class="c1"># Done: glide back to the pose from before the animation</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_animation</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_base_head</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_base_antennas</span> <span class="o">=</span> <span class="n">head</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">antennas</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_start_move</span><span class="p">(</span><span class="n">animation</span><span class="p">[</span><span class="s2">"return_head"</span><span class="p">],</span> <span class="n">animation</span><span class="p">[</span><span class="s2">"return_antennas"</span><span class="p">],</span>
+                             <span class="n">animation</span><span class="p">[</span><span class="s2">"return_yaw"</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ANIMATION_RETURN_S</span><span class="p">,</span> <span class="s2">"minjerk"</span><span class="p">,</span>
+                             <span class="n">start_yaw</span><span class="o">=</span><span class="n">body_yaw</span><span class="p">)</span>
+            <span class="n">animation</span><span class="p">[</span><span class="s2">"done"</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">head</span><span class="p">,</span> <span class="n">antennas</span><span class="p">,</span> <span class="n">body_yaw</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator._finish_move">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator._finish_move">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_finish_move</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Jump the base to the current move's target and release its waiter."""</span>
+        <span class="n">move</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_move</span>
+        <span class="k">if</span> <span class="n">move</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="k">if</span> <span class="n">move</span><span class="p">[</span><span class="s2">"target_head"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_base_head</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">move</span><span class="p">[</span><span class="s2">"target_head"</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">move</span><span class="p">[</span><span class="s2">"target_antennas"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_base_antennas</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">move</span><span class="p">[</span><span class="s2">"target_antennas"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">move</span><span class="p">[</span><span class="s2">"target_yaw"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_pending_body_yaw</span> <span class="o">=</span> <span class="n">move</span><span class="p">[</span><span class="s2">"target_yaw"</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_move</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">move</span><span class="p">[</span><span class="s2">"done"</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator._breathing_offsets">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator._breathing_offsets">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_breathing_offsets</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Head offset pose (world frame) and antenna sway for breathing time ``t``.</span>
+
+<span class="sd">        Same breathing as Pollen's conversation app: a slow 5 mm vertical bob</span>
+<span class="sd">        with the antennas swaying in opposite directions, but around the</span>
+<span class="sd">        current pose instead of returning to neutral.</span>
+<span class="sd">        """</span>
+        <span class="n">g</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_breathing_gain</span>
+        <span class="n">z</span> <span class="o">=</span> <span class="n">g</span> <span class="o">*</span> <span class="mf">5.0</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span>
+        <span class="n">sway</span> <span class="o">=</span> <span class="n">g</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mf">15.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">create_head_pose</span><span class="p">(</span><span class="n">z</span><span class="o">=</span><span class="n">z</span><span class="p">,</span> <span class="n">mm</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">degrees</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">sway</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator._blend_listening_antennas">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator._blend_listening_antennas">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_blend_listening_antennas</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">dt</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Hold the antennas while listening, then blend them back to ``target``."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_frozen_antennas</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">target</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_listening</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_frozen_antennas</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_antenna_unfreeze</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_antenna_unfreeze</span> <span class="o">+</span> <span class="n">dt</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ANTENNA_UNFREEZE_S</span><span class="p">)</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_antenna_unfreeze</span>
+        <span class="n">blended</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="o">+</span> <span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">f</span><span class="p">)</span> <span class="o">*</span> <span class="n">b</span> <span class="k">for</span> <span class="n">f</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_frozen_antennas</span><span class="p">,</span> <span class="n">target</span><span class="p">)]</span>
+        <span class="k">if</span> <span class="n">b</span> <span class="o">&gt;=</span> <span class="mf">1.0</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_frozen_antennas</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="n">blended</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_wait_until_still</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">):</span>
+        <span class="n">deadline</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">+</span> <span class="n">timeout</span>
+        <span class="n">previous</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">get_current_head_pose</span><span class="p">()</span>
+        <span class="k">while</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">deadline</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_signal_to_stop</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+            <span class="n">current</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">get_current_head_pose</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">current</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">previous</span><span class="p">)))</span> <span class="o">&lt;</span> <span class="n">tolerance</span><span class="p">:</span>
+                <span class="k">return</span>
+            <span class="n">previous</span> <span class="o">=</span> <span class="n">current</span>
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator._is_asleep">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator._is_asleep">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_is_asleep</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""True while the robot is in its sleep pose; breathing waits for a wake-up."""</span>
+        <span class="n">antennas</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">get_present_antenna_joint_positions</span><span class="p">()</span>
+        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">antennas</span><span class="p">)</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ASLEEP_ANTENNA</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomousActuator._take_over_motors">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomousActuator._take_over_motors">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_take_over_motors</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Start sending targets: glide from the robot's current pose to the base pose."""</span>
+        <span class="n">target_head</span><span class="p">,</span> <span class="n">target_antennas</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_base_head</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_base_antennas</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_base_head</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">get_current_head_pose</span><span class="p">(),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_base_antennas</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">get_present_antenna_joint_positions</span><span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_last_antennas</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_base_antennas</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_breathing_gain</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_owns_motors</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_start_move</span><span class="p">(</span><span class="n">target_head</span><span class="p">,</span> <span class="n">target_antennas</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_TAKEOVER_S</span><span class="p">,</span> <span class="s2">"minjerk"</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_cleanup</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">ReachyMiniAutonomousActuator</span><span class="o">.</span><span class="n">_instance</span> <span class="ow">is</span> <span class="bp">self</span><span class="p">:</span>
+            <span class="n">ReachyMiniAutonomousActuator</span><span class="o">.</span><span class="n">_instance</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stop_animation</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_finish_move</span><span class="p">()</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_owns_motors</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">set_target</span><span class="p">(</span><span class="n">head</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_base_head</span><span class="p">,</span> <span class="n">antennas</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_base_antennas</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">disable_wobbling</span><span class="p">()</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_head_tracking</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">stop_head_tracking</span><span class="p">()</span>
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                <span class="k">pass</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_owns_motors</span> <span class="o">=</span> <span class="kc">False</span></div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniAutonomous">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_autonomous.ReachyMiniAutonomous">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniAutonomous</span><span class="p">(</span><span class="n">SICConnector</span><span class="p">):</span>
+    <span class="n">component_class</span> <span class="o">=</span> <span class="n">ReachyMiniAutonomousActuator</span>
+    <span class="n">component_group</span> <span class="o">=</span> <span class="s2">"ReachyMini"</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">SICComponentManager</span><span class="p">([</span><span class="n">ReachyMiniAutonomousActuator</span><span class="p">],</span> <span class="n">component_group</span><span class="o">=</span><span class="s2">"ReachyMini"</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

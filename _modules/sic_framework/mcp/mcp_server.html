@@ -1,0 +1,339 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.mcp.mcp_server &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.mcp.mcp_server</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.mcp.mcp_server</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Shared MCP server runtime: file-only SIC logging and common transport CLI.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Optional</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp.server.fastmcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastMCP</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">sic_logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.commands</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_arguments</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.sic_application</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICApplication</span>
+
+<span class="c1"># Do not print SIC Redis client logs to the terminal in MCP server processes.</span>
+<span class="n">_TERMINAL_LOG_THRESHOLD</span> <span class="o">=</span> <span class="n">sic_logging</span><span class="o">.</span><span class="n">CRITICAL</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="n">_log_dir</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="n">_file_only_logging_installed</span> <span class="o">=</span> <span class="kc">False</span>
+
+
+<div class="viewcode-block" id="get_mcp_server_log_dir">
+<a class="viewcode-back" href="../../../api/mcp.html#sic_framework.mcp.mcp_server.get_mcp_server_log_dir">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_mcp_server_log_dir</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return the log directory set by :func:`configure_mcp_server_log_dir`, if any."""</span>
+    <span class="k">return</span> <span class="n">_log_dir</span></div>
+
+
+
+<div class="viewcode-block" id="configure_mcp_server_log_dir">
+<a class="viewcode-back" href="../../../api/mcp.html#sic_framework.mcp.mcp_server.configure_mcp_server_log_dir">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">configure_mcp_server_log_dir</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Enable SIC file logging under ``path``; nothing is written to the terminal.</span>
+
+<span class="sd">    Call from ``main()`` before creating the robot SIC application.</span>
+<span class="sd">    """</span>
+    <span class="k">global</span> <span class="n">_log_dir</span>
+    <span class="c1"># MCP stdio must not flood the JSON-RPC stream with Redis log lines on stderr.</span>
+    <span class="n">_log_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">_log_dir</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">sic_logging</span><span class="o">.</span><span class="n">set_log_file</span><span class="p">(</span><span class="n">_log_dir</span><span class="p">)</span>
+    <span class="n">sic_logging</span><span class="o">.</span><span class="n">SIC_CLIENT_LOG</span><span class="o">.</span><span class="n">file_log_threshold</span> <span class="o">=</span> <span class="n">sic_logging</span><span class="o">.</span><span class="n">DEBUG</span>
+    <span class="n">install_mcp_server_file_only_logging</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">_log_dir</span></div>
+
+
+
+<div class="viewcode-block" id="suppress_terminal_client_log">
+<a class="viewcode-back" href="../../../api/mcp.html#sic_framework.mcp.mcp_server.suppress_terminal_client_log">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">suppress_terminal_client_log</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Keep Redis log subscription but do not print SIC logs to stderr/stdout."""</span>
+    <span class="n">sic_logging</span><span class="o">.</span><span class="n">SIC_CLIENT_LOG</span><span class="o">.</span><span class="n">threshold</span> <span class="o">=</span> <span class="n">_TERMINAL_LOG_THRESHOLD</span></div>
+
+
+
+<div class="viewcode-block" id="_sic_print_to_logfile">
+<a class="viewcode-back" href="../../../api/mcp.html#sic_framework.mcp.mcp_server._sic_print_to_logfile">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_sic_print_to_logfile</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Route framework print() calls to the log file when logging is configured."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">sic_logging</span><span class="o">.</span><span class="n">SIC_CLIENT_LOG</span><span class="o">.</span><span class="n">write_to_logfile</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">args</span><span class="p">]</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"end"</span><span class="p">,</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">end</span> <span class="ow">and</span> <span class="n">end</span> <span class="o">!=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="n">msg</span> <span class="o">+</span> <span class="n">end</span>
+    <span class="k">elif</span> <span class="ow">not</span> <span class="n">msg</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="n">msg</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="n">sic_logging</span><span class="o">.</span><span class="n">SIC_CLIENT_LOG</span><span class="o">.</span><span class="n">_write_to_logfile</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="install_mcp_server_file_only_logging">
+<a class="viewcode-back" href="../../../api/mcp.html#sic_framework.mcp.mcp_server.install_mcp_server_file_only_logging">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">install_mcp_server_file_only_logging</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Install file-only ``sic_logging.print`` and terminal suppression (idempotent)."""</span>
+    <span class="k">global</span> <span class="n">_file_only_logging_installed</span>
+    <span class="n">suppress_terminal_client_log</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">_file_only_logging_installed</span><span class="p">:</span>
+        <span class="n">sic_logging</span><span class="o">.</span><span class="n">print</span> <span class="o">=</span> <span class="n">_sic_print_to_logfile</span>  <span class="c1"># type: ignore[attr-defined]</span>
+        <span class="n">_file_only_logging_installed</span> <span class="o">=</span> <span class="kc">True</span></div>
+
+
+
+<div class="viewcode-block" id="log_server_message">
+<a class="viewcode-back" href="../../../api/mcp.html#sic_framework.mcp.mcp_server.log_server_message">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">log_server_message</span><span class="p">(</span><span class="n">msg</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">app</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">SICApplication</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Write a status line to the MCP server log file only."""</span>
+    <span class="k">if</span> <span class="n">app</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">app</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">sic_logging</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="SICMcpServer">
+<a class="viewcode-back" href="../../../api/mcp.html#sic_framework.mcp.mcp_server.SICMcpServer">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SICMcpServer</span><span class="p">(</span><span class="n">SICApplication</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    SIC application base for MCP server processes.</span>
+
+<span class="sd">    Skips signal/atexit handlers that call ``sys.exit`` and keeps SIC logs off the</span>
+<span class="sd">    terminal (see :func:`configure_mcp_server_log_dir`).</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="SICMcpServer.register_exit_handler">
+<a class="viewcode-back" href="../../../api/mcp.html#sic_framework.mcp.mcp_server.SICMcpServer.register_exit_handler">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">register_exit_handler</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># Mark handlers as registered without wiring SIGINT/atexit that call sys.exit.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_shutdown_handler_registered</span> <span class="o">=</span> <span class="kc">True</span></div>
+
+
+<div class="viewcode-block" id="SICMcpServer.__init__">
+<a class="viewcode-back" href="../../../api/mcp.html#sic_framework.mcp.mcp_server.SICMcpServer.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">SICMcpServer</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="n">suppress_terminal_client_log</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">sic_logging</span><span class="o">.</span><span class="n">DEBUG</span><span class="p">)</span>
+        <span class="n">log_dir</span> <span class="o">=</span> <span class="n">get_mcp_server_log_dir</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">log_dir</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_log_file_path</span><span class="p">(</span><span class="n">log_dir</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SICMcpServer.disconnect">
+<a class="viewcode-back" href="../../../api/mcp.html#sic_framework.mcp.mcp_server.SICMcpServer.disconnect">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">disconnect</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Stop the robot and close Redis, but keep the MCP server running.</span>
+
+<span class="sd">        ``shutdown()`` does the same and then ends the process. After this, make a new application to connect again.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cleanup_resources</span><span class="p">(</span><span class="n">log_shutdown</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="c1"># All applications in a process share one state. Let the next one start with a new state.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_initialized</span> <span class="o">=</span> <span class="kc">False</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="add_mcp_server_arguments">
+<a class="viewcode-back" href="../../../api/mcp.html#sic_framework.mcp.mcp_server.add_mcp_server_arguments">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_mcp_server_arguments</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Register ``--transport`` and ``--log-dir`` on an argument parser."""</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--transport"</span><span class="p">,</span>
+        <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="s2">"stdio"</span><span class="p">,</span>
+        <span class="n">choices</span><span class="o">=</span><span class="p">[</span><span class="s2">"stdio"</span><span class="p">,</span> <span class="s2">"sse"</span><span class="p">,</span> <span class="s2">"streamable-http"</span><span class="p">],</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"MCP transport to use (default: stdio)."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--log-dir"</span><span class="p">,</span>
+        <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span>
+        <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">metavar</span><span class="o">=</span><span class="s2">"DIR"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Directory for SIC file logs (required; logs are not printed to stderr)."</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="run_mcp_server">
+<a class="viewcode-back" href="../../../api/mcp.html#sic_framework.mcp.mcp_server.run_mcp_server">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_mcp_server</span><span class="p">(</span>
+    <span class="n">mcp</span><span class="p">:</span> <span class="n">FastMCP</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">configure</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">],</span> <span class="kc">None</span><span class="p">],</span>
+    <span class="n">warmup</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="kc">None</span><span class="p">],</span>
+    <span class="n">get_app</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">Optional</span><span class="p">[</span><span class="n">SICApplication</span><span class="p">]],</span>
+    <span class="n">extra_arguments</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">],</span> <span class="kc">None</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Parse CLI args, configure logging, run warmup, then ``mcp.run()``.</span>
+
+<span class="sd">    ``configure`` runs after ``--log-dir`` is applied (set env, stub flags, etc.).</span>
+<span class="sd">    ``get_app`` returns the global app for shutdown in ``finally``.</span>
+<span class="sd">    """</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="n">description</span><span class="p">)</span>
+    <span class="n">add_mcp_server_arguments</span><span class="p">(</span><span class="n">parser</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">extra_arguments</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">extra_arguments</span><span class="p">(</span><span class="n">parser</span><span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">read_arguments</span><span class="p">(</span><span class="n">parser</span><span class="p">)</span>
+
+    <span class="n">configure_mcp_server_log_dir</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">log_dir</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+    <span class="c1"># Robot-specific flags (stub, STT env, IP) are applied after logging is ready.</span>
+    <span class="n">configure</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
+
+    <span class="c1"># Eager connect when IP is known so the first tool call does not pay cold-start cost.</span>
+    <span class="n">warmup</span><span class="p">()</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">mcp</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">transport</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">transport</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">app</span> <span class="o">=</span> <span class="n">get_app</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">app</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">app</span><span class="o">.</span><span class="n">shutdown</span><span class="p">()</span>
+            <span class="k">except</span> <span class="ne">SystemExit</span><span class="p">:</span>
+                <span class="c1"># SICApplication.shutdown() may call sys.exit; keep the MCP process exit clean.</span>
+                <span class="k">pass</span></div>
+
+
+
+<div class="viewcode-block" id="call_tool_text">
+<a class="viewcode-back" href="../../../api/mcp.html#sic_framework.mcp.mcp_server.call_tool_text">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">call_tool_text</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Flatten MCP ``CallToolResult`` content into a single string."""</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">mcp.types</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mcp_types</span>
+
+    <span class="n">lines</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">content</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="n">mcp_types</span><span class="o">.</span><span class="n">TextContent</span><span class="p">):</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">block</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">lines</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="s2">"structuredContent"</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">structuredContent</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">result</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

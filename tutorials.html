@@ -1,0 +1,362 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tutorials &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="_static/sic_mini_logo.svg"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="1: Installation" href="tutorials/1_installation.html" />
+    <link rel="prev" title="Social Interaction Cloud Documentation" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Tutorials</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#tutorial-1-installation">Tutorial 1: Installation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="tutorials/1_installation.html">1: Installation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#tutorial-2-your-first-own-application">Tutorial 2: Your First Own Application</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="tutorials/first_application.html">2: Your First Own Application</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#tutorial-3-using-a-service">Tutorial 3: Using a Service</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="tutorials/2_service.html">3: Using a Service</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#tutorial-4-listen-and-speak">Tutorial 4: Listen and Speak</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="tutorials/listen_and_speak.html">4: Listen and Speak</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#tutorial-5-talk-with-a-language-model">Tutorial 5: Talk with a Language Model</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="tutorials/language_model.html">5: Talk with a Language Model</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#tutorial-6-your-application-on-a-nao">Tutorial 6: Your Application on a NAO</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="tutorials/nao.html">6: Your Application on a NAO</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#tutorial-7-motion-of-the-nao">Tutorial 7: Motion of the NAO</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="tutorials/4_motion.html">7: Motion of the NAO</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#tutorial-8-your-application-on-a-reachy-mini">Tutorial 8: Your Application on a Reachy Mini</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="tutorials/reachy_mini.html">8: Your Application on a Reachy Mini</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#tutorial-9-a-structured-conversation-with-nardial">Tutorial 9: A Structured Conversation with Nardial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#extra-dialogflow">Extra: Dialogflow</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="tutorials/3_api_key.html">Extra: Using the Dialogflow Service</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#further-reading">Further reading</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="tutorials/further_reading.html">Further reading</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Tutorials</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/tutorials.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="tutorials">
+<span id="id1"></span><h1>Tutorials<a class="headerlink" href="#tutorials" title="Link to this heading"></a></h1>
+<p>These tutorials help you to get to know SIC. Follow them in order. You start with your own project, and the later tutorials
+use the examples in <a class="reference external" href="https://github.com/Social-AI-VU/sic-demos">sic-demos</a>.</p>
+<section id="tutorial-1-installation">
+<h2>Tutorial 1: Installation<a class="headerlink" href="#tutorial-1-installation" title="Link to this heading"></a></h2>
+<p>🧐 Make your own project, install SIC and see your own camera.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tutorials/1_installation.html">1: Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/1_installation.html#what-you-need">What you need</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/1_installation.html#step-1-make-your-own-project">Step 1: make your own project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/1_installation.html#step-2-install">Step 2: install</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/1_installation.html#step-3-start-redis">Step 3: start Redis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/1_installation.html#step-4-run-your-application">Step 4: run your application</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/1_installation.html#if-it-does-not-work">If it does not work</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/1_installation.html#get-the-demos">Get the demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/1_installation.html#what-to-do-next">What to do next</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="tutorial-2-your-first-own-application">
+<h2>Tutorial 2: Your First Own Application<a class="headerlink" href="#tutorial-2-your-first-own-application" title="Link to this heading"></a></h2>
+<p>🧐 Read the application of your project, and change it in three small steps.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tutorials/first_application.html">2: Your First Own Application</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/first_application.html#how-app-py-works">How app.py works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/first_application.html#step-1-change-a-setting">Step 1: change a setting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/first_application.html#step-2-change-the-image">Step 2: change the image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/first_application.html#step-3-take-a-photo">Step 3: take a photo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/first_application.html#step-4-repair-the-check">Step 4: repair the check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/first_application.html#save-your-work-on-github">Save your work on GitHub</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/first_application.html#try-it-yourself">Try it yourself</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/first_application.html#if-it-does-not-work">If it does not work</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/first_application.html#what-to-do-next">What to do next</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="tutorial-3-using-a-service">
+<h2>Tutorial 3: Using a Service<a class="headerlink" href="#tutorial-3-using-a-service" title="Link to this heading"></a></h2>
+<p>🧐 Start the face detection service, and draw a box around each face that your camera sees.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tutorials/2_service.html">3: Using a Service</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/2_service.html#step-1-start-redis">Step 1: start Redis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/2_service.html#step-2-start-the-service">Step 2: start the service</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/2_service.html#step-3-run-the-demo">Step 3: run the demo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/2_service.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/2_service.html#other-services">Other services</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="tutorial-4-listen-and-speak">
+<h2>Tutorial 4: Listen and Speak<a class="headerlink" href="#tutorial-4-listen-and-speak" title="Link to this heading"></a></h2>
+<p>🧐 Make an application that listens to you, and says back what it heard.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tutorials/listen_and_speak.html">4: Listen and Speak</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/listen_and_speak.html#step-1-install-the-packages">Step 1: install the packages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/listen_and_speak.html#step-2-download-the-model">Step 2: download the model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/listen_and_speak.html#step-3-listen">Step 3: listen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/listen_and_speak.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/listen_and_speak.html#step-4-get-a-key-for-google">Step 4: get a key for Google</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/listen_and_speak.html#step-5-speak">Step 5: speak</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/listen_and_speak.html#extra-stream-and-stop-audio">Extra: stream and stop audio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/listen_and_speak.html#save-your-work-on-github">Save your work on GitHub</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/listen_and_speak.html#try-it-yourself">Try it yourself</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/listen_and_speak.html#if-it-does-not-work">If it does not work</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/listen_and_speak.html#what-to-do-next">What to do next</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="tutorial-5-talk-with-a-language-model">
+<h2>Tutorial 5: Talk with a Language Model<a class="headerlink" href="#tutorial-5-talk-with-a-language-model" title="Link to this heading"></a></h2>
+<p>🧐 Let a large language model answer what you say, and have a conversation with your computer.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tutorials/language_model.html">5: Talk with a Language Model</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/language_model.html#step-1-choose-a-provider-and-get-a-key">Step 1: choose a provider and get a key</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/language_model.html#step-2-install-the-packages">Step 2: install the packages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/language_model.html#step-3-let-the-model-answer">Step 3: let the model answer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/language_model.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/language_model.html#step-4-give-it-a-role">Step 4: give it a role</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/language_model.html#step-5-let-it-remember">Step 5: let it remember</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/language_model.html#before-you-use-this-with-other-people">Before you use this with other people</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/language_model.html#save-your-work-on-github">Save your work on GitHub</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/language_model.html#try-it-yourself">Try it yourself</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/language_model.html#if-it-does-not-work">If it does not work</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/language_model.html#what-to-do-next">What to do next</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="tutorial-6-your-application-on-a-nao">
+<h2>Tutorial 6: Your Application on a NAO<a class="headerlink" href="#tutorial-6-your-application-on-a-nao" title="Link to this heading"></a></h2>
+<p>🧐 Let a NAO speak, wave and show its camera. You try the application without the robot first.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tutorials/nao.html">6: Your Application on a NAO</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/nao.html#step-1-write-the-application-without-the-robot">Step 1: write the application without the robot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/nao.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/nao.html#step-2-see-what-the-robot-sees">Step 2: see what the robot sees</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/nao.html#step-3-let-the-robot-reach-your-computer">Step 3: let the robot reach your computer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/nao.html#step-4-use-the-real-robot">Step 4: use the real robot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/nao.html#save-your-work-on-github">Save your work on GitHub</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/nao.html#try-it-yourself">Try it yourself</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/nao.html#if-it-does-not-work">If it does not work</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/nao.html#what-to-do-next">What to do next</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="tutorial-7-motion-of-the-nao">
+<h2>Tutorial 7: Motion of the NAO<a class="headerlink" href="#tutorial-7-motion-of-the-nao" title="Link to this heading"></a></h2>
+<p>🧐 Let a NAO play movements, and record and replay your own.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tutorials/4_motion.html">7: Motion of the NAO</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/4_motion.html#step-1-play-a-movement">Step 1: play a movement</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/4_motion.html#step-2-record-your-own-movement">Step 2: record your own movement</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/4_motion.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/4_motion.html#step-3-replay-your-movement">Step 3: replay your movement</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/4_motion.html#save-your-work-on-github">Save your work on GitHub</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/4_motion.html#try-it-yourself">Try it yourself</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/4_motion.html#if-it-does-not-work">If it does not work</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/4_motion.html#video">Video</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/4_motion.html#what-to-do-next">What to do next</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="tutorial-8-your-application-on-a-reachy-mini">
+<h2>Tutorial 8: Your Application on a Reachy Mini<a class="headerlink" href="#tutorial-8-your-application-on-a-reachy-mini" title="Link to this heading"></a></h2>
+<p>🧐 Let a Reachy Mini move, show emotions, see and speak. You can start with a simulation.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tutorials/reachy_mini.html">8: Your Application on a Reachy Mini</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/reachy_mini.html#step-1-install-the-packages">Step 1: install the packages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/reachy_mini.html#step-2-move-the-head">Step 2: move the head</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/reachy_mini.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/reachy_mini.html#step-3-play-an-emotion">Step 3: play an emotion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/reachy_mini.html#step-4-see-what-the-robot-sees">Step 4: see what the robot sees</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/reachy_mini.html#step-5-let-it-speak">Step 5: let it speak</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/reachy_mini.html#step-6-use-a-real-robot">Step 6: use a real robot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/reachy_mini.html#save-your-work-on-github">Save your work on GitHub</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/reachy_mini.html#try-it-yourself">Try it yourself</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/reachy_mini.html#if-it-does-not-work">If it does not work</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/reachy_mini.html#what-to-do-next">What to do next</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="tutorial-9-a-structured-conversation-with-nardial">
+<h2>Tutorial 9: A Structured Conversation with Nardial<a class="headerlink" href="#tutorial-9-a-structured-conversation-with-nardial" title="Link to this heading"></a></h2>
+<p>🧐 Write an interactive story for a robot, in which the listener decides what happens. You need no robot and no keys. You need
+Python 3.12 or newer.</p>
+<p>This tutorial is on the GitHub page of Nardial: <a class="reference external" href="https://github.com/Social-AI-VU/nardial/tree/main/docs/tutorial">Tell a story with Nardial</a>.</p>
+</section>
+<section id="extra-dialogflow">
+<h2>Extra: Dialogflow<a class="headerlink" href="#extra-dialogflow" title="Link to this heading"></a></h2>
+<p>🧐 Use an agent of Google Dialogflow to understand what people mean. You do not need this for the other tutorials.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tutorials/3_api_key.html">Extra: Using the Dialogflow Service</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/3_api_key.html#introduction-to-dialogflow">Introduction to Dialogflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/3_api_key.html#example-smalltalk">Example: SmallTalk</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorials/3_api_key.html#video-tutorial">📹: Video Tutorial</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="further-reading">
+<h2>Further reading<a class="headerlink" href="#further-reading" title="Link to this heading"></a></h2>
+<p>Once you’ve completed all the tutorials, you can find additional information and good next demos to try here.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tutorials/further_reading.html">Further reading</a></li>
+</ul>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="Social Interaction Cloud Documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="tutorials/1_installation.html" class="btn btn-neutral float-right" title="1: Installation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,689 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.services.elevenlabs_tts.elevenlabs_tts &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.services.elevenlabs_tts.elevenlabs_tts</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.services.elevenlabs_tts.elevenlabs_tts</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">ElevenLabs Text-to-Speech service (SIC).</span>
+
+<span class="sd">This SIC service supports TWO modes:</span>
+
+<span class="sd">1) WebSocket streaming endpoint (low latency): mode="ws"</span>
+<span class="sd">   - Collects all audio chunks until isFinal, then returns one final AudioMessage.</span>
+
+<span class="sd">2) HTTP batch endpoint (python-client style): mode="batch"</span>
+<span class="sd">   - Good for pre-generation / full-text synthesis.</span>
+
+<span class="sd">Output format:</span>
+
+<span class="sd">- We request PCM output (pcm_&lt;sample_rate&gt;) so the service returns raw PCM bytes.</span>
+<span class="sd">- We wrap raw PCM bytes into SIC AudioMessage(waveform=..., sample_rate=...).</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">json</span><span class="w"> </span><span class="kn">import</span> <span class="n">dumps</span><span class="p">,</span> <span class="n">loads</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Literal</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">websockets</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICComponentManager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.commands</span><span class="w"> </span><span class="kn">import</span> <span class="n">service_command</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.service_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICService</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.connector</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICConnector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">AudioMessage</span><span class="p">,</span> <span class="n">SICConfMessage</span><span class="p">,</span> <span class="n">SICRequest</span>
+
+
+<div class="viewcode-block" id="ElevenLabsTTSConf">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsTTSConf">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ElevenLabsTTSConf</span><span class="p">(</span><span class="n">SICConfMessage</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Configuration for ElevenLabs TTS.</span>
+
+<span class="sd">    A setting that is not given is read from its environment variable, and otherwise gets its default.</span>
+<span class="sd">    This happens where the configuration is created, so usually in the application and not in the service.</span>
+<span class="sd">    The API key is the exception: without one here, the service uses its own ELEVENLABS_API_KEY.</span>
+
+<span class="sd">    Env var fallback supported:</span>
+<span class="sd">      - ELEVENLABS_API_KEY</span>
+<span class="sd">      - ELEVENLABS_VOICE_ID</span>
+<span class="sd">      - ELEVENLABS_MODEL_ID</span>
+<span class="sd">      - ELEVENLABS_SAMPLE_RATE</span>
+<span class="sd">      - ELEVENLABS_DEFAULT_MODE  (ws | batch)</span>
+
+<span class="sd">    :param api_key: ElevenLabs API key</span>
+<span class="sd">    :param voice_id: voice id</span>
+<span class="sd">    :param model_id: model id (e.g., "eleven_flash_v2_5")</span>
+<span class="sd">    :param sample_rate: used in output_format=pcm_&lt;sample_rate&gt;</span>
+<span class="sd">    :param speaking_rate: ElevenLabs "speed" (roughly 0.7-1.2)</span>
+<span class="sd">    :param stability: (0.0-1.0)</span>
+<span class="sd">    :param default_mode: "ws" or "batch"</span>
+<span class="sd">    """</span>
+<div class="viewcode-block" id="ElevenLabsTTSConf.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsTTSConf.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">api_key</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">voice_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">model_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">sample_rate</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">speaking_rate</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">stability</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span>
+        <span class="n">default_mode</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ElevenLabsTTSConf</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">api_key</span> <span class="o">=</span> <span class="n">api_key</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">voice_id</span> <span class="o">=</span> <span class="n">voice_id</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"ELEVENLABS_VOICE_ID"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"yO6w2xlECAQRFP6pX7Hw"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model_id</span> <span class="o">=</span> <span class="n">model_id</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"ELEVENLABS_MODEL_ID"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"eleven_flash_v2_5"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sample_rate</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">sample_rate</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"ELEVENLABS_SAMPLE_RATE"</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">22050</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">speaking_rate</span> <span class="o">=</span> <span class="n">speaking_rate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stability</span> <span class="o">=</span> <span class="n">stability</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">default_mode</span> <span class="o">=</span> <span class="n">default_mode</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"ELEVENLABS_DEFAULT_MODE"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"ws"</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="GetElevenLabsSpeechRequest">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.GetElevenLabsSpeechRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GetElevenLabsSpeechRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Request to synthesize speech.</span>
+
+<span class="sd">    :param text: text to synthesize</span>
+<span class="sd">    :param mode: "ws" (websocket) or "batch" (HTTP)</span>
+<span class="sd">    :param voice_id/model_id/speaking_rate/stability: optional overrides</span>
+<span class="sd">    """</span>
+<div class="viewcode-block" id="GetElevenLabsSpeechRequest.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.GetElevenLabsSpeechRequest.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">mode</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Literal</span><span class="p">[</span><span class="s2">"ws"</span><span class="p">,</span> <span class="s2">"batch"</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">voice_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">model_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">speaking_rate</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">stability</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">GetElevenLabsSpeechRequest</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">text</span> <span class="o">=</span> <span class="n">text</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">=</span> <span class="n">mode</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">voice_id</span> <span class="o">=</span> <span class="n">voice_id</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model_id</span> <span class="o">=</span> <span class="n">model_id</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">speaking_rate</span> <span class="o">=</span> <span class="n">speaking_rate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stability</span> <span class="o">=</span> <span class="n">stability</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ElevenLabsSpeechResult">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsSpeechResult">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ElevenLabsSpeechResult</span><span class="p">(</span><span class="n">AudioMessage</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Audio message containing synthesized audio.</span>
+
+<span class="sd">    We return raw PCM bytes (16-bit mono) as waveform + sample_rate.</span>
+<span class="sd">    """</span>
+<div class="viewcode-block" id="ElevenLabsSpeechResult.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsSpeechResult.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pcm_audio</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ElevenLabsSpeechResult</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">waveform</span><span class="o">=</span><span class="n">pcm_audio</span><span class="p">,</span>
+            <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span>
+        <span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="run_coro_sync">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.run_coro_sync">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_coro_sync</span><span class="p">(</span><span class="n">coro</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">25.0</span><span class="p">):</span>
+    <span class="n">result_container</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"result"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
+    <span class="n">done</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_thread_main</span><span class="p">():</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">tloop</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">new_event_loop</span><span class="p">()</span>
+            <span class="n">asyncio</span><span class="o">.</span><span class="n">set_event_loop</span><span class="p">(</span><span class="n">tloop</span><span class="p">)</span>
+            <span class="n">result_container</span><span class="p">[</span><span class="s2">"result"</span><span class="p">]</span> <span class="o">=</span> <span class="n">tloop</span><span class="o">.</span><span class="n">run_until_complete</span><span class="p">(</span><span class="n">coro</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">result_container</span><span class="p">[</span><span class="s2">"error"</span><span class="p">]</span> <span class="o">=</span> <span class="n">e</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">tloop</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                <span class="k">pass</span>
+            <span class="n">done</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+
+    <span class="n">t</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">_thread_main</span><span class="p">,</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">t</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+    <span class="n">finished</span> <span class="o">=</span> <span class="n">done</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">finished</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"run_coro_sync timed out after </span><span class="si">{}</span><span class="s2">s"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">timeout</span><span class="p">))</span>
+
+    <span class="k">if</span> <span class="n">result_container</span><span class="p">[</span><span class="s2">"error"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">result_container</span><span class="p">[</span><span class="s2">"error"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">result_container</span><span class="p">[</span><span class="s2">"result"</span><span class="p">]</span></div>
+
+
+
+
+
+<div class="viewcode-block" id="ElevenLabsWSClient">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsWSClient">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ElevenLabsWSClient</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    WebSocket stream-input endpoint client.</span>
+<span class="sd">    Collects all audio chunks until isFinal.</span>
+<span class="sd">    """</span>
+<div class="viewcode-block" id="ElevenLabsWSClient.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsWSClient.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">api_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">voice_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">model_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">22050</span><span class="p">,</span>
+        <span class="n">speaking_rate</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">stability</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span>
+        <span class="n">inactivity_timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">180</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">api_key</span> <span class="o">=</span> <span class="n">api_key</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">voice_id</span> <span class="o">=</span> <span class="n">voice_id</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model_id</span> <span class="o">=</span> <span class="n">model_id</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sample_rate</span> <span class="o">=</span> <span class="n">sample_rate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">speaking_rate</span> <span class="o">=</span> <span class="n">speaking_rate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stability</span> <span class="o">=</span> <span class="n">stability</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">inactivity_timeout</span> <span class="o">=</span> <span class="n">inactivity_timeout</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">websocket</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="ElevenLabsWSClient.connect">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsWSClient.connect">[docs]</a>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">connect</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">uri</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"wss://api.elevenlabs.io/v1/text-to-speech/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">voice_id</span><span class="si">}</span><span class="s2">/stream-input"</span>
+            <span class="sa">f</span><span class="s2">"?model_id=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">model_id</span><span class="si">}</span><span class="s2">"</span>
+            <span class="sa">f</span><span class="s2">"&amp;output_format=pcm_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">sample_rate</span><span class="si">}</span><span class="s2">"</span>
+            <span class="sa">f</span><span class="s2">"&amp;inactivity_timeout=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">inactivity_timeout</span><span class="si">}</span><span class="s2">"</span>
+            <span class="sa">f</span><span class="s2">"&amp;auto_mode=false"</span>
+        <span class="p">)</span>
+        <span class="c1"># The audio is only returned after closing, so do not wait long for a server that is slow to close</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">websocket</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">wait_for</span><span class="p">(</span><span class="n">websockets</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">uri</span><span class="p">,</span> <span class="n">close_timeout</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">15.0</span><span class="p">)</span>
+
+        <span class="n">voice_settings</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"stability"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">stability</span><span class="p">,</span>
+            <span class="s2">"similarity_boost"</span><span class="p">:</span> <span class="mf">0.8</span><span class="p">,</span>
+            <span class="s2">"use_speaker_boost"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+            <span class="s2">"chunk_length_schedule"</span><span class="p">:</span> <span class="p">[</span><span class="mi">120</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">250</span><span class="p">,</span> <span class="mi">290</span><span class="p">],</span>
+        <span class="p">}</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">speaking_rate</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">voice_settings</span><span class="p">[</span><span class="s2">"speed"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">speaking_rate</span>
+
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">websocket</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">dumps</span><span class="p">({</span>
+            <span class="s2">"text"</span><span class="p">:</span> <span class="s2">" "</span><span class="p">,</span>
+            <span class="s2">"voice_settings"</span><span class="p">:</span> <span class="n">voice_settings</span><span class="p">,</span>
+            <span class="s2">"auto_mode"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+            <span class="s2">"xi_api_key"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">api_key</span><span class="p">,</span>
+        <span class="p">}))</span></div>
+
+
+<div class="viewcode-block" id="ElevenLabsWSClient.close">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsWSClient.close">[docs]</a>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">websocket</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">websocket</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+            <span class="k">finally</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">websocket</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="ElevenLabsWSClient.synthesize_pcm">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsWSClient.synthesize_pcm">[docs]</a>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">synthesize_pcm</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">recv_timeout_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">20.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">websocket</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">websocket</span><span class="o">.</span><span class="n">closed</span><span class="p">:</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
+
+        <span class="n">chunks</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">websocket</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"text"</span><span class="p">:</span> <span class="n">text</span><span class="p">}))</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">websocket</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">""</span><span class="p">}))</span>
+
+            <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+                <span class="n">msg</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">wait_for</span><span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">websocket</span><span class="o">.</span><span class="n">recv</span><span class="p">(),</span>
+                    <span class="n">timeout</span><span class="o">=</span><span class="n">recv_timeout_s</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="n">data</span> <span class="o">=</span> <span class="n">loads</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+                <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"error"</span><span class="p">):</span>
+                    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                        <span class="s2">"ElevenLabs WebSocket API returned an error: </span><span class="si">{}</span><span class="s2"> (</span><span class="si">{}</span><span class="s2">)"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                            <span class="n">data</span><span class="p">[</span><span class="s2">"error"</span><span class="p">],</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"message"</span><span class="p">)</span>
+                        <span class="p">)</span>
+                    <span class="p">)</span>
+
+                <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"audio"</span><span class="p">):</span>
+                    <span class="n">chunks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">base64</span><span class="o">.</span><span class="n">b64decode</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"audio"</span><span class="p">]))</span>
+
+                <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"isFinal"</span><span class="p">):</span>
+                    <span class="k">break</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="c1"># The empty text ended this stream, so the next call needs a new connection</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+        <span class="n">pcm_audio</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">chunks</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">pcm_audio</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"ElevenLabs WebSocket API returned empty audio."</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">pcm_audio</span></div>
+</div>
+
+
+
+
+<div class="viewcode-block" id="ElevenLabsHTTPClient">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsHTTPClient">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ElevenLabsHTTPClient</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Batch (non-websocket) synthesis via ElevenLabs HTTP API.</span>
+
+<span class="sd">    We request PCM output format so it matches SIC AudioMessage waveform usage.</span>
+<span class="sd">    """</span>
+<div class="viewcode-block" id="ElevenLabsHTTPClient.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsHTTPClient.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">api_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">voice_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">model_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">22050</span><span class="p">,</span>
+        <span class="n">speaking_rate</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">stability</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">api_key</span> <span class="o">=</span> <span class="n">api_key</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">voice_id</span> <span class="o">=</span> <span class="n">voice_id</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model_id</span> <span class="o">=</span> <span class="n">model_id</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sample_rate</span> <span class="o">=</span> <span class="n">sample_rate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">speaking_rate</span> <span class="o">=</span> <span class="n">speaking_rate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stability</span> <span class="o">=</span> <span class="n">stability</span></div>
+
+
+<div class="viewcode-block" id="ElevenLabsHTTPClient.synthesize_pcm">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsHTTPClient.synthesize_pcm">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">synthesize_pcm</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">timeout_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">30.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+        <span class="n">url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"https://api.elevenlabs.io/v1/text-to-speech/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">voice_id</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"output_format"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"pcm_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">sample_rate</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="n">headers</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"xi-api-key"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">api_key</span><span class="p">,</span>
+            <span class="s2">"accept"</span><span class="p">:</span> <span class="s2">"application/octet-stream"</span><span class="p">,</span>
+            <span class="s2">"content-type"</span><span class="p">:</span> <span class="s2">"application/json"</span><span class="p">,</span>
+        <span class="p">}</span>
+
+        <span class="n">voice_settings</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"stability"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">stability</span><span class="p">,</span>
+            <span class="s2">"similarity_boost"</span><span class="p">:</span> <span class="mf">0.8</span><span class="p">,</span>
+            <span class="s2">"use_speaker_boost"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">speaking_rate</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">voice_settings</span><span class="p">[</span><span class="s2">"speed"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">speaking_rate</span>
+
+        <span class="n">payload</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"text"</span><span class="p">:</span> <span class="n">text</span><span class="p">,</span>
+            <span class="s2">"model_id"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_id</span><span class="p">,</span>
+            <span class="s2">"voice_settings"</span><span class="p">:</span> <span class="n">voice_settings</span><span class="p">,</span>
+        <span class="p">}</span>
+
+        <span class="n">resp</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
+            <span class="n">url</span><span class="p">,</span>
+            <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
+            <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
+            <span class="n">json</span><span class="o">=</span><span class="n">payload</span><span class="p">,</span>
+            <span class="n">timeout</span><span class="o">=</span><span class="n">timeout_s</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">resp</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">resp</span><span class="o">.</span><span class="n">content</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"ElevenLabs HTTP API returned empty audio."</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">resp</span><span class="o">.</span><span class="n">content</span></div>
+</div>
+
+
+
+
+<div class="viewcode-block" id="ElevenLabsTTSService">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsTTSService">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ElevenLabsTTSService</span><span class="p">(</span><span class="n">SICService</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    SIC ElevenLabs TTS service.</span>
+
+<span class="sd">    Handles GetElevenLabsSpeechRequest and returns ElevenLabsSpeechResult.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ElevenLabsTTSService.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsTTSService.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ElevenLabsTTSService</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="s2">"api_key"</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">api_key</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"ELEVENLABS_API_KEY"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="s2">"voice_id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">""</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">voice_id</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span>
+                <span class="s2">"ELEVENLABS_VOICE_ID"</span><span class="p">,</span>
+                <span class="s2">"yO6w2xlECAQRFP6pX7Hw"</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="s2">"model_id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">""</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">model_id</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span>
+                <span class="s2">"ELEVENLABS_MODEL_ID"</span><span class="p">,</span>
+                <span class="s2">"eleven_flash_v2_5"</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="s2">"sample_rate"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="mi">0</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">sample_rate</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"ELEVENLABS_SAMPLE_RATE"</span><span class="p">,</span> <span class="s2">"22050"</span><span class="p">)</span>
+            <span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="s2">"default_mode"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">""</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">default_mode</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span>
+                <span class="s2">"ELEVENLABS_DEFAULT_MODE"</span><span class="p">,</span>
+                <span class="s2">"ws"</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">api_key</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">"[ElevenLabsTTS] No API key found in conf or "</span>
+                <span class="s2">"ELEVENLABS_API_KEY env var."</span>
+            <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ElevenLabsTTSService.get_inputs">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsTTSService.get_inputs">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_inputs</span><span class="p">():</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">GetElevenLabsSpeechRequest</span><span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="ElevenLabsTTSService.get_output">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsTTSService.get_output">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_output</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">ElevenLabsSpeechResult</span></div>
+
+
+<div class="viewcode-block" id="ElevenLabsTTSService.get_conf">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsTTSService.get_conf">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_conf</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">ElevenLabsTTSConf</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ElevenLabsTTSService.on_message">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsTTSService.on_message">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_message</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="ElevenLabsTTSService.on_request">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsTTSService.on_request">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">request</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"GetElevenLabsSpeechRequest"</span>
+            <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">)</span>
+        <span class="p">):</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Invalid request type: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">request</span><span class="p">)))</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid request type: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">request</span><span class="p">)))</span></div>
+
+
+<div class="viewcode-block" id="ElevenLabsTTSService.execute">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsTTSService.execute">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">GetElevenLabsSpeechRequest</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">api_key</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"No ElevenLabs API key configured."</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">request</span><span class="o">.</span><span class="n">text</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">request</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Request text must be non-empty."</span><span class="p">)</span>
+
+        <span class="n">voice_id</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">voice_id</span> <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">voice_id</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">voice_id</span>
+        <span class="n">model_id</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">model_id</span> <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">model_id</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">model_id</span>
+        <span class="n">speaking_rate</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">request</span><span class="o">.</span><span class="n">speaking_rate</span>
+            <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">speaking_rate</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">speaking_rate</span>
+        <span class="p">)</span>
+        <span class="n">stability</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">request</span><span class="o">.</span><span class="n">stability</span>
+            <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">stability</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">stability</span>
+        <span class="p">)</span>
+        <span class="n">sample_rate</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">sample_rate</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">speaking_rate</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">speaking_rate</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.7</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">speaking_rate</span><span class="p">),</span> <span class="mf">1.2</span><span class="p">))</span>
+
+        <span class="n">mode</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">mode</span> <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">mode</span> <span class="k">else</span> <span class="nb">getattr</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span>
+            <span class="s2">"default_mode"</span><span class="p">,</span>
+            <span class="s2">"ws"</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">mode</span> <span class="o">=</span> <span class="n">mode</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">mode</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ws"</span><span class="p">,</span> <span class="s2">"batch"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid mode '</span><span class="si">{}</span><span class="s2">'. Use 'ws' or 'batch'."</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">mode</span><span class="p">))</span>
+
+        <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"ws"</span> <span class="ow">and</span> <span class="n">model_id</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"eleven_v3"</span><span class="p">,</span> <span class="s2">"eleven_v4"</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"Model '</span><span class="si">{}</span><span class="s2">' does not work in 'ws' mode, because the ElevenLabs WebSocket endpoint does not "</span>
+                <span class="s2">"support it. Use a model such as 'eleven_flash_v2_5', or mode 'batch' for 'eleven_v3'."</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">model_id</span><span class="p">)</span>
+            <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+            <span class="s2">"Synthesizing speech with mode=</span><span class="si">{}</span><span class="s2">, voice_id=</span><span class="si">{}</span><span class="s2">, model_id=</span><span class="si">{}</span><span class="s2">, sample_rate=</span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                <span class="n">mode</span><span class="p">,</span>
+                <span class="n">voice_id</span><span class="p">,</span>
+                <span class="n">model_id</span><span class="p">,</span>
+                <span class="n">sample_rate</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"batch"</span><span class="p">:</span>
+            <span class="n">client</span> <span class="o">=</span> <span class="n">ElevenLabsHTTPClient</span><span class="p">(</span>
+                <span class="n">api_key</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">api_key</span><span class="p">,</span>
+                <span class="n">voice_id</span><span class="o">=</span><span class="n">voice_id</span><span class="p">,</span>
+                <span class="n">model_id</span><span class="o">=</span><span class="n">model_id</span><span class="p">,</span>
+                <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span>
+                <span class="n">speaking_rate</span><span class="o">=</span><span class="n">speaking_rate</span><span class="p">,</span>
+                <span class="n">stability</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">stability</span><span class="p">),</span>
+            <span class="p">)</span>
+            <span class="n">pcm_audio</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">synthesize_pcm</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">pcm_audio</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                    <span class="s2">"ElevenLabs returned empty audio in batch mode."</span>
+                <span class="p">)</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Generated </span><span class="si">{}</span><span class="s2"> bytes of PCM audio"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">pcm_audio</span><span class="p">)))</span>
+            <span class="k">return</span> <span class="n">ElevenLabsSpeechResult</span><span class="p">(</span>
+                <span class="n">pcm_audio</span><span class="o">=</span><span class="n">pcm_audio</span><span class="p">,</span>
+                <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="n">ws_client</span> <span class="o">=</span> <span class="n">ElevenLabsWSClient</span><span class="p">(</span>
+            <span class="n">api_key</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">api_key</span><span class="p">,</span>
+            <span class="n">voice_id</span><span class="o">=</span><span class="n">voice_id</span><span class="p">,</span>
+            <span class="n">model_id</span><span class="o">=</span><span class="n">model_id</span><span class="p">,</span>
+            <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span>
+            <span class="n">speaking_rate</span><span class="o">=</span><span class="n">speaking_rate</span><span class="p">,</span>
+            <span class="n">stability</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">stability</span><span class="p">),</span>
+        <span class="p">)</span>
+
+        <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_do</span><span class="p">():</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">return</span> <span class="k">await</span> <span class="n">ws_client</span><span class="o">.</span><span class="n">synthesize_pcm</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+            <span class="k">finally</span><span class="p">:</span>
+                <span class="k">await</span> <span class="n">ws_client</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+        <span class="n">pcm_audio</span> <span class="o">=</span> <span class="n">run_coro_sync</span><span class="p">(</span><span class="n">_do</span><span class="p">())</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">pcm_audio</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                <span class="s2">"ElevenLabs returned empty audio in websocket mode."</span>
+            <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Generated </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pcm_audio</span><span class="p">)</span><span class="si">}</span><span class="s2"> bytes of PCM audio"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">ElevenLabsSpeechResult</span><span class="p">(</span>
+            <span class="n">pcm_audio</span><span class="o">=</span><span class="n">pcm_audio</span><span class="p">,</span>
+            <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ElevenLabsTTSService.stop">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsTTSService.stop">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stopped</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ElevenLabsTTSService</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ElevenLabsTTS">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.ElevenLabsTTS">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ElevenLabsTTS</span><span class="p">(</span><span class="n">SICConnector</span><span class="p">):</span>
+    <span class="n">component_class</span> <span class="o">=</span> <span class="n">ElevenLabsTTSService</span>
+    <span class="n">component_group</span> <span class="o">=</span> <span class="s2">"ElevenLabsTTS"</span></div>
+
+
+
+<div class="viewcode-block" id="main">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.elevenlabs_tts.elevenlabs_tts.main">[docs]</a>
+<span class="nd">@service_command</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">SICComponentManager</span><span class="p">([</span><span class="n">ElevenLabsTTSService</span><span class="p">],</span> <span class="n">component_group</span><span class="o">=</span><span class="s2">"ElevenLabsTTS"</span><span class="p">)</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

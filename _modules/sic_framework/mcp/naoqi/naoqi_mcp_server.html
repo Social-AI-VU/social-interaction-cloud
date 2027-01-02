@@ -1,0 +1,726 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.mcp.naoqi.naoqi_mcp_server &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.mcp.naoqi.naoqi_mcp_server</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.mcp.naoqi.naoqi_mcp_server</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">MCP server for robots that run NAOqi (NAO and Pepper): tools for LEDs, speech, sound and expressions.</span>
+
+<span class="sd">The robot modules, such as ``nao_mcp_server.py``, make one :class:`NaoqiMcpServer` for their robot.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">wave</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Optional</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp.server.fastmcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastMCP</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">AudioRequest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.sic_redis</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICRedisConnectionError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">extract_google_stt_transcript</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_naoqi.naoqi_leds</span><span class="w"> </span><span class="kn">import</span> <span class="n">NaoFadeRGBRequest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_naoqi.naoqi_text_to_speech</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">NaoqiTextToSpeechRequest</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.mcp.mcp_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">PRIMARY_ROBOT_IP_ENV</span><span class="p">,</span> <span class="n">read_stt_conf_env</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.mcp.mcp_server</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">SICMcpServer</span><span class="p">,</span>
+    <span class="n">call_tool_text</span><span class="p">,</span>
+    <span class="n">log_server_message</span><span class="p">,</span>
+    <span class="n">run_mcp_server</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.mcp.naoqi.naoqi_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">NaoqiMcpClient</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.mcp.naoqi.naoqi_expressions</span><span class="w"> </span><span class="kn">import</span> <span class="n">NaoqiExpressions</span>
+
+<span class="n">LISTEN_REQUEST_TIMEOUT_S</span> <span class="o">=</span> <span class="mf">25.0</span>
+
+<span class="n">COLORS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"red"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+    <span class="s2">"green"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+    <span class="s2">"blue"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+    <span class="s2">"yellow"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+    <span class="s2">"cyan"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+    <span class="s2">"magenta"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+    <span class="s2">"white"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+    <span class="s2">"orange"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+    <span class="s2">"purple"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span>
+    <span class="s2">"pink"</span><span class="p">:</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">),</span>
+    <span class="s2">"off"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+<span class="p">}</span>
+
+
+<div class="viewcode-block" id="_create_google_stt">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server._create_google_stt">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_create_google_stt</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">microphone</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Start Google STT on the microphone of the robot."""</span>
+    <span class="c1"># Not at the top of the file, because the extra [mcp] does not install the Google package.</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.services.google_stt.google_stt</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+        <span class="n">GoogleSpeechToText</span><span class="p">,</span>
+        <span class="n">GoogleSpeechToTextConf</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">keyfile_json</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"keyfile_json"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">keyfile_json</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">keyfile_path</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"google_keyfile"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">keyfile_path</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"STT config must include 'keyfile_json' or 'google_keyfile'."</span>
+            <span class="p">)</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">keyfile_path</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">keyfile_json</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+    <span class="n">conf</span> <span class="o">=</span> <span class="n">GoogleSpeechToTextConf</span><span class="p">(</span>
+        <span class="n">keyfile_json</span><span class="o">=</span><span class="n">keyfile_json</span><span class="p">,</span>
+        <span class="n">sample_rate_hertz</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sample_rate_hertz"</span><span class="p">,</span> <span class="mi">16000</span><span class="p">)),</span>
+        <span class="n">language</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"language"</span><span class="p">,</span> <span class="s2">"en-US"</span><span class="p">)),</span>
+        <span class="n">interim_results</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"interim_results"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)),</span>
+        <span class="n">timeout</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"timeout"</span><span class="p">),</span>
+        <span class="n">model</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"model"</span><span class="p">,</span> <span class="s2">"long"</span><span class="p">)),</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">GoogleSpeechToText</span><span class="p">(</span><span class="n">conf</span><span class="o">=</span><span class="n">conf</span><span class="p">,</span> <span class="n">input_source</span><span class="o">=</span><span class="n">microphone</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="NaoqiMcpApplication">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.NaoqiMcpApplication">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NaoqiMcpApplication</span><span class="p">(</span><span class="n">SICMcpServer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Minimal SIC application that owns the robot device and the optional Google STT.</span>
+
+<span class="sd">    :param robot_name: Name of the robot in log messages.</span>
+<span class="sd">    :param device_class: ``Nao`` or ``Pepper``.</span>
+<span class="sd">    :param robot_ip: IP address of the robot.</span>
+<span class="sd">    :param stub: If True, do not connect to a robot.</span>
+<span class="sd">    :param stt_conf: Settings of Google STT, or None to leave it out.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="NaoqiMcpApplication.__init__">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.NaoqiMcpApplication.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">robot_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">device_class</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+        <span class="n">robot_ip</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">stub</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">stt_conf</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">robot_ip</span> <span class="o">=</span> <span class="n">robot_ip</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">robot</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stt</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="k">if</span> <span class="n">stub</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="s2">"STUB mode active. Skipping </span><span class="si">%s</span><span class="s2"> device initialization."</span><span class="p">,</span> <span class="n">robot_name</span>
+            <span class="p">)</span>
+            <span class="k">return</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Initializing </span><span class="si">%s</span><span class="s2"> robot at </span><span class="si">%s</span><span class="s2">..."</span><span class="p">,</span> <span class="n">robot_name</span><span class="p">,</span> <span class="n">robot_ip</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">robot</span> <span class="o">=</span> <span class="n">device_class</span><span class="p">(</span><span class="n">ip</span><span class="o">=</span><span class="n">robot_ip</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">stt_conf</span><span class="p">:</span>
+            <span class="c1"># Single mic owner in this process avoids ALAudioDevice singleton conflicts on the robot.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">stt</span> <span class="o">=</span> <span class="n">_create_google_stt</span><span class="p">(</span><span class="n">stt_conf</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">robot</span><span class="o">.</span><span class="n">mic</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Google STT bound to the </span><span class="si">%s</span><span class="s2"> microphone."</span><span class="p">,</span> <span class="n">robot_name</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="si">%s</span><span class="s2"> MCP application setup complete."</span><span class="p">,</span> <span class="n">robot_name</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="NaoqiMcpServer">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.NaoqiMcpServer">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NaoqiMcpServer</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    MCP server with the tools for one robot. There is one per process.</span>
+
+<span class="sd">    The docstrings of the tools are what a language model reads to choose a tool.</span>
+
+<span class="sd">    :param client: Settings of the robot, shared with the clients.</span>
+<span class="sd">    :param device_class: ``Nao`` or ``Pepper``.</span>
+<span class="sd">    :param expressions: The expressions that the robot can play.</span>
+<span class="sd">    """</span>
+
+    <span class="c1"># Names of the methods that are MCP tools. A subclass can add its own.</span>
+    <span class="n">TOOLS</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"listen_for_speech"</span><span class="p">,</span>
+        <span class="s2">"connect"</span><span class="p">,</span>
+        <span class="s2">"set_eye_color_rgb"</span><span class="p">,</span>
+        <span class="s2">"set_eye_color_name"</span><span class="p">,</span>
+        <span class="s2">"play_audio"</span><span class="p">,</span>
+        <span class="s2">"get_expressions"</span><span class="p">,</span>
+        <span class="s2">"play_expression"</span><span class="p">,</span>
+        <span class="s2">"say_text"</span><span class="p">,</span>
+        <span class="s2">"shutdown_robot"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+<div class="viewcode-block" id="NaoqiMcpServer.__init__">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.NaoqiMcpServer.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">client</span><span class="p">:</span> <span class="n">NaoqiMcpClient</span><span class="p">,</span>
+        <span class="n">device_class</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+        <span class="n">expressions</span><span class="p">:</span> <span class="n">NaoqiExpressions</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">client</span> <span class="o">=</span> <span class="n">client</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">robot_display_name</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">device_class</span> <span class="o">=</span> <span class="n">device_class</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">expressions</span> <span class="o">=</span> <span class="n">expressions</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">app</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NaoqiMcpApplication</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stub</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="c1"># Read from the environment in _configure(); used at the first connection.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stt_conf</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="c1"># json_response=True returns structured tool results for LangChain and other MCP clients.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mcp</span> <span class="o">=</span> <span class="n">FastMCP</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span><span class="si">}</span><span class="s2"> MCP Server"</span><span class="p">,</span> <span class="n">json_response</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">TOOLS</span><span class="p">:</span>
+            <span class="n">tool</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mcp</span><span class="o">.</span><span class="n">add_tool</span><span class="p">(</span><span class="n">tool</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">inspect</span><span class="o">.</span><span class="n">getdoc</span><span class="p">(</span><span class="n">tool</span><span class="p">))</span></div>
+
+
+    <span class="c1"># ---------------------------------------------------------------- helpers</span>
+
+<div class="viewcode-block" id="NaoqiMcpServer._log">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.NaoqiMcpServer._log">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_log</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Write to the log file, because stdout is for the MCP messages."""</span>
+        <span class="n">log_server_message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span><span class="si">}</span><span class="s2"> MCP: </span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">app</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">app</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NaoqiMcpServer._stub_result">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.NaoqiMcpServer._stub_result">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_stub_result</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Log what would happen with a robot, and return it as the result of the tool."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_log</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[STUB] </span><span class="si">{</span><span class="n">action</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"STUB: </span><span class="si">{</span><span class="n">action</span><span class="si">}</span><span class="s2">"</span></div>
+
+
+<div class="viewcode-block" id="NaoqiMcpServer._ensure_connected">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.NaoqiMcpServer._ensure_connected">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_ensure_connected</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">robot_ip</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NaoqiMcpApplication</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Connect to the robot if that was not done yet, and return the application.</span>
+
+<span class="sd">        :param robot_ip: IP address. By default the one in the environment.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">app</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">app</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">stub</span><span class="p">:</span>
+            <span class="c1"># Stub skips hardware and STT so agents can be tested without Redis or a robot.</span>
+            <span class="n">ip</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">resolve_robot_ip</span><span class="p">(</span><span class="n">robot_ip</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"stub"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">ip</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">require_robot_ip</span><span class="p">(</span><span class="n">robot_ip</span><span class="p">)</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="n">PRIMARY_ROBOT_IP_ENV</span><span class="p">]</span> <span class="o">=</span> <span class="n">ip</span>  <span class="c1"># for a new connection after a shutdown</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">app</span> <span class="o">=</span> <span class="n">NaoqiMcpApplication</span><span class="p">(</span>
+            <span class="n">robot_name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span><span class="p">,</span>
+            <span class="n">device_class</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device_class</span><span class="p">,</span>
+            <span class="n">robot_ip</span><span class="o">=</span><span class="n">ip</span><span class="p">,</span>
+            <span class="n">stub</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">stub</span><span class="p">,</span>
+            <span class="n">stt_conf</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">stt_conf</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">app</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_set_leds</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">color</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">g</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">led_group</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="n">app</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_connected</span><span class="p">()</span>
+        <span class="n">action</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">led_group</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">color</span><span class="si">}</span><span class="s2"> over </span><span class="si">{</span><span class="n">duration</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">s."</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">stub</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stub_result</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Would set </span><span class="si">{</span><span class="n">action</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">app</span><span class="o">.</span><span class="n">robot</span><span class="o">.</span><span class="n">leds</span><span class="o">.</span><span class="n">request</span><span class="p">(</span>
+                <span class="n">NaoFadeRGBRequest</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">led_group</span><span class="p">,</span> <span class="n">r</span><span class="o">=</span><span class="n">r</span><span class="p">,</span> <span class="n">g</span><span class="o">=</span><span class="n">g</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="n">b</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="n">app</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Set </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">action</span><span class="p">)</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"Set </span><span class="si">{</span><span class="n">action</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="n">app</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Failed to set eye color: </span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"ERROR: Failed to set eye color: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">"</span>
+
+    <span class="c1"># ---------------------------------------------------------------- tools</span>
+
+<div class="viewcode-block" id="NaoqiMcpServer.listen_for_speech">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.NaoqiMcpServer.listen_for_speech">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">listen_for_speech</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Block until the user speaks to the robot, and return what was said.</span>
+
+<span class="sd">        The result is empty if nobody spoke. Works only if the client started this server with</span>
+<span class="sd">        settings for speech recognition.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">stub</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stub_result</span><span class="p">(</span><span class="s2">"listen_for_speech"</span><span class="p">)</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># so that a client that keeps listening does not run at full speed</span>
+            <span class="k">return</span> <span class="s2">""</span>
+
+        <span class="n">app</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_connected</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">app</span><span class="o">.</span><span class="n">stt</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="s2">"ERROR: Google STT is not configured. "</span>
+                <span class="s2">"Spawn the MCP server with SIC_ROBOT_STT_CONF set (voice client does this automatically)."</span>
+            <span class="p">)</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.services.google_stt.google_stt</span><span class="w"> </span><span class="kn">import</span> <span class="n">GetStatementRequest</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">app</span><span class="o">.</span><span class="n">stt</span><span class="o">.</span><span class="n">request</span><span class="p">(</span>
+                <span class="n">GetStatementRequest</span><span class="p">(),</span> <span class="n">timeout</span><span class="o">=</span><span class="n">LISTEN_REQUEST_TIMEOUT_S</span>
+            <span class="p">)</span>
+        <span class="k">except</span> <span class="ne">TimeoutError</span><span class="p">:</span>
+            <span class="c1"># Empty string means "no utterance" so the voice client can keep polling listen_for_speech.</span>
+            <span class="k">return</span> <span class="s2">""</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="n">app</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"listen_for_speech failed: </span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"ERROR: listen_for_speech failed: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">"</span>
+
+        <span class="n">transcript</span> <span class="o">=</span> <span class="p">(</span><span class="n">extract_google_stt_transcript</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">transcript</span><span class="p">:</span>
+            <span class="n">app</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"[heard] </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">transcript</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">transcript</span></div>
+
+
+<div class="viewcode-block" id="NaoqiMcpServer.connect">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.NaoqiMcpServer.connect">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">connect</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">robot_ip</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        One-time connection setup to the robot.</span>
+
+<span class="sd">        If `robot_ip` is omitted, the address in the settings of the server is used.</span>
+<span class="sd">        """</span>
+        <span class="n">app</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_connected</span><span class="p">(</span><span class="n">robot_ip</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">stub</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stub_result</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Would connect to </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span><span class="si">}</span><span class="s2"> at </span><span class="si">{</span><span class="n">robot_ip</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">app</span><span class="o">.</span><span class="n">robot_ip</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Connected to </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span><span class="si">}</span><span class="s2"> at </span><span class="si">{</span><span class="n">app</span><span class="o">.</span><span class="n">robot_ip</span><span class="si">}</span><span class="s2">."</span></div>
+
+
+<div class="viewcode-block" id="NaoqiMcpServer.set_eye_color_rgb">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.NaoqiMcpServer.set_eye_color_rgb">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_eye_color_rgb</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">r</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">g</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">b</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">led_group</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"FaceLeds"</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Set the eye LEDs of the robot to a specific RGB color.</span>
+
+<span class="sd">        - `r`, `g`, `b` should be floats between 0.0 and 1.0.</span>
+<span class="sd">        - `duration` is the fade duration in seconds (0 for instant change).</span>
+<span class="sd">        - `led_group` defaults to "FaceLeds" which controls both eyes.</span>
+<span class="sd">        """</span>
+        <span class="n">color</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"RGB (</span><span class="si">{</span><span class="n">r</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">g</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_set_leds</span><span class="p">(</span><span class="n">color</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">led_group</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NaoqiMcpServer.set_eye_color_name">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.NaoqiMcpServer.set_eye_color_name">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_eye_color_name</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">color_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">led_group</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"FaceLeds"</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Set the eye LEDs of the robot to a named color.</span>
+
+<span class="sd">        Supported colors include: red, green, blue, yellow, cyan, magenta,</span>
+<span class="sd">        white, orange, purple, pink, and off. Unknown names default to white.</span>
+<span class="sd">        """</span>
+        <span class="n">r</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">COLORS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">color_name</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="n">COLORS</span><span class="p">[</span><span class="s2">"white"</span><span class="p">])</span>
+        <span class="n">color</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="n">color_name</span><span class="si">}</span><span class="s2">' (RGB </span><span class="si">{</span><span class="n">r</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">g</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_set_leds</span><span class="p">(</span><span class="n">color</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">led_group</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NaoqiMcpServer.play_audio">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.NaoqiMcpServer.play_audio">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">play_audio</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wav_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Play a local WAV file through the speakers of the robot.</span>
+
+<span class="sd">        The file must be on the computer of this server, with one channel and 16-bit samples.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">wav_path</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"ERROR: wav_path must be a non-empty string."</span>
+
+        <span class="n">app</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_connected</span><span class="p">()</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="n">wav_path</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"ERROR: WAV file not found: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">with</span> <span class="n">wave</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">wf</span><span class="p">:</span>
+                <span class="n">channels</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">getnchannels</span><span class="p">()</span>
+                <span class="n">sample_width</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">getsampwidth</span><span class="p">()</span>
+                <span class="n">sample_rate</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">getframerate</span><span class="p">()</span>
+                <span class="n">frames</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">readframes</span><span class="p">(</span><span class="n">wf</span><span class="o">.</span><span class="n">getnframes</span><span class="p">())</span>
+
+            <span class="k">if</span> <span class="n">channels</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">return</span> <span class="sa">f</span><span class="s2">"ERROR: WAV must be mono (1 channel). Got </span><span class="si">{</span><span class="n">channels</span><span class="si">}</span><span class="s2"> channels."</span>
+            <span class="k">if</span> <span class="n">sample_width</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+                <span class="k">return</span> <span class="sa">f</span><span class="s2">"ERROR: WAV must be 16-bit PCM (sample width 2). Got </span><span class="si">{</span><span class="n">sample_width</span><span class="si">}</span><span class="s2">."</span>
+
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">stub</span><span class="p">:</span>
+                <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stub_result</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Would play '</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="si">}</span><span class="s2">' at </span><span class="si">{</span><span class="n">sample_rate</span><span class="si">}</span><span class="s2"> Hz (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span><span class="si">}</span><span class="s2"> bytes)."</span>
+                <span class="p">)</span>
+
+            <span class="n">app</span><span class="o">.</span><span class="n">robot</span><span class="o">.</span><span class="n">speaker</span><span class="o">.</span><span class="n">request</span><span class="p">(</span>
+                <span class="n">AudioRequest</span><span class="p">(</span><span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span> <span class="n">waveform</span><span class="o">=</span><span class="n">frames</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="n">app</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="s2">"Played WAV '</span><span class="si">%s</span><span class="s2">' at </span><span class="si">%d</span><span class="s2"> Hz (</span><span class="si">%d</span><span class="s2"> bytes)."</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"Playing '</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="si">}</span><span class="s2">' at </span><span class="si">{</span><span class="n">sample_rate</span><span class="si">}</span><span class="s2"> Hz."</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="n">app</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Failed to play WAV '</span><span class="si">%s</span><span class="s2">': </span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"ERROR: Failed to play WAV: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">"</span></div>
+
+
+<div class="viewcode-block" id="NaoqiMcpServer.get_expressions">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.NaoqiMcpServer.get_expressions">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_expressions</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return a JSON catalog of expressions this robot can play.</span>
+
+<span class="sd">        Use the id field of each entry as expression_id in play_expression.</span>
+<span class="sd">        The catalog includes the play_expression parameter schema (required/optional</span>
+<span class="sd">        fields differ per robot; the optional speed applies only to postures).</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">expressions</span><span class="o">.</span><span class="n">get_json</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="NaoqiMcpServer.play_expression">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.NaoqiMcpServer.play_expression">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">play_expression</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">expression_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Play a predefined expression (posture or animation) on the robot.</span>
+
+<span class="sd">        Call get_expressions() first to list valid expression_id values and defaults.</span>
+<span class="sd">        For postures, speed (0.0-1.0) overrides the catalog default transition speed.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">expression_id</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">return</span> <span class="s2">"ERROR: expression_id must be a non-empty string."</span>
+
+        <span class="n">app</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_connected</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">expressions</span><span class="o">.</span><span class="n">play</span><span class="p">(</span>
+                <span class="n">app</span><span class="o">.</span><span class="n">robot</span><span class="p">,</span>
+                <span class="n">expression_id</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
+                <span class="n">speed</span><span class="o">=</span><span class="n">speed</span><span class="p">,</span>
+                <span class="n">stub</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">stub</span><span class="p">,</span>
+                <span class="n">logger</span><span class="o">=</span><span class="n">app</span><span class="o">.</span><span class="n">logger</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"ERROR: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="n">app</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Failed to play expression </span><span class="si">%r</span><span class="s2">: </span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">expression_id</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"ERROR: Failed to play expression: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">"</span></div>
+
+
+<div class="viewcode-block" id="NaoqiMcpServer.say_text">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.NaoqiMcpServer.say_text">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">say_text</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">animated</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Make the robot say the given text using its onboard TTS.</span>
+
+<span class="sd">        - `text`: What the robot should say.</span>
+<span class="sd">        - `animated`: If True, use animated speech (gestures, etc.) when available.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">text</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"ERROR: text must be a non-empty string."</span>
+
+        <span class="n">app</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_connected</span><span class="p">()</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">stub</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stub_result</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Would say (animated=</span><span class="si">{</span><span class="n">animated</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">app</span><span class="o">.</span><span class="n">robot</span><span class="o">.</span><span class="n">tts</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">NaoqiTextToSpeechRequest</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">animated</span><span class="o">=</span><span class="n">animated</span><span class="p">))</span>
+            <span class="n">app</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="s2">"</span><span class="si">%s</span><span class="s2"> TTS said (animated=</span><span class="si">%s</span><span class="s2">): </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span><span class="p">,</span> <span class="n">animated</span><span class="p">,</span> <span class="n">text</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span><span class="si">}</span><span class="s2"> said: </span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="n">app</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Failed to say text via TTS: </span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"ERROR: Failed to say text: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">"</span></div>
+
+
+<div class="viewcode-block" id="NaoqiMcpServer.shutdown_robot">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.NaoqiMcpServer.shutdown_robot">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">shutdown_robot</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Disconnect from the robot. Use `connect` to connect again.</span>
+
+<span class="sd">        This is typically not required, because the server disconnects by itself when it exits.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">app</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span><span class="si">}</span><span class="s2"> application is not running."</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">stub</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stub_result</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Would shut down the </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span><span class="si">}</span><span class="s2"> application."</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">app</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">return</span> <span class="n">result</span>
+
+        <span class="n">app</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">app</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">app</span><span class="p">,</span> <span class="kc">None</span>
+        <span class="n">app</span><span class="o">.</span><span class="n">disconnect</span><span class="p">()</span>  <span class="c1"># and not shutdown(), because that also ends the MCP server</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span><span class="si">}</span><span class="s2"> application has been shut down."</span></div>
+
+
+    <span class="c1"># ---------------------------------------------------------------- start</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_add_arguments</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+            <span class="s2">"--stub"</span><span class="p">,</span>
+            <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
+            <span class="n">help</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Run in stub mode: log intended </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span><span class="si">}</span><span class="s2"> actions and skip robot connection."</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+            <span class="s2">"--robot-ip"</span><span class="p">,</span>
+            <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span>
+            <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+            <span class="n">metavar</span><span class="o">=</span><span class="s2">"ADDR"</span><span class="p">,</span>
+            <span class="n">help</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Default </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span><span class="si">}</span><span class="s2"> IP for this process (sets </span><span class="si">{</span><span class="n">PRIMARY_ROBOT_IP_ENV</span><span class="si">}</span><span class="s2">)."</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_configure</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">robot_ip</span> <span class="ow">and</span> <span class="n">args</span><span class="o">.</span><span class="n">robot_ip</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="n">PRIMARY_ROBOT_IP_ENV</span><span class="p">]</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">robot_ip</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stub</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">stub</span><span class="p">)</span>
+        <span class="c1"># Voice stdio clients set this in the environment when spawning the server subprocess.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stt_conf</span> <span class="o">=</span> <span class="n">read_stt_conf_env</span><span class="p">()</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">stub</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_log</span><span class="p">(</span><span class="s2">"Server started in STUB mode."</span><span class="p">)</span>
+
+<div class="viewcode-block" id="NaoqiMcpServer._warmup">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.NaoqiMcpServer._warmup">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_warmup</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Connect before serving, if the address of the robot is known.</span>
+
+<span class="sd">        Status is written to the log file only (see ``--log-dir``). If no address is configured, the</span>
+<span class="sd">        server still starts and the ``connect`` tool can supply ``robot_ip`` later.</span>
+<span class="sd">        """</span>
+        <span class="n">ip</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">resolve_robot_ip</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">ip</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">stub</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_log</span><span class="p">(</span>
+                <span class="s2">"no robot IP at startup; listening without a warm robot link "</span>
+                <span class="s2">"(use the `connect` tool or restart with --robot-ip / env)."</span>
+            <span class="p">)</span>
+            <span class="k">return</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_connected</span><span class="p">()</span>
+        <span class="k">except</span> <span class="p">(</span><span class="n">SICRedisConnectionError</span><span class="p">,</span> <span class="ne">ImportError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_log</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">))</span>
+            <span class="k">raise</span>  <span class="c1"># so that the user sees it in the terminal</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_log</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"could not connect to </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span><span class="si">}</span><span class="s2"> at </span><span class="si">{</span><span class="n">ip</span><span class="si">!r}</span><span class="s2"> before serving: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="se">\n</span><span class="s2">"</span>
+                <span class="sa">f</span><span class="s2">"Fix networking/SIC on the robot or clear </span><span class="si">{</span><span class="n">PRIMARY_ROBOT_IP_ENV</span><span class="si">}</span><span class="s2"> to start cold."</span>
+            <span class="p">)</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_log</span><span class="p">(</span><span class="sa">f</span><span class="s2">"application ready at </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">app</span><span class="o">.</span><span class="n">robot_ip</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NaoqiMcpServer.run">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.NaoqiMcpServer.run">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Read the command line, connect to the robot and serve the tools until the client stops."""</span>
+        <span class="n">run_mcp_server</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mcp</span><span class="p">,</span>
+            <span class="n">description</span><span class="o">=</span><span class="sa">f</span><span class="s2">"MCP server exposing tools to control </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">robot_name</span><span class="si">}</span><span class="s2"> via SIC."</span><span class="p">,</span>
+            <span class="n">configure</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_configure</span><span class="p">,</span>
+            <span class="n">warmup</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_warmup</span><span class="p">,</span>
+            <span class="n">get_app</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">app</span><span class="p">,</span>
+            <span class="n">extra_arguments</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_add_arguments</span><span class="p">,</span>
+        <span class="p">)</span></div>
+</div>
+
+
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_stdio_client_demo</span><span class="p">(</span><span class="n">module</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">server_args</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClientSession</span><span class="p">,</span> <span class="n">StdioServerParameters</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">mcp.client.stdio</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdio_client</span>
+
+    <span class="n">params</span> <span class="o">=</span> <span class="n">StdioServerParameters</span><span class="p">(</span>
+        <span class="n">command</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">[</span><span class="s2">"-m"</span><span class="p">,</span> <span class="n">module</span><span class="p">,</span> <span class="o">*</span><span class="n">server_args</span><span class="p">],</span> <span class="n">env</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">}</span>
+    <span class="p">)</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">stdio_client</span><span class="p">(</span><span class="n">params</span><span class="p">)</span> <span class="k">as</span> <span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="n">write</span><span class="p">):</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">ClientSession</span><span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="n">write</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+            <span class="n">init</span> <span class="o">=</span> <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Connected:"</span><span class="p">,</span> <span class="n">init</span><span class="o">.</span><span class="n">serverInfo</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+
+            <span class="n">listed</span> <span class="o">=</span> <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">list_tools</span><span class="p">()</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Tools:"</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">listed</span><span class="o">.</span><span class="n">tools</span><span class="p">))</span>
+
+            <span class="k">for</span> <span class="n">tool_name</span><span class="p">,</span> <span class="n">arguments</span> <span class="ow">in</span> <span class="p">(</span>
+                <span class="p">(</span><span class="s2">"connect"</span><span class="p">,</span> <span class="p">{}),</span>
+                <span class="p">(</span><span class="s2">"get_expressions"</span><span class="p">,</span> <span class="p">{}),</span>
+                <span class="p">(</span><span class="s2">"play_expression"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"expression_id"</span><span class="p">:</span> <span class="s2">"Hey_1"</span><span class="p">}),</span>
+                <span class="p">(</span><span class="s2">"set_eye_color_name"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"color_name"</span><span class="p">:</span> <span class="s2">"cyan"</span><span class="p">,</span> <span class="s2">"duration"</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">}),</span>
+                <span class="p">(</span><span class="s2">"say_text"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Hello from the MCP client demo."</span><span class="p">}),</span>
+                <span class="p">(</span><span class="s2">"shutdown_robot"</span><span class="p">,</span> <span class="p">{}),</span>
+            <span class="p">):</span>
+                <span class="n">out</span> <span class="o">=</span> <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">call_tool</span><span class="p">(</span><span class="n">tool_name</span><span class="p">,</span> <span class="n">arguments</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"--- </span><span class="si">{</span><span class="n">tool_name</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="n">arguments</span><span class="si">}</span><span class="s2">) ---"</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="n">call_tool_text</span><span class="p">(</span><span class="n">out</span><span class="p">))</span>
+
+
+<div class="viewcode-block" id="run_stdio_client_demo">
+<a class="viewcode-back" href="../../../../api/mcp.html#sic_framework.mcp.naoqi.naoqi_mcp_server.run_stdio_client_demo">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_stdio_client_demo</span><span class="p">(</span><span class="n">client</span><span class="p">:</span> <span class="n">NaoqiMcpClient</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Command line demo: spawn the server of a robot and call a few tools.</span>
+
+<span class="sd">    The server is started with ``--stub``, unless ``--live`` is passed.</span>
+<span class="sd">    """</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"MCP stdio client demo: spawn the server and call a few tools."</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--live"</span><span class="p">,</span>
+        <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Spawn the server without --stub (requires working SIC and a robot)."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--log-dir"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"logs"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Directory for the logs of the server."</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--server-arg"</span><span class="p">,</span>
+        <span class="n">action</span><span class="o">=</span><span class="s2">"append"</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="p">[],</span>
+        <span class="n">dest</span><span class="o">=</span><span class="s2">"extra_server_args"</span><span class="p">,</span>
+        <span class="n">metavar</span><span class="o">=</span><span class="s2">"ARG"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Extra arguments for the server process. Repeatable."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+    <span class="n">server_args</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"--log-dir"</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">log_dir</span><span class="p">]</span> <span class="o">+</span> <span class="p">([]</span> <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">live</span> <span class="k">else</span> <span class="p">[</span><span class="s2">"--stub"</span><span class="p">])</span>
+    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+        <span class="n">_stdio_client_demo</span><span class="p">(</span>
+            <span class="n">client</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">mcp_server_module</span><span class="p">,</span> <span class="n">server_args</span> <span class="o">+</span> <span class="n">args</span><span class="o">.</span><span class="n">extra_server_args</span>
+        <span class="p">)</span>
+    <span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

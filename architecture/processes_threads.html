@@ -1,0 +1,278 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Processes and Threads &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../_static/sic_mini_logo.svg"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Connection settings" href="connection_settings.html" />
+    <link rel="prev" title="Messaging System" href="message_system.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../architecture.html">How SIC Works</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../architecture.html#sic-101-building-blocks">SIC 101: Building Blocks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../architecture.html#messaging-system">Messaging System</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../architecture.html#processes-and-threads">Processes and Threads</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Processes and Threads</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#process-architecture">Process Architecture</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#thread-types">Thread Types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#shutdown-process">Shutdown Process</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../architecture.html#connection-settings">Connection settings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../architecture.html#run-services-on-a-shared-machine">Run services on a shared machine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../architecture.html#redis-registries-multi-user">Redis registries (multi-user)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../architecture.html#docker">Docker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../architecture.html#model-context-protocol-mcp">Model Context Protocol (MCP)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../architecture.html">How SIC Works</a></li>
+      <li class="breadcrumb-item active">Processes and Threads</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/architecture/processes_threads.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="processes-and-threads">
+<h1>Processes and Threads<a class="headerlink" href="#processes-and-threads" title="Link to this heading"></a></h1>
+<p>A SIC application is a collection of processes and threads that run across multiple devices, coordinated through Redis messaging.</p>
+<section id="process-architecture">
+<h2>Process Architecture<a class="headerlink" href="#process-architecture" title="Link to this heading"></a></h2>
+<p>SIC applications consist of two main types of processes:</p>
+<dl class="simple">
+<dt><strong>Client-side (SIC Application)</strong></dt><dd><ul class="simple">
+<li><p>Runs the main application logic</p></li>
+<li><p>Contains Connectors and DeviceManagers</p></li>
+<li><p>Orchestrates component interactions through Redis</p></li>
+<li><p>Handles graceful shutdown and cleanup</p></li>
+</ul>
+</dd>
+<dt><strong>Server-side (Component Managers)</strong></dt><dd><ul class="simple">
+<li><p>Manages component lifecycle on each device</p></li>
+<li><p>Started by commands like <code class="docutils literal notranslate"><span class="pre">run-face-detection</span></code> or by DeviceManagers</p></li>
+<li><p>Can run locally (Desktop) or remotely (NAO, Pepper, etc.)</p></li>
+<li><p>Each Component Manager can host multiple Components but only of specified types.</p></li>
+</ul>
+</dd>
+</dl>
+<p>Each process gets its own RedisConnection instance, which is used to communicate with the Redis server.</p>
+</section>
+<section id="thread-types">
+<h2>Thread Types<a class="headerlink" href="#thread-types" title="Link to this heading"></a></h2>
+<dl>
+<dt><strong>Redis Subscriber Threads</strong></dt><dd><p>These threads listen to Redis channels and handle incoming messages. A message that cannot be read is logged and
+skipped, for example when the sender has another SIC version. An error in a callback of an application still ends
+the thread of that callback. The thread that shows the log messages continues after an error, and reports it on
+stderr. Log files use UTF-8. Characters that the terminal does not support are replaced.</p>
+<dl class="simple">
+<dt><strong>Component Handler Threads</strong></dt><dd><ul class="simple">
+<li><p>Handle incoming messages and requests for components</p></li>
+<li><p>Created by <code class="docutils literal notranslate"><span class="pre">register_message_handler()</span></code> and <code class="docutils literal notranslate"><span class="pre">register_request_handler()</span></code></p></li>
+<li><p>Named like “ComponentName_message_handler” or “ComponentName_request_handler”</p></li>
+<li><p>Execute component’s <code class="docutils literal notranslate"><span class="pre">on_message()</span></code> and <code class="docutils literal notranslate"><span class="pre">on_request()</span></code> methods</p></li>
+</ul>
+</dd>
+<dt><strong>Application Callback Threads</strong></dt><dd><ul class="simple">
+<li><p>Created when applications register callbacks with <code class="docutils literal notranslate"><span class="pre">register_callback()</span></code></p></li>
+<li><p>Process component output before sending to other components</p></li>
+<li><p>Named like “ComponentEndpoint_callback”</p></li>
+<li><p>Allow custom processing of component data</p></li>
+</ul>
+</dd>
+<dt><strong>Request-Reply Threads</strong></dt><dd><ul class="simple">
+<li><p>Created temporarily when sending requests via <code class="docutils literal notranslate"><span class="pre">request()</span></code></p></li>
+<li><p>Subscribe to reply channels and wait for responses</p></li>
+<li><p>Automatically cleaned up after receiving replies</p></li>
+</ul>
+</dd>
+</dl>
+</dd>
+<dt><strong>Component Main Threads</strong></dt><dd><ul class="simple">
+<li><p>Created when a ComponentManager starts a Component</p></li>
+<li><p>Some such as Sensors enter a loop that continuously produces output; Others just initialize an API (such as GPT, Dialogflow)</p></li>
+</ul>
+</dd>
+</dl>
+<p><strong>Device Management Threads</strong></p>
+<blockquote>
+<div><dl class="simple">
+<dt><strong>SSH Monitor Threads</strong></dt><dd><ul class="simple">
+<li><p>Created by DeviceManagers for remote devices</p></li>
+<li><p>Monitor SSH connections and remote process status</p></li>
+<li><p>Detect when remote processes stop unexpectedly</p></li>
+</ul>
+</dd>
+<dt><strong>Local Component Manager Threads</strong></dt><dd><ul class="simple">
+<li><p>For local devices (Desktop, Franka), Component Managers run in threads</p></li>
+<li><p>Run as daemon threads to avoid blocking main application</p></li>
+</ul>
+</dd>
+</dl>
+</div></blockquote>
+</section>
+<section id="shutdown-process">
+<h2>Shutdown Process<a class="headerlink" href="#shutdown-process" title="Link to this heading"></a></h2>
+<img alt="Application Shutdown Process" class="align-center" src="../_images/app_shutdown_process.drawio.svg" />
+<p><code class="docutils literal notranslate"><span class="pre">SICApplication</span></code> stops everything when the program ends, with <code class="docutils literal notranslate"><span class="pre">app.shutdown()</span></code>, <code class="docutils literal notranslate"><span class="pre">sys.exit()</span></code> or Ctrl+C. For each
+device it first stops the components and then calls <code class="docutils literal notranslate"><span class="pre">stop_device()</span></code>. It also stops the components of services. This
+works even if the program no longer has the connector, for example because it was a local variable of <code class="docutils literal notranslate"><span class="pre">main()</span></code>. For
+this, <code class="docutils literal notranslate"><span class="pre">SICApplication</span></code> keeps every connector until its component is stopped. Call <code class="docutils literal notranslate"><span class="pre">stop_component()</span></code> on a connector
+that a long program no longer needs.</p>
+<p>A program that crashes hard or is killed cannot stop its components. They stay in the service until the same application
+starts them again.</p>
+<dl class="simple">
+<dt><strong>Exit codes</strong></dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sys.exit(3)</span></code> gives exit code 3, and an uncaught exception gives 1, as in every Python program</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">app.shutdown()</span></code> and Ctrl+C give exit code 0</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">app.shutdown()</span></code> also ends the process when it is called while an exception is on its way, as in
+<code class="docutils literal notranslate"><span class="pre">finally:</span> <span class="pre">app.shutdown()</span></code>. It then shows the traceback and gives exit code 1, or keeps the code of <code class="docutils literal notranslate"><span class="pre">sys.exit()</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">app.shutdown()</span></code> gives exit code 1 after an error in the background, such as a SIC program on a robot that
+stops by itself. SIC logs the error and sets the shutdown event, so that the main loop can end</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">app.check_health()</span></code> raises an error from the background in the main program. After that, the program handles
+it like any other error, and <code class="docutils literal notranslate"><span class="pre">app.shutdown()</span></code> does not count it anymore</p></li>
+<li><p>A program that ends without <code class="docutils literal notranslate"><span class="pre">app.shutdown()</span></code> gives exit code 0 after an error in the background. Call
+<code class="docutils literal notranslate"><span class="pre">app.check_health()</span></code> after the main loop to get exit code 1</p></li>
+<li><p>An error that the program catches itself does not change the exit code. Use <code class="docutils literal notranslate"><span class="pre">sys.exit(1)</span></code> to report it</p></li>
+</ul>
+</dd>
+<dt><strong>Order of the exit handlers</strong></dt><dd><ul class="simple">
+<li><p>At a normal end, <code class="docutils literal notranslate"><span class="pre">SICApplication</span></code> cleans up in an <code class="docutils literal notranslate"><span class="pre">atexit</span></code> handler. Python runs the newest handler first</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">register_device()</span></code> registers this handler again. So a device is stopped before the libraries that it
+imported earlier close their connections, such as <code class="docutils literal notranslate"><span class="pre">paramiko</span></code> for SSH</p></li>
+</ul>
+</dd>
+<dt><strong>Last log messages</strong></dt><dd><ul class="simple">
+<li><p>Log messages go through Redis. At the end, <code class="docutils literal notranslate"><span class="pre">SICApplication</span></code> waits until all messages that were sent before that
+moment are shown and written to the log file</p></li>
+<li><p>It waits at most 2 seconds, so that a blocked terminal cannot keep the program open. Messages that are not shown
+by then are lost</p></li>
+</ul>
+</dd>
+<dt><strong>Local devices</strong></dt><dd><ul class="simple">
+<li><p>The Component Manager of a local device, such as Desktop, runs inside the application</p></li>
+<li><p>It is created with <code class="docutils literal notranslate"><span class="pre">hosted=True</span></code>, so that it does not stop by itself or end the process</p></li>
+<li><p>The device must stop its manager in <code class="docutils literal notranslate"><span class="pre">stop_device()</span></code>, with <code class="docutils literal notranslate"><span class="pre">_stop_hosted_manager()</span></code>. This also marks the
+connectors to that manager as stopped, so that the application does not wait for them at the end</p></li>
+<li><p>Only the first device of a kind has a manager. When it stops, the parts of the other devices of that kind stop too</p></li>
+<li><p>After <code class="docutils literal notranslate"><span class="pre">stop_device()</span></code>, make a new device to use its parts again. The old device and its connectors stay stopped</p></li>
+</ul>
+</dd>
+<dt><strong>Components</strong></dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">stop()</span></code> waits until <code class="docutils literal notranslate"><span class="pre">_stopped</span></code> is set and the current requests and messages are finished. Then it calls <code class="docutils literal notranslate"><span class="pre">_cleanup()</span></code></p></li>
+<li><p>If this takes longer than <code class="docutils literal notranslate"><span class="pre">COMPONENT_STOP_TIMEOUT</span></code>, <code class="docutils literal notranslate"><span class="pre">_cleanup()</span></code> is skipped and a warning is logged</p></li>
+<li><p>Sensors and services set <code class="docutils literal notranslate"><span class="pre">_stopped</span></code> when their loop ends</p></li>
+<li><p>Actuators usually have no loop and stop at once. An actuator that runs a loop in its own thread must set
+<code class="docutils literal notranslate"><span class="pre">HAS_OWN_LOOP</span> <span class="pre">=</span> <span class="pre">True</span></code> on the class, check <code class="docutils literal notranslate"><span class="pre">_signal_to_stop</span></code> in the loop and set <code class="docutils literal notranslate"><span class="pre">_stopped</span></code> when the loop ends</p></li>
+</ul>
+</dd>
+</dl>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="message_system.html" class="btn btn-neutral float-left" title="Messaging System" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="connection_settings.html" class="btn btn-neutral float-right" title="Connection settings" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

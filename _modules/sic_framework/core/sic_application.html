@@ -1,0 +1,766 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.core.sic_application &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.core.sic_application</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.core.sic_application</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">SIC application runtime: process-wide lifecycle and infrastructure.</span>
+
+<span class="sd">Provides a singleton for:</span>
+<span class="sd">- Centralized logging setup and configuration</span>
+<span class="sd">- Shared Redis connection management</span>
+<span class="sd">- Graceful shutdown (signal and atexit) with device and connector cleanup</span>
+<span class="sd">- Registration of connectors/devices and an app-wide shutdown event</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">utils</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">sic_logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">signal</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">atexit</span><span class="o">,</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">weakref</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">queue</span>  <span class="c1"># Python 3</span>
+<span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>  <span class="c1"># pragma: no cover</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">Queue</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">queue</span>  <span class="c1"># Python 2</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.sic_redis</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_PASSWORD</span><span class="p">,</span> <span class="n">SICRedisConnection</span><span class="p">,</span> <span class="n">get_redis_settings</span><span class="p">,</span> <span class="n">is_this_computer</span>
+
+<span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">version_info</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">3</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">sic_compose</span>
+<span class="k">else</span><span class="p">:</span>
+
+    <span class="k">class</span><span class="w"> </span><span class="nc">_ComposeStub</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Docker compose helpers are Python 3+ only (not used on NAO/robot runtimes)."""</span>
+
+        <span class="nd">@staticmethod</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">resolve_compose_path</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">caller_file</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                <span class="s2">"services_compose requires Python 3 (not available on this device)."</span>
+            <span class="p">)</span>
+
+        <span class="nd">@staticmethod</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">compose_project_name</span><span class="p">(</span><span class="n">compose_path</span><span class="p">,</span> <span class="n">override</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+            <span class="k">return</span> <span class="s2">""</span>
+
+        <span class="nd">@staticmethod</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+            <span class="k">pass</span>
+
+        <span class="nd">@staticmethod</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">start_service_monitor</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="nd">@staticmethod</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">stop_running</span><span class="p">():</span>
+            <span class="k">pass</span>
+
+    <span class="n">sic_compose</span> <span class="o">=</span> <span class="n">_ComposeStub</span><span class="p">()</span>
+
+<div class="viewcode-block" id="SICApplication">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SICApplication</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Process-wide SIC app infrastructure.</span>
+
+<span class="sd">    All instances in a process share one state, also instances of subclasses. A device or connector that</span>
+<span class="sd">    calls ``SICApplication()`` therefore registers with the running app, such as a ``NaoMotionDemo``.</span>
+
+<span class="sd">    Responsibilities:</span>
+<span class="sd">    - Expose a shared Redis connection, made at first use, and app logger</span>
+<span class="sd">    - Register and gracefully stop connectors on exit</span>
+<span class="sd">    - Provide an application shutdown event for main loops</span>
+<span class="sd">    - Auto-register a SIGINT/SIGTERM/atexit handler on first creation</span>
+<span class="sd">    """</span>
+
+    <span class="n">_shared_state</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="c1"># Two threads must not both connect. Reentrant, because a signal handler can interrupt the thread that connects.</span>
+    <span class="n">_redis_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">RLock</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Create an instance that uses the shared state.</span>
+
+<span class="sd">        Do not return an existing subclass instance here. Python would then run the ``__init__`` of that</span>
+<span class="sd">        subclass again, which usually creates the devices that called ``SICApplication()`` in the first place.</span>
+<span class="sd">        """</span>
+        <span class="n">instance</span> <span class="o">=</span> <span class="nb">super</span><span class="p">(</span><span class="n">SICApplication</span><span class="p">,</span> <span class="bp">cls</span><span class="p">)</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span>
+        <span class="n">instance</span><span class="o">.</span><span class="vm">__dict__</span> <span class="o">=</span> <span class="n">SICApplication</span><span class="o">.</span><span class="n">_shared_state</span>
+        <span class="k">return</span> <span class="n">instance</span>
+
+<div class="viewcode-block" id="SICApplication.__init__">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">services_compose</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize runtime state and register exit handler once.</span>
+
+<span class="sd">        This does not connect to Redis yet. The first device, connector or other call of</span>
+<span class="sd">        :meth:`get_redis_instance` does, so that :meth:`load_env` can set the address and password.</span>
+
+<span class="sd">        :param services_compose: Optional path to a docker-compose.yml (relative to the</span>
+<span class="sd">            caller's source file). When set, the stack is started before Redis connects</span>
+<span class="sd">            and stopped during cleanup.</span>
+<span class="sd">        """</span>
+        <span class="c1"># Only initialize the shared state once</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_initialized"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">services_compose</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_services_compose_path</span><span class="p">:</span>
+                <span class="n">frame</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">currentframe</span><span class="p">()</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">caller</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">f_back</span>
+                    <span class="n">caller_file</span> <span class="o">=</span> <span class="n">caller</span><span class="o">.</span><span class="n">f_globals</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"__file__"</span><span class="p">)</span> <span class="k">if</span> <span class="n">caller</span> <span class="k">else</span> <span class="kc">None</span>
+                <span class="k">finally</span><span class="p">:</span>
+                    <span class="k">del</span> <span class="n">frame</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_start_services_compose</span><span class="p">(</span><span class="n">services_compose</span><span class="p">,</span> <span class="n">caller_file</span><span class="p">)</span>
+            <span class="k">return</span>
+
+        <span class="c1"># Runtime state</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_redis</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_redis_settings</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warned_about_default_password</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_exit_code</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_cleanup_in_progress</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="c1"># All connectors, also those that were replaced by a newer one, as long as the program has them</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_active_connectors</span> <span class="o">=</span> <span class="n">weakref</span><span class="o">.</span><span class="n">WeakSet</span><span class="p">()</span>
+        <span class="c1"># The newest connector of each component channel. These are normal references, so that we can also stop a</span>
+        <span class="c1"># component when the program no longer has its connector, such as a local variable of main()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_connectors_to_stop</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_active_devices</span> <span class="o">=</span> <span class="n">weakref</span><span class="o">.</span><span class="n">WeakSet</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_shutdown_handler_registered</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_atexit_registered</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_services_compose_path</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_services_compose_project</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_services_compose_started</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_services_compose_monitor</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">client_ip</span> <span class="o">=</span> <span class="n">utils</span><span class="o">.</span><span class="n">get_ip_adress</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">services_compose</span><span class="p">:</span>
+            <span class="n">frame</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">currentframe</span><span class="p">()</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">caller</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">f_back</span>
+                <span class="n">caller_file</span> <span class="o">=</span> <span class="n">caller</span><span class="o">.</span><span class="n">f_globals</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"__file__"</span><span class="p">)</span> <span class="k">if</span> <span class="n">caller</span> <span class="k">else</span> <span class="kc">None</span>
+            <span class="k">finally</span><span class="p">:</span>
+                <span class="k">del</span> <span class="n">frame</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_start_services_compose</span><span class="p">(</span><span class="n">services_compose</span><span class="p">,</span> <span class="n">caller_file</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">shutdown_event</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
+
+        <span class="c1"># Background exception handling</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_background_exception_queue</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_background_exception_event</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
+
+        <span class="c1"># Initialize logger (will be available immediately). It shows messages directly until we connect to Redis.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span> <span class="o">=</span> <span class="n">sic_logging</span><span class="o">.</span><span class="n">get_sic_logger</span><span class="p">(</span><span class="s2">"SICApplication"</span><span class="p">,</span> <span class="n">client_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">client_ip</span><span class="p">)</span>
+
+        <span class="c1"># Automatically register exit handler once per process</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">register_exit_handler</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_initialized</span> <span class="o">=</span> <span class="kc">True</span></div>
+
+
+<div class="viewcode-block" id="SICApplication._start_services_compose">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication._start_services_compose">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_start_services_compose</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">services_compose</span><span class="p">,</span> <span class="n">caller_file</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Resolve, start, and monitor the demo docker-compose stack."""</span>
+        <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">version_info</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                <span class="s2">"services_compose requires Python 3 (not available on this device)."</span>
+            <span class="p">)</span>
+        <span class="n">compose_path</span> <span class="o">=</span> <span class="n">sic_compose</span><span class="o">.</span><span class="n">resolve_compose_path</span><span class="p">(</span>
+            <span class="n">services_compose</span><span class="p">,</span> <span class="n">caller_file</span><span class="o">=</span><span class="n">caller_file</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_services_compose_path</span> <span class="o">=</span> <span class="n">compose_path</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_services_compose_project</span> <span class="o">=</span> <span class="n">sic_compose</span><span class="o">.</span><span class="n">compose_project_name</span><span class="p">(</span><span class="n">compose_path</span><span class="p">)</span>
+        <span class="n">sic_compose</span><span class="o">.</span><span class="n">start</span><span class="p">(</span>
+            <span class="n">compose_path</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">client_ip</span><span class="p">,</span> <span class="n">project_name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_services_compose_project</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_services_compose_started</span> <span class="o">=</span> <span class="kc">True</span>
+
+        <span class="c1"># The stack has its own Redis password in the compose file. Keep the current settings, so that a .env file</span>
+        <span class="c1"># with other ones, which is loaded later, does not make the application miss its own stack.</span>
+        <span class="n">host</span><span class="p">,</span> <span class="n">port</span><span class="p">,</span> <span class="n">password</span> <span class="o">=</span> <span class="n">get_redis_settings</span><span class="p">()</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"DB_IP"</span><span class="p">,</span> <span class="n">host</span><span class="p">)</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"DB_PORT"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">port</span><span class="p">))</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"DB_PASS"</span><span class="p">,</span> <span class="n">password</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_services_compose_monitor</span> <span class="o">=</span> <span class="n">sic_compose</span><span class="o">.</span><span class="n">start_service_monitor</span><span class="p">(</span>
+            <span class="n">compose_path</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_services_compose_project</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">client_ip</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">report_background_exception</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SICApplication._stop_services_compose">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication._stop_services_compose">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_stop_services_compose</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">log_shutdown</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Tear down the docker-compose stack (after connectors and Redis are closed)."""</span>
+        <span class="n">sic_compose</span><span class="o">.</span><span class="n">stop_running</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_services_compose_path</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_services_compose_started</span> <span class="o">=</span> <span class="kc">False</span></div>
+
+
+    <span class="c1"># ------------ Public API (instance methods) ------------</span>
+<div class="viewcode-block" id="SICApplication.register_connector">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.register_connector">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">register_connector</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">connector</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Track a connector for cleanup during shutdown.</span>
+
+<span class="sd">        The application keeps the connector until its component is stopped, also if the program no longer uses it. A</span>
+<span class="sd">        newer connector with the same component channel takes its place, because its component did that too.</span>
+
+<span class="sd">        :param connector: The connector, of which the component has started.</span>
+<span class="sd">        :type connector: SICConnector</span>
+<span class="sd">        """</span>
+        <span class="c1"># don't register connectors if cleanup is in progress (maybe there was an error during startup)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cleanup_in_progress</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_active_connectors</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">connector</span><span class="p">)</span>
+        <span class="c1"># Let go of the connectors that the program stopped itself</span>
+        <span class="k">for</span> <span class="n">channel</span><span class="p">,</span> <span class="n">other</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_connectors_to_stop</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+            <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="s2">"_stopped"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_connectors_to_stop</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_connectors_to_stop</span><span class="p">[</span><span class="n">connector</span><span class="o">.</span><span class="n">component_channel</span><span class="p">]</span> <span class="o">=</span> <span class="n">connector</span>
+        <span class="c1"># A component in this process can also import such a library when it starts, as in register_device(). An</span>
+        <span class="c1"># example is sounddevice, which closes the audio system while the microphone still uses it.</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_atexit_registered</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_register_atexit</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="SICApplication.mark_connectors_stopped">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.mark_connectors_stopped">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">mark_connectors_stopped</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">component_manager_channel</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Mark all connectors of a component manager in this process as stopped.</span>
+
+<span class="sd">        A device calls this after it stopped its manager. Otherwise, the cleanup waits for an answer of a manager</span>
+<span class="sd">        that is gone.</span>
+
+<span class="sd">        :param component_manager_channel: The channel of the manager that was stopped.</span>
+<span class="sd">        :type component_manager_channel: str</span>
+<span class="sd">        """</span>
+        <span class="k">for</span> <span class="n">connector</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_active_connectors</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">connector</span><span class="o">.</span><span class="n">component_manager_channel</span> <span class="o">==</span> <span class="n">component_manager_channel</span><span class="p">:</span>
+                <span class="n">connector</span><span class="o">.</span><span class="n">mark_stopped</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="SICApplication.register_device">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.register_device">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">register_device</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">device</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Track a device manager."""</span>
+        <span class="c1"># don't register devices if cleanup is in progress (maybe there was an error during startup)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cleanup_in_progress</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_active_devices</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+        <span class="c1"># Python runs the newest atexit handler first. A device can import a library with its own handler, such as</span>
+        <span class="c1"># paramiko, which closes all SSH connections. Register again, so that the device is stopped before that.</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_atexit_registered</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_register_atexit</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="SICApplication.set_log_level">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.set_log_level">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_log_level</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">level</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Set global log level for the application runtime."""</span>
+        <span class="n">sic_logging</span><span class="o">.</span><span class="n">set_log_level</span><span class="p">(</span><span class="n">level</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SICApplication.set_log_file_path">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.set_log_file_path">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_log_file_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Write logs to directory at ``path`` (created if missing)."""</span>
+        <span class="c1"># Python 2 compatibility: exist_ok is not supported.</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+                <span class="k">raise</span>
+        <span class="n">sic_logging</span><span class="o">.</span><span class="n">set_log_file</span><span class="p">(</span><span class="n">path</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SICApplication.get_log_file_path">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.get_log_file_path">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_log_file_path</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the directory used for SIC file logs, or None if not configured."""</span>
+        <span class="k">return</span> <span class="n">sic_logging</span><span class="o">.</span><span class="n">SIC_CLIENT_LOG</span><span class="o">.</span><span class="n">log_dir</span></div>
+
+
+<div class="viewcode-block" id="SICApplication.load_env">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.load_env">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_env</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Load environment variables from a dotenv file.</span>
+
+<span class="sd">        ``path`` is resolved relative to the directory of the calling source file</span>
+<span class="sd">        (e.g. the demo script that invokes this method).</span>
+
+<span class="sd">        Variables that are already in the environment keep their value. Call this before creating devices and</span>
+<span class="sd">        connectors, because the first one connects to Redis with the settings of that moment.</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">dotenv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dotenv</span>
+
+        <span class="n">frame</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">currentframe</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">caller</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">f_back</span>
+            <span class="n">caller_file</span> <span class="o">=</span> <span class="n">caller</span><span class="o">.</span><span class="n">f_globals</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"__file__"</span><span class="p">)</span> <span class="k">if</span> <span class="n">caller</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="k">del</span> <span class="n">frame</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">caller_file</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                <span class="s2">"load_env() could not determine caller __file__; call it from demo or app module code."</span>
+            <span class="p">)</span>
+        <span class="n">base</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">caller_file</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+        <span class="n">env_path</span> <span class="o">=</span> <span class="p">(</span><span class="n">base</span> <span class="o">/</span> <span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">env_path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">IOError</span><span class="p">(</span><span class="s2">"Environment file not found: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">env_path</span><span class="p">))</span>
+        <span class="n">load_dotenv</span><span class="p">(</span><span class="n">env_path</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warn_about_late_redis_settings</span><span class="p">(</span><span class="n">env_path</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SICApplication._warn_about_late_redis_settings">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication._warn_about_late_redis_settings">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_warn_about_late_redis_settings</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">env_path</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Warn if a file has other settings for Redis than the connection that we already have."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_redis</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">comparable</span><span class="p">(</span><span class="n">settings</span><span class="p">):</span>
+            <span class="n">host</span><span class="p">,</span> <span class="n">port</span><span class="p">,</span> <span class="n">password</span> <span class="o">=</span> <span class="n">settings</span>
+            <span class="k">return</span> <span class="p">(</span><span class="s2">"127.0.0.1"</span> <span class="k">if</span> <span class="n">host</span> <span class="o">==</span> <span class="s2">"localhost"</span> <span class="k">else</span> <span class="n">host</span><span class="p">,</span> <span class="n">port</span><span class="p">,</span> <span class="n">password</span><span class="p">)</span>
+
+        <span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"DB_IP"</span><span class="p">,</span> <span class="s2">"DB_PORT"</span><span class="p">,</span> <span class="s2">"DB_PASS"</span><span class="p">)</span>
+        <span class="n">used</span><span class="p">,</span> <span class="n">wanted</span> <span class="o">=</span> <span class="n">comparable</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_redis_settings</span><span class="p">),</span> <span class="n">comparable</span><span class="p">(</span><span class="n">get_redis_settings</span><span class="p">())</span>
+        <span class="n">changed</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">old</span><span class="p">,</span> <span class="n">new</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">used</span><span class="p">,</span> <span class="n">wanted</span><span class="p">)</span> <span class="k">if</span> <span class="n">old</span> <span class="o">!=</span> <span class="n">new</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">changed</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">"</span><span class="si">{}</span><span class="s2"> in </span><span class="si">{}</span><span class="s2"> came too late, because the application is already connected to Redis at </span><span class="si">{}</span><span class="s2">:</span><span class="si">{}</span><span class="s2">. "</span>
+                <span class="s2">"Call load_env() before creating devices and connectors."</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                    <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">changed</span><span class="p">),</span> <span class="n">env_path</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_redis_settings</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">_redis_settings</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+                <span class="p">)</span>
+            <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SICApplication.get_app_logger">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.get_app_logger">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_app_logger</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the shared application logger (backward compatibility wrapper)."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">logger</span></div>
+
+
+<div class="viewcode-block" id="SICApplication.get_shutdown_event">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.get_shutdown_event">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_shutdown_event</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the app-wide shutdown event (backward compatibility wrapper)."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">shutdown_event</span></div>
+
+
+<div class="viewcode-block" id="SICApplication.get_redis_instance">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.get_redis_instance">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_redis_instance</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the shared Redis connection for this process. The first call connects.</span>
+
+<span class="sd">        :raises SICRedisConnectionError: If the connection fails. The message says why.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">check_health</span><span class="p">()</span>
+        <span class="k">with</span> <span class="n">SICApplication</span><span class="o">.</span><span class="n">_redis_lock</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_redis</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="c1"># If the program calls shutdown() after this error, do not report success.</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_exit_code</span> <span class="o">=</span> <span class="mi">1</span>
+                <span class="n">settings</span> <span class="o">=</span> <span class="n">get_redis_settings</span><span class="p">()</span>
+                <span class="n">connection</span> <span class="o">=</span> <span class="n">SICRedisConnection</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_exit_code</span> <span class="o">=</span> <span class="mi">0</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_redis_settings</span> <span class="o">=</span> <span class="n">settings</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_redis</span> <span class="o">=</span> <span class="n">connection</span>
+                <span class="n">sic_logging</span><span class="o">.</span><span class="n">connect_client_logger</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="p">,</span> <span class="n">connection</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">client_ip</span><span class="p">)</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">is_this_computer</span><span class="p">(</span><span class="n">settings</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">warn_about_default_password</span><span class="p">()</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_redis</span></div>
+
+
+<div class="viewcode-block" id="SICApplication.get_connected_redis_settings">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.get_connected_redis_settings">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_connected_redis_settings</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the settings of the connection that this process uses. Connects if that did not happen yet.</span>
+
+<span class="sd">        They can differ from the environment, when :meth:`load_env` came after the connection.</span>
+
+<span class="sd">        :return: The host, port and password.</span>
+<span class="sd">        :rtype: tuple[str, int, str]</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">get_redis_instance</span><span class="p">()</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_redis_settings</span></div>
+
+
+<div class="viewcode-block" id="SICApplication.warn_about_default_password">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.warn_about_default_password">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">warn_about_default_password</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Warn once if Redis is used over the network with the default password of SIC."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_warned_about_default_password</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_redis_settings</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">!=</span> <span class="n">DEFAULT_PASSWORD</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warned_about_default_password</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+            <span class="s2">"Redis is used over the network with the default password of SIC, which is public. Choose your own "</span>
+            <span class="s2">"password. Put it after requirepass in conf/redis/redis.conf and after DB_PASS in conf/.env."</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SICApplication.report_background_exception">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.report_background_exception">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">report_background_exception</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">exception</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Report an exception that occurred in a background thread (e.g. device monitor).</span>
+<span class="sd">        This signals the main thread to stop.</span>
+
+<span class="sd">        If the program then calls :meth:`shutdown`, the exit code is 1. This does not happen when</span>
+<span class="sd">        :meth:`check_health` raised the exception before, because the program could then handle it.</span>
+
+<span class="sd">        :param exception: The exception. :meth:`check_health` raises it in the main program.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Background exception reported: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">exception</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_background_exception_queue</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">exception</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_background_exception_event</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+        <span class="c1"># Trigger shutdown immediately</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">shutdown_event</span><span class="o">.</span><span class="n">set</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="SICApplication.check_health">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.check_health">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_health</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Check if any background errors have occurred. </span>
+<span class="sd">        Should be called periodically by the main loop or blocking calls.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_background_exception_event</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_background_exception_queue</span><span class="o">.</span><span class="n">empty</span><span class="p">():</span>
+                <span class="n">exc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_background_exception_queue</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+                <span class="k">raise</span> <span class="n">exc</span></div>
+
+
+<div class="viewcode-block" id="SICApplication.setup">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.setup">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">setup</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Hook for application-specific setup (devices, connectors, etc.).</span>
+<span class="sd">        </span>
+<span class="sd">        Override this method in subclasses to initialize your application</span>
+<span class="sd">        components before the main loop runs.</span>
+<span class="sd">        """</span>
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="SICApplication.shutdown">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.shutdown">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">shutdown</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Gracefully stop connectors and close Redis, then end the process.</span>
+
+<span class="sd">        The exit code is 0, or 1 after an error in the background that :meth:`check_health` did not raise yet.</span>
+<span class="sd">        If this is called while an exception is on its way, as in ``finally: app.shutdown()``, the exit code is the</span>
+<span class="sd">        one of that exception: 1 with a traceback for an error, or the code of ``sys.exit()``.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cleanup_in_progress</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="c1"># Nobody handled this error, or check_health() would have taken it out of the queue. It is already in the log.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_background_exception_queue</span><span class="o">.</span><span class="n">empty</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_exit_code</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_use_exit_code_of_current_exception</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">exit_handler</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="SICApplication._use_exit_code_of_current_exception">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication._use_exit_code_of_current_exception">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_use_exit_code_of_current_exception</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Do what Python does at the end of a program with an exception, because exit_handler() prevents that."""</span>
+        <span class="c1"># Python 2 also remembers exceptions that are already handled</span>
+        <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">version_info</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="n">exc_type</span><span class="p">,</span> <span class="n">exc</span><span class="p">,</span> <span class="n">traceback</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">exc_info</span><span class="p">()</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="ne">SystemExit</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">exc</span><span class="o">.</span><span class="n">code</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="o">.</span><span class="n">code</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_exit_code</span> <span class="o">=</span> <span class="n">exc</span><span class="o">.</span><span class="n">code</span> <span class="ow">or</span> <span class="mi">0</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"</span><span class="si">{}</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">exc</span><span class="o">.</span><span class="n">code</span><span class="p">))</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_exit_code</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="ne">Exception</span><span class="p">):</span>  <span class="c1"># not KeyboardInterrupt, because Ctrl+C is a normal way to stop</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">excepthook</span><span class="p">(</span><span class="n">exc_type</span><span class="p">,</span> <span class="n">exc</span><span class="p">,</span> <span class="n">traceback</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_exit_code</span> <span class="o">=</span> <span class="mi">1</span></div>
+
+
+<div class="viewcode-block" id="SICApplication.cleanup_resources">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.cleanup_resources">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cleanup_resources</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">log_shutdown</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Stop devices, connectors, logging, and Redis without exiting the process.</span>
+
+<span class="sd">        Idempotent: returns immediately if cleanup already ran.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cleanup_in_progress</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_cleanup_in_progress</span> <span class="o">=</span> <span class="kc">True</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_services_compose_monitor</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_services_compose_monitor</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_services_compose_monitor</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">log_shutdown</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"signal interrupt received, exiting..."</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">shutdown_event</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">log_shutdown</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Setting shutdown event"</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">shutdown_event</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+
+            <span class="n">devices_to_stop</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_active_devices</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">log_shutdown</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Stopping devices"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">device</span> <span class="ow">in</span> <span class="n">devices_to_stop</span><span class="p">:</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">log_shutdown</span><span class="p">:</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Stopping device </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">device</span><span class="o">.</span><span class="n">name</span><span class="p">))</span>
+                    <span class="k">for</span> <span class="n">connector</span> <span class="ow">in</span> <span class="n">device</span><span class="o">.</span><span class="n">connectors</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+                        <span class="n">connector_name</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span>
+                            <span class="n">connector</span><span class="p">,</span> <span class="s2">"component_endpoint"</span><span class="p">,</span> <span class="s2">"unknown"</span>
+                        <span class="p">)</span>
+                        <span class="k">if</span> <span class="n">log_shutdown</span><span class="p">:</span>
+                            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                                <span class="s2">"Stopping component </span><span class="si">{}</span><span class="s2"> from device </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                                    <span class="n">connector_name</span><span class="p">,</span> <span class="n">device</span><span class="o">.</span><span class="n">name</span>
+                                <span class="p">)</span>
+                            <span class="p">)</span>
+                        <span class="c1"># Go on after an error, because stop_device() must always run</span>
+                        <span class="k">try</span><span class="p">:</span>
+                            <span class="n">connector</span><span class="o">.</span><span class="n">stop_component</span><span class="p">()</span>
+                        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
+                                <span class="s2">"Error stopping component </span><span class="si">{}</span><span class="s2"> from device </span><span class="si">{}</span><span class="s2">: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                                    <span class="n">connector_name</span><span class="p">,</span> <span class="n">device</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">e</span>
+                                <span class="p">)</span>
+                            <span class="p">)</span>
+                    <span class="n">device</span><span class="o">.</span><span class="n">stop_device</span><span class="p">()</span>
+                <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
+                        <span class="s2">"Error stopping device </span><span class="si">{}</span><span class="s2">: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">device</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+                    <span class="p">)</span>
+
+            <span class="n">connectors_to_stop</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">c</span>
+                <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_connectors_to_stop</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="s2">"_stopped"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+            <span class="p">]</span>
+            <span class="k">if</span> <span class="n">log_shutdown</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                    <span class="s2">"Stopping remaining non-device components (found </span><span class="si">{count}</span><span class="s2">)"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                        <span class="n">count</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">connectors_to_stop</span><span class="p">)</span>
+                    <span class="p">)</span>
+                <span class="p">)</span>
+            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">connector</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">connectors_to_stop</span><span class="p">):</span>
+                <span class="n">connector_name</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">connector</span><span class="p">,</span> <span class="s2">"component_endpoint"</span><span class="p">,</span> <span class="s2">"unknown"</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">log_shutdown</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                        <span class="s2">"Stopping component </span><span class="si">{i}</span><span class="s2">/</span><span class="si">{total}</span><span class="s2">: </span><span class="si">{name}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                            <span class="n">i</span><span class="o">=</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">total</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">connectors_to_stop</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="n">connector_name</span>
+                        <span class="p">)</span>
+                    <span class="p">)</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">connector</span><span class="o">.</span><span class="n">stop_component</span><span class="p">()</span>
+                <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                        <span class="s2">"Warning: Error stopping component </span><span class="si">{name}</span><span class="s2">: </span><span class="si">{e}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                            <span class="n">name</span><span class="o">=</span><span class="n">connector_name</span><span class="p">,</span> <span class="n">e</span><span class="o">=</span><span class="n">e</span>
+                        <span class="p">)</span>
+                    <span class="p">)</span>
+
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_redis</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                        <span class="s2">"Removing lingering reservations/data streams for client </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                            <span class="bp">self</span><span class="o">.</span><span class="n">client_ip</span>
+                        <span class="p">)</span>
+                    <span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_redis</span><span class="o">.</span><span class="n">remove_client</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">client_ip</span><span class="p">)</span>
+                <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                        <span class="s2">"Warning: Could not fully cleanup client reservation state: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                            <span class="n">e</span>
+                        <span class="p">)</span>
+                    <span class="p">)</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"All components stopped, stopping logging thread"</span><span class="p">)</span>
+            <span class="n">sic_logging</span><span class="o">.</span><span class="n">SIC_CLIENT_LOG</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_redis</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_redis</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_redis</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stop_services_compose</span><span class="p">(</span><span class="n">log_shutdown</span><span class="o">=</span><span class="n">log_shutdown</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SICApplication.exit_handler">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.exit_handler">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">exit_handler</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">signum</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">frame</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Gracefully stop connectors and close Redis, then end the process.</span>
+
+<span class="sd">        Called on SIGINT/SIGTERM and by :meth:`shutdown`.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cleanup_in_progress</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">cleanup_resources</span><span class="p">(</span><span class="n">log_shutdown</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="c1"># os._exit() does not write what is still in the buffers</span>
+        <span class="k">for</span> <span class="n">stream</span> <span class="ow">in</span> <span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">):</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">stream</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># there is no stream, or it is closed</span>
+                <span class="k">pass</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">_exit</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_exit_code</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SICApplication.register_exit_handler">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication.register_exit_handler">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">register_exit_handler</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Idempotently register signal and atexit shutdown handlers."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shutdown_handler_registered</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_shutdown_handler_registered</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_atexit_registered</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_register_atexit</span><span class="p">()</span>
+        <span class="n">signal</span><span class="o">.</span><span class="n">signal</span><span class="p">(</span><span class="n">signal</span><span class="o">.</span><span class="n">SIGINT</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">exit_handler</span><span class="p">)</span>
+        <span class="n">signal</span><span class="o">.</span><span class="n">signal</span><span class="p">(</span><span class="n">signal</span><span class="o">.</span><span class="n">SIGTERM</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">exit_handler</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SICApplication._register_atexit">
+<a class="viewcode-back" href="../../../api/core.html#sic_framework.core.sic_application.SICApplication._register_atexit">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_register_atexit</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Clean up at the end of the program. This can be registered more than once, because the cleanup runs once.</span>
+
+<span class="sd">        Only clean up and do not end the process here. Python then ends it with the exit code of the program, which</span>
+<span class="sd">        an atexit handler cannot know.</span>
+<span class="sd">        """</span>
+        <span class="n">atexit</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cleanup_resources</span><span class="p">)</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

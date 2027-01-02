@@ -1,0 +1,442 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.devices.common_reachy_mini.reachy_mini_eyes &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.devices.common_reachy_mini.reachy_mini_eyes</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.devices.common_reachy_mini.reachy_mini_eyes</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.error</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.parse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.component_manager_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICComponentManager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.connector</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICConnector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICConfMessage</span><span class="p">,</span> <span class="n">SICMessage</span><span class="p">,</span> <span class="n">SICRequest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.actuator_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICActuator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_sic_instance</span>
+
+
+<span class="n">EYE_COLORS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"WHITE"</span><span class="p">,</span> <span class="s2">"RED"</span><span class="p">,</span> <span class="s2">"GREEN"</span><span class="p">,</span> <span class="s2">"BLUE"</span><span class="p">,</span> <span class="s2">"AMBER"</span><span class="p">,</span> <span class="s2">"CYAN"</span><span class="p">,</span> <span class="s2">"MAGENTA"</span><span class="p">)</span>
+<span class="n">EYE_SIDES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"LEFT"</span><span class="p">,</span> <span class="s2">"RIGHT"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="_name">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes._name">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_name</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Accept Color.RED / Eye.LEFT style enums as well as plain strings."""</span>
+    <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">))</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniEyesConf">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesConf">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniEyesConf</span><span class="p">(</span><span class="n">SICConfMessage</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Configuration for Reachy Mini's LED eyes.</span>
+
+<span class="sd">    The eyes (brainwavecollective/reachy-eyes) are plugged into the robot over</span>
+<span class="sd">    USB, so they are controlled through ``eyes_server.py`` running on the</span>
+<span class="sd">    robot. This component sends its commands to that server over HTTP.</span>
+
+<span class="sd">    :param host: IP or hostname of the robot running the eyes server. If None,</span>
+<span class="sd">        the device's ``robot_ip`` is used (or ``reachy-mini.local``).</span>
+<span class="sd">    :param port: Port of the eyes server.</span>
+<span class="sd">    :param timeout: Seconds to wait for the eyes server before giving up.</span>
+<span class="sd">    :param token: Token the eyes server expects, if it was started with</span>
+<span class="sd">        ``EYES_TOKEN`` set.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniEyesConf.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesConf.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">host</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">8100</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniEyesConf</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">host</span> <span class="o">=</span> <span class="n">host</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">port</span> <span class="o">=</span> <span class="n">port</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">timeout</span> <span class="o">=</span> <span class="n">timeout</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">token</span> <span class="o">=</span> <span class="n">token</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniEyesColorRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesColorRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniEyesColorRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Set the color of the eyes.</span>
+
+<span class="sd">    :param color: One of WHITE, RED, GREEN, BLUE, AMBER, CYAN, MAGENTA.</span>
+<span class="sd">    :param eye: ``"LEFT"`` or ``"RIGHT"``; None sets both eyes.</span>
+<span class="sd">    :param duration: Seconds to fade to the color, which then stays on.</span>
+<span class="sd">        0 changes it instantly; None uses the eyes' default fade.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniEyesColorRequest.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesColorRequest.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">eye</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniEyesColorRequest</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">color</span> <span class="o">=</span> <span class="n">_name</span><span class="p">(</span><span class="n">color</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">eye</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">eye</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_name</span><span class="p">(</span><span class="n">eye</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">duration</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniEyesBlinkRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesBlinkRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniEyesBlinkRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Blink the eyes once."""</span></div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniEyesAckRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesAckRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniEyesAckRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Play the eyes' acknowledge effect."""</span></div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniEyesStartleRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesStartleRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniEyesStartleRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Play the eyes' startle effect."""</span></div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniEyesOffRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesOffRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniEyesOffRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Turn the eyes off."""</span></div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniEyesIntensityRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesIntensityRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniEyesIntensityRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Set the brightness of the eyes.</span>
+
+<span class="sd">    :param value: Brightness from 0.0 to 1.0.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniEyesIntensityRequest.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesIntensityRequest.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniEyesIntensityRequest</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">value</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniEyesEnergyRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesEnergyRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniEyesEnergyRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Set how strongly the eyes "breathe" (a gentle pulsing of the light).</span>
+
+<span class="sd">    :param value: Strength from 0.0 (steady light) to 1.0.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniEyesEnergyRequest.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesEnergyRequest.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniEyesEnergyRequest</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">value</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniEyesBlinkingRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesBlinkingRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniEyesBlinkingRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Turn automatic blinking on or off.</span>
+
+<span class="sd">    :param value: True to blink on their own, False to stop.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniEyesBlinkingRequest.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesBlinkingRequest.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniEyesBlinkingRequest</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">value</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniEyesStatusRequest">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesStatusRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniEyesStatusRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Ask whether the eyes server is reachable and has the eyes connected."""</span></div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniEyesStatusMessage">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesStatusMessage">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniEyesStatusMessage</span><span class="p">(</span><span class="n">SICMessage</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reply to :class:`ReachyMiniEyesStatusRequest`.</span>
+
+<span class="sd">    :param reachable: The eyes server answered.</span>
+<span class="sd">    :param connected: The eyes server has the eyes connected.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniEyesStatusMessage.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesStatusMessage.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">reachable</span><span class="p">,</span> <span class="n">connected</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniEyesStatusMessage</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reachable</span> <span class="o">=</span> <span class="n">reachable</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">connected</span> <span class="o">=</span> <span class="n">connected</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniEyesActuator">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesActuator">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniEyesActuator</span><span class="p">(</span><span class="n">SICActuator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Controls Reachy Mini's LED eyes through the eyes server on the robot."""</span>
+
+<div class="viewcode-block" id="ReachyMiniEyesActuator.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesActuator.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniEyesActuator</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="n">host</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">host</span> <span class="ow">or</span> <span class="s2">"reachy-mini.local"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_base_url</span> <span class="o">=</span> <span class="s2">"http://</span><span class="si">{}</span><span class="s2">:</span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">host</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">port</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniEyesActuator.get_conf">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesActuator.get_conf">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_conf</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">ReachyMiniEyesConf</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniEyesActuator.get_inputs">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesActuator.get_inputs">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_inputs</span><span class="p">():</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="n">ReachyMiniEyesColorRequest</span><span class="p">,</span>
+            <span class="n">ReachyMiniEyesBlinkRequest</span><span class="p">,</span>
+            <span class="n">ReachyMiniEyesAckRequest</span><span class="p">,</span>
+            <span class="n">ReachyMiniEyesStartleRequest</span><span class="p">,</span>
+            <span class="n">ReachyMiniEyesOffRequest</span><span class="p">,</span>
+            <span class="n">ReachyMiniEyesIntensityRequest</span><span class="p">,</span>
+            <span class="n">ReachyMiniEyesEnergyRequest</span><span class="p">,</span>
+            <span class="n">ReachyMiniEyesBlinkingRequest</span><span class="p">,</span>
+            <span class="n">ReachyMiniEyesStatusRequest</span><span class="p">,</span>
+        <span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniEyesActuator.get_output">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesActuator.get_output">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_output</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">SICMessage</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniEyesActuator.execute">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesActuator.execute">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniEyesStatusRequest</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_status</span><span class="p">()</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniEyesColorRequest</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_set_color</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniEyesBlinkRequest</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_call</span><span class="p">(</span><span class="s2">"blink"</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniEyesAckRequest</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_call</span><span class="p">(</span><span class="s2">"ack"</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniEyesStartleRequest</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_call</span><span class="p">(</span><span class="s2">"startle"</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniEyesOffRequest</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_call</span><span class="p">(</span><span class="s2">"off"</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniEyesIntensityRequest</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_call</span><span class="p">(</span><span class="s2">"intensity"</span><span class="p">,</span> <span class="n">v</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_unit</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="s2">"intensity"</span><span class="p">))</span>
+            <span class="k">elif</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniEyesEnergyRequest</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_call</span><span class="p">(</span><span class="s2">"energy"</span><span class="p">,</span> <span class="n">v</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_unit</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="s2">"energy"</span><span class="p">))</span>
+            <span class="k">elif</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">ReachyMiniEyesBlinkingRequest</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_call</span><span class="p">(</span><span class="s2">"blinking"</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="mi">1</span> <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">value</span> <span class="k">else</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Eyes command failed: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="n">SICMessage</span><span class="p">()</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_set_color</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">color</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">EYE_COLORS</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"unknown color '</span><span class="si">{}</span><span class="s2">', expected one of </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                <span class="n">request</span><span class="o">.</span><span class="n">color</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">EYE_COLORS</span><span class="p">)))</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"c"</span><span class="p">:</span> <span class="n">request</span><span class="o">.</span><span class="n">color</span><span class="p">}</span>
+        <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">eye</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">eye</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">EYE_SIDES</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"unknown eye '</span><span class="si">{}</span><span class="s2">', expected LEFT or RIGHT"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">eye</span><span class="p">))</span>
+            <span class="n">params</span><span class="p">[</span><span class="s2">"eye"</span><span class="p">]</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">eye</span>
+        <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">duration</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">params</span><span class="p">[</span><span class="s2">"duration"</span><span class="p">]</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">duration</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_call</span><span class="p">(</span><span class="s2">"color"</span><span class="p">,</span> <span class="o">**</span><span class="n">params</span><span class="p">)</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_unit</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;=</span> <span class="n">value</span> <span class="o">&lt;=</span> <span class="mf">1.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"</span><span class="si">{}</span><span class="s2"> must be between 0.0 and 1.0"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">value</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_status</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">body</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_call</span><span class="p">(</span><span class="s2">"status"</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Eyes server not reachable: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
+            <span class="k">return</span> <span class="n">ReachyMiniEyesStatusMessage</span><span class="p">(</span><span class="n">reachable</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">connected</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">ReachyMiniEyesStatusMessage</span><span class="p">(</span><span class="n">reachable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">connected</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="n">body</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"connected"</span><span class="p">)))</span>
+
+<div class="viewcode-block" id="ReachyMiniEyesActuator._call">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyesActuator._call">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_call</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">command</span><span class="p">,</span> <span class="o">**</span><span class="n">params</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Send a command to the eyes server and return its JSON reply."""</span>
+        <span class="n">url</span> <span class="o">=</span> <span class="s2">"</span><span class="si">{}</span><span class="s2">/</span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_base_url</span><span class="p">,</span> <span class="n">command</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">params</span><span class="p">:</span>
+            <span class="n">url</span> <span class="o">+=</span> <span class="s2">"?"</span> <span class="o">+</span> <span class="n">urllib</span><span class="o">.</span><span class="n">parse</span><span class="o">.</span><span class="n">urlencode</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+        <span class="n">headers</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">token</span><span class="p">:</span>
+            <span class="n">headers</span><span class="p">[</span><span class="s2">"X-Eyes-Token"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">token</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">with</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span>
+                <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">Request</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">),</span> <span class="n">timeout</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">timeout</span>
+            <span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span> <span class="ow">or</span> <span class="s2">"</span><span class="si">{}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">urllib</span><span class="o">.</span><span class="n">error</span><span class="o">.</span><span class="n">HTTPError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">message</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">())</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"error"</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">reason</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                <span class="n">message</span> <span class="o">=</span> <span class="n">e</span><span class="o">.</span><span class="n">reason</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"eyes server replied </span><span class="si">{}</span><span class="s2">: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">code</span><span class="p">,</span> <span class="n">message</span><span class="p">))</span>
+        <span class="k">except</span> <span class="n">urllib</span><span class="o">.</span><span class="n">error</span><span class="o">.</span><span class="n">URLError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"cannot reach the eyes server at </span><span class="si">{}</span><span class="s2"> (</span><span class="si">{}</span><span class="s2">); is eyes_server.py "</span>
+                               <span class="s2">"running on the robot?"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_base_url</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">reason</span><span class="p">))</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_cleanup</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">pass</span></div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniEyes">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_eyes.ReachyMiniEyes">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniEyes</span><span class="p">(</span><span class="n">SICConnector</span><span class="p">):</span>
+    <span class="n">component_class</span> <span class="o">=</span> <span class="n">ReachyMiniEyesActuator</span>
+    <span class="n">component_group</span> <span class="o">=</span> <span class="s2">"ReachyMini"</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">SICComponentManager</span><span class="p">([</span><span class="n">ReachyMiniEyesActuator</span><span class="p">],</span> <span class="n">component_group</span><span class="o">=</span><span class="s2">"ReachyMini"</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

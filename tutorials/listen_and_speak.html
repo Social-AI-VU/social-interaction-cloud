@@ -1,0 +1,425 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4: Listen and Speak &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../_static/sic_mini_logo.svg"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="5: Talk with a Language Model" href="language_model.html" />
+    <link rel="prev" title="3: Using a Service" href="2_service.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../tutorials.html">Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-1-installation">Tutorial 1: Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-2-your-first-own-application">Tutorial 2: Your First Own Application</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-3-using-a-service">Tutorial 3: Using a Service</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../tutorials.html#tutorial-4-listen-and-speak">Tutorial 4: Listen and Speak</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">4: Listen and Speak</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#step-1-install-the-packages">Step 1: install the packages</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-2-download-the-model">Step 2: download the model</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-3-listen">Step 3: listen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#how-it-works">How it works</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-4-get-a-key-for-google">Step 4: get a key for Google</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-5-speak">Step 5: speak</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#extra-stream-and-stop-audio">Extra: stream and stop audio</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#save-your-work-on-github">Save your work on GitHub</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#try-it-yourself">Try it yourself</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#if-it-does-not-work">If it does not work</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-to-do-next">What to do next</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-5-talk-with-a-language-model">Tutorial 5: Talk with a Language Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-6-your-application-on-a-nao">Tutorial 6: Your Application on a NAO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-7-motion-of-the-nao">Tutorial 7: Motion of the NAO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-8-your-application-on-a-reachy-mini">Tutorial 8: Your Application on a Reachy Mini</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-9-a-structured-conversation-with-nardial">Tutorial 9: A Structured Conversation with Nardial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#extra-dialogflow">Extra: Dialogflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#further-reading">Further reading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../tutorials.html">Tutorials</a></li>
+      <li class="breadcrumb-item active">4: Listen and Speak</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorials/listen_and_speak.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="listen-and-speak">
+<h1>4: Listen and Speak<a class="headerlink" href="#listen-and-speak" title="Link to this heading"></a></h1>
+<p>In this tutorial you make an application that listens to you and says back what it heard. This is the first half of a
+conversation with a computer or robot.</p>
+<ul class="simple">
+<li><p><strong>Listening</strong> uses Whisper, a model that turns speech into text on your own computer. It needs no key, and your voice stays
+on your computer.</p></li>
+<li><p><strong>Speaking</strong> uses Google, which turns text into speech. It needs a key. You can stop after the listening part if you do
+not have one.</p></li>
+</ul>
+<p>You need the project from <a class="reference internal" href="1_installation.html"><span class="doc">1: Installation</span></a>, a microphone and speakers. It helps to do <a class="reference internal" href="first_application.html"><span class="doc">2: Your First Own Application</span></a> and
+<a class="reference internal" href="2_service.html"><span class="doc">3: Using a Service</span></a> first.</p>
+<section id="step-1-install-the-packages">
+<h2>Step 1: install the packages<a class="headerlink" href="#step-1-install-the-packages" title="Link to this heading"></a></h2>
+<p>Open <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> in your project. Replace the line of <code class="docutils literal notranslate"><span class="pre">social-interaction-cloud</span></code> by the line for your system:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p><strong>System</strong></p></th>
+<th class="head"><p><strong>Line in requirements.txt</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Windows, Ubuntu and Debian</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">social-interaction-cloud[local-whisper-stt,google-tts]&gt;=2.6.1</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>macOS with an Apple chip</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">social-interaction-cloud[local-whisper-stt-mac,google-tts]&gt;=2.6.1</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Then activate the environment of your project, and install the packages:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+</pre></div>
+</div>
+</section>
+<section id="step-2-download-the-model">
+<h2>Step 2: download the model<a class="headerlink" href="#step-2-download-the-model" title="Link to this heading"></a></h2>
+<p>You only do this once. On Windows, Ubuntu and Debian, this downloads about 150 MB:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from faster_whisper import WhisperModel; WhisperModel('base')"</span>
+</pre></div>
+</div>
+<p>On macOS, SIC uses a larger model. This downloads about 1.6 GB:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from huggingface_hub import snapshot_download; snapshot_download('mlx-community/whisper-large-v3-turbo')"</span>
+</pre></div>
+</div>
+</section>
+<section id="step-3-listen">
+<h2>Step 3: listen<a class="headerlink" href="#step-3-listen" title="Link to this heading"></a></h2>
+<p>Make a new file <code class="docutils literal notranslate"><span class="pre">talk.py</span></code> next to <code class="docutils literal notranslate"><span class="pre">app.py</span></code>, with this code:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">sic_logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.sic_application</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICApplication</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.desktop</span><span class="w"> </span><span class="kn">import</span> <span class="n">Desktop</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.services.local_whisper_stt.local_whisper</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">GetTranscript</span><span class="p">,</span>
+    <span class="n">LocalWhisper</span><span class="p">,</span>
+    <span class="n">LocalWhisperConf</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TalkApp</span><span class="p">(</span><span class="n">SICApplication</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Listens to you, and repeats what you said."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_log_level</span><span class="p">(</span><span class="n">sic_logging</span><span class="o">.</span><span class="n">WARNING</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">load_env</span><span class="p">(</span><span class="s2">"conf/.env"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setup</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">setup</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Choose the devices and services."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">desktop</span> <span class="o">=</span> <span class="n">Desktop</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">whisper</span> <span class="o">=</span> <span class="n">LocalWhisper</span><span class="p">(</span>
+            <span class="n">input_source</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">desktop</span><span class="o">.</span><span class="n">mic</span><span class="p">,</span>
+            <span class="n">conf</span><span class="o">=</span><span class="n">LocalWhisperConf</span><span class="p">(</span><span class="n">language</span><span class="o">=</span><span class="s2">"en"</span><span class="p">,</span> <span class="n">model_size</span><span class="o">=</span><span class="s2">"base"</span><span class="p">),</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">listen</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Wait for one sentence, and return it as text."""</span>
+        <span class="n">reply</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">whisper</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">GetTranscript</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">phrase_time_limit</span><span class="o">=</span><span class="mi">15</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">reply</span><span class="o">.</span><span class="n">transcript</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">while</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">shutdown_event</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">"Say something, or say stop."</span><span class="p">)</span>
+                <span class="n">text</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">listen</span><span class="p">()</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">text</span><span class="p">:</span>
+                    <span class="k">continue</span>  <span class="c1"># nobody said anything</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">"You said:"</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+                <span class="k">if</span> <span class="s2">"stop"</span> <span class="ow">in</span> <span class="n">text</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span>
+                    <span class="k">break</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"The application stopped because of an error: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">error</span><span class="p">))</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">shutdown</span><span class="p">()</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">TalkApp</span><span class="p">()</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Now you need three terminals in the folder of your project. Activate the environment in the last two:</p>
+<ol class="arabic simple">
+<li><p>Start Redis, as in <a class="reference internal" href="1_installation.html"><span class="doc">1: Installation</span></a>. Skip this if it still runs.</p></li>
+<li><p>Start the service with <code class="docutils literal notranslate"><span class="pre">run-local-whisper</span></code>.</p></li>
+<li><p>Start your application with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">talk.py</span></code>.</p></li>
+</ol>
+<p><strong>What you should see:</strong> after a few seconds, the application prints <code class="docutils literal notranslate"><span class="pre">Say</span> <span class="pre">something,</span> <span class="pre">or</span> <span class="pre">say</span> <span class="pre">stop.</span></code> Say a sentence. When you
+are silent for a moment, your sentence appears after <code class="docutils literal notranslate"><span class="pre">You</span> <span class="pre">said:</span></code>. Say “stop” to end the application.</p>
+</section>
+<section id="how-it-works">
+<h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
+<p>In <a class="reference internal" href="first_application.html"><span class="doc">2: Your First Own Application</span></a>, SIC called your function for every image. That is a <em>callback</em>. Here your application asks a
+question and waits for the answer. That is a <em>request</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">reply</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">whisper</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">GetTranscript</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">phrase_time_limit</span><span class="o">=</span><span class="mi">15</span><span class="p">))</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>The microphone sends its sound to the service all the time, because it is the <code class="docutils literal notranslate"><span class="pre">input_source</span></code>.</p></li>
+<li><p>The request tells the service to listen for one sentence. The service only sends your text back.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">timeout</span></code> is how many seconds it waits for you to start. If you say nothing, the text is empty.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">phrase_time_limit</span></code> is how many seconds one sentence can take.</p></li>
+</ul>
+</section>
+<section id="step-4-get-a-key-for-google">
+<h2>Step 4: get a key for Google<a class="headerlink" href="#step-4-get-a-key-for-google" title="Link to this heading"></a></h2>
+<p>Follow <a class="reference internal" href="../external_apis/google_cloud.html"><span class="doc">Google Cloud Platform</span></a>. For this tutorial you only need the <strong>Cloud Text-to-Speech API</strong>. Google can ask
+for a credit card, also when your use is free.</p>
+<p>Save the key file as <code class="docutils literal notranslate"><span class="pre">conf/google/google-key.json</span></code> in your project.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Everyone who has this file can use Google at your cost. Never share it. Git ignores the files in <code class="docutils literal notranslate"><span class="pre">conf/google</span></code>, so it
+does not go to GitHub.</p>
+</div>
+</section>
+<section id="step-5-speak">
+<h2>Step 5: speak<a class="headerlink" href="#step-5-speak" title="Link to this heading"></a></h2>
+<p>Change <code class="docutils literal notranslate"><span class="pre">talk.py</span></code> in four places. First, add these lines at the top of the file:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">AudioRequest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_desktop.desktop_speakers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpeakersConf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.services.google_tts.google_tts</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">GetSpeechRequest</span><span class="p">,</span>
+    <span class="n">Text2Speech</span><span class="p">,</span>
+    <span class="n">Text2SpeechConf</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>Second, replace <code class="docutils literal notranslate"><span class="pre">self.desktop</span> <span class="pre">=</span> <span class="pre">Desktop()</span></code> in <code class="docutils literal notranslate"><span class="pre">setup()</span></code> by these lines:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># The voices of Google that we use have 24000 sound samples per second</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">desktop</span> <span class="o">=</span> <span class="n">Desktop</span><span class="p">(</span><span class="n">speakers_conf</span><span class="o">=</span><span class="n">SpeakersConf</span><span class="p">(</span><span class="n">sample_rate</span><span class="o">=</span><span class="mi">24000</span><span class="p">))</span>
+<span class="n">key_file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"conf"</span> <span class="o">/</span> <span class="s2">"google"</span> <span class="o">/</span> <span class="s2">"google-key.json"</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">voice</span> <span class="o">=</span> <span class="n">Text2Speech</span><span class="p">(</span>
+    <span class="n">conf</span><span class="o">=</span><span class="n">Text2SpeechConf</span><span class="p">(</span>
+        <span class="n">keyfile_json</span><span class="o">=</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">key_file</span><span class="o">.</span><span class="n">read_text</span><span class="p">()),</span>
+        <span class="n">voice_name</span><span class="o">=</span><span class="s2">"en-US-Standard-C"</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>Third, add a function above <code class="docutils literal notranslate"><span class="pre">run()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">say</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Say a text, and wait until it is finished."""</span>
+    <span class="n">speech</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">voice</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">GetSpeechRequest</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">desktop</span><span class="o">.</span><span class="n">speakers</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">AudioRequest</span><span class="p">(</span><span class="n">speech</span><span class="o">.</span><span class="n">waveform</span><span class="p">,</span> <span class="n">speech</span><span class="o">.</span><span class="n">sample_rate</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Last, use it in <code class="docutils literal notranslate"><span class="pre">run()</span></code>, below <code class="docutils literal notranslate"><span class="pre">print(&quot;You</span> <span class="pre">said:&quot;,</span> <span class="pre">text)</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">say</span><span class="p">(</span><span class="s2">"You said: "</span> <span class="o">+</span> <span class="n">text</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Open one more terminal, activate the environment, and start the service with <code class="docutils literal notranslate"><span class="pre">run-google-tts</span></code>. Then start
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">talk.py</span></code> again.</p>
+<p><strong>What you should hear:</strong> your computer says what you said. The application waits until the computer is silent before it
+listens again, so it does not hear itself.</p>
+</section>
+<section id="extra-stream-and-stop-audio">
+<h2>Extra: stream and stop audio<a class="headerlink" href="#extra-stream-and-stop-audio" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">say()</span></code> waits until all speech is ready, and you cannot interrupt it. Some services send speech in small parts. The
+speakers of the computer, the Reachy Mini and the NAO can play the first part while the rest is still on its way:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">AudioChunkMessage</span><span class="p">,</span> <span class="n">StopAudioMessage</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">on_playback</span><span class="p">(</span><span class="n">message</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">stream_id</span><span class="p">,</span> <span class="n">message</span><span class="o">.</span><span class="n">state</span><span class="p">,</span> <span class="n">message</span><span class="o">.</span><span class="n">seconds</span><span class="p">)</span>
+
+<span class="bp">self</span><span class="o">.</span><span class="n">desktop</span><span class="o">.</span><span class="n">speakers</span><span class="o">.</span><span class="n">register_callback</span><span class="p">(</span><span class="n">on_playback</span><span class="p">)</span>
+
+<span class="n">stream_id</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">())</span>  <span class="c1"># a new ID for every stream</span>
+<span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">chunks</span><span class="p">:</span>  <span class="c1"># 16-bit mono audio</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">desktop</span><span class="o">.</span><span class="n">speakers</span><span class="o">.</span><span class="n">send_message</span><span class="p">(</span><span class="n">AudioChunkMessage</span><span class="p">(</span><span class="n">chunk</span><span class="p">,</span> <span class="mi">24000</span><span class="p">,</span> <span class="n">stream_id</span><span class="p">))</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">desktop</span><span class="o">.</span><span class="n">speakers</span><span class="o">.</span><span class="n">send_message</span><span class="p">(</span><span class="n">AudioChunkMessage</span><span class="p">(</span><span class="sa">b</span><span class="s2">""</span><span class="p">,</span> <span class="mi">24000</span><span class="p">,</span> <span class="n">stream_id</span><span class="p">,</span> <span class="n">is_last</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">send_message</span></code> does not wait. SIC calls <code class="docutils literal notranslate"><span class="pre">on_playback</span></code> when the stream is <code class="docutils literal notranslate"><span class="pre">started</span></code>, and when it is <code class="docutils literal notranslate"><span class="pre">finished</span></code> or
+<code class="docutils literal notranslate"><span class="pre">stopped</span></code>.</p></li>
+<li><p>Always send a last chunk with <code class="docutils literal notranslate"><span class="pre">is_last=True</span></code>. Without it, the speakers wait 10 seconds for more audio before they play
+something else.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">StopAudioMessage(stream_id)</span></code> stops one stream. <code class="docutils literal notranslate"><span class="pre">StopAudioMessage()</span></code> stops all audio, also the audio of an
+<code class="docutils literal notranslate"><span class="pre">AudioRequest</span></code>. That request then returns early.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Only these speakers can do this now. The computer needs SIC 2.7.0 or newer, and the Reachy Mini needs SIC 2.7.2 or
+newer. The NAO needs SIC 2.7.3 or newer, on the computer and on the robot.</p>
+<ul class="simple">
+<li><p>On a wireless Reachy Mini, the sound starts and stops later than <code class="docutils literal notranslate"><span class="pre">on_playback</span></code> says. In our test, this was about
+0.6 seconds after the application asked for it.</p></li>
+<li><p>On a NAO with NAOqi 2.8, you hear the sound 0.11 to 0.14 seconds after the application sends the first chunk. After a
+stop, it is silent within 0.14 seconds.</p></li>
+<li><p>Pepper uses the same code, but nobody has tested this on a Pepper. If it does not work on a robot, the log says so,
+and the stream is <code class="docutils literal notranslate"><span class="pre">stopped</span></code> at once. An <code class="docutils literal notranslate"><span class="pre">AudioRequest</span></code> still works.</p></li>
+<li><p>On NAO and Pepper, <code class="docutils literal notranslate"><span class="pre">AudioRequest(...,</span> <span class="pre">is_stream=True)</span></code> is an older way to send stereo audio. If you send it in
+small parts, it starts after about a second. <code class="docutils literal notranslate"><span class="pre">StopAudioMessage()</span></code> needs about 0.8 seconds to stop it.</p></li>
+</ul>
+</div>
+</section>
+<section id="save-your-work-on-github">
+<h2>Save your work on GitHub<a class="headerlink" href="#save-your-work-on-github" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>add<span class="w"> </span>talk.py<span class="w"> </span>requirements.txt
+git<span class="w"> </span>status
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Listen and speak"</span>
+git<span class="w"> </span>push
+</pre></div>
+</div>
+<p>Look at the output of <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">status</span></code> before you go on. <code class="docutils literal notranslate"><span class="pre">google-key.json</span></code> must not be in the list.</p>
+</section>
+<section id="try-it-yourself">
+<h2>Try it yourself<a class="headerlink" href="#try-it-yourself" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Let the computer give its own answer when it hears “hello” or “goodbye”.</p></li>
+<li><p>Speak another language. Change <code class="docutils literal notranslate"><span class="pre">language</span></code> in <code class="docutils literal notranslate"><span class="pre">LocalWhisperConf</span></code>, for example to <code class="docutils literal notranslate"><span class="pre">&quot;nl&quot;</span></code>. Then choose a
+<code class="docutils literal notranslate"><span class="pre">language_code</span></code> and <code class="docutils literal notranslate"><span class="pre">voice_name</span></code> for <code class="docutils literal notranslate"><span class="pre">Text2SpeechConf</span></code> from the
+<a class="reference external" href="https://cloud.google.com/text-to-speech/docs/voices">voices of Google</a>.</p></li>
+<li><p>On Windows, Ubuntu and Debian, try <code class="docutils literal notranslate"><span class="pre">model_size=&quot;small&quot;</span></code>. It understands you better, but it is slower.</p></li>
+</ul>
+</section>
+<section id="if-it-does-not-work">
+<h2>If it does not work<a class="headerlink" href="#if-it-does-not-work" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Nothing happens, and after about two minutes you see <code class="docutils literal notranslate"><span class="pre">Could</span> <span class="pre">not</span> <span class="pre">connect</span> <span class="pre">to</span> <span class="pre">LocalWhisperComponent</span></code>: the service does not
+run, or it still downloads the model. Start <code class="docutils literal notranslate"><span class="pre">run-local-whisper</span></code> in its own terminal, and check step 2.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Could</span> <span class="pre">not</span> <span class="pre">connect</span> <span class="pre">to</span> <span class="pre">Text2SpeechService</span></code>: start <code class="docutils literal notranslate"><span class="pre">run-google-tts</span></code> in its own terminal.</p></li>
+<li><p>It never hears you: check in your system settings which microphone your computer uses. On macOS, allow the terminal to use
+the microphone.</p></li>
+<li><p>It misses a very short word, such as “up”: say it louder, or come closer to the microphone. Sounds shorter than 0.2
+seconds are ignored, to skip clicks.</p></li>
+<li><p>It hears other words than you said: come closer to the microphone, and try a larger model.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">such</span> <span class="pre">file</span> <span class="pre">or</span> <span class="pre">directory</span></code> with <code class="docutils literal notranslate"><span class="pre">google-key.json</span></code>: check the name and the folder of the key file.</p></li>
+<li><p>An error of Google with <code class="docutils literal notranslate"><span class="pre">403</span></code>: enable the Cloud Text-to-Speech API in your Google project, and wait a few minutes.</p></li>
+<li><p>You see text but hear nothing: check the volume, and which speakers your computer uses.</p></li>
+<li><p>For errors about Redis, see the end of <a class="reference internal" href="1_installation.html"><span class="doc">1: Installation</span></a>.</p></li>
+</ul>
+</section>
+<section id="what-to-do-next">
+<h2>What to do next<a class="headerlink" href="#what-to-do-next" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Continue with <a class="reference internal" href="language_model.html"><span class="doc">5: Talk with a Language Model</span></a>, and let a language model answer you.</p></li>
+<li><p><a class="reference internal" href="3_api_key.html"><span class="doc">Extra: Using the Dialogflow Service</span></a> shows Dialogflow, another way to understand what people mean.</p></li>
+<li><p><a class="reference internal" href="../api/how_to_use_a_service.html"><span class="doc">How to use a service</span></a> lists the other services for listening and speaking.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="2_service.html" class="btn btn-neutral float-left" title="3: Using a Service" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="language_model.html" class="btn btn-neutral float-right" title="5: Talk with a Language Model" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

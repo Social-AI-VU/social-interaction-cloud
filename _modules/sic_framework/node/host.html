@@ -1,0 +1,576 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.node.host &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.node.host</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.node.host</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">The host of the local node, started with 'run-local-node'.</span>
+
+<span class="sd">One process serves the services in node.yaml to every user of a shared machine. It runs one component manager per</span>
+<span class="sd">component group, so applications connect to it with the normal connectors, with ip= set to the SIC_IP of the node.</span>
+
+<span class="sd">A watchdog checks the managers as long as the node runs. It replaces a manager that stops answering, and writes a</span>
+<span class="sd">health file for the health check of Docker. The node can only be stopped on the machine itself, never over Redis.</span>
+
+<span class="sd">Exit codes:</span>
+
+<span class="sd">- 0: stopped on request</span>
+<span class="sd">- 1: a problem that the node could not repair. Docker can start it again.</span>
+<span class="sd">- 2: an invalid configuration or a missing SIC_IP. Starting it again does not help.</span>
+
+<span class="sd">With --healthcheck, 0 means healthy and 1 means not healthy.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">signal</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">PackageNotFoundError</span><span class="p">,</span> <span class="n">version</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.commands</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_env_file_hint</span><span class="p">,</span> <span class="n">read_arguments</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.component_manager_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICComponentManager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICPingRequest</span><span class="p">,</span> <span class="n">SICPongMessage</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.sic_redis</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICRedisConnection</span><span class="p">,</span> <span class="n">SICRedisConnectionError</span><span class="p">,</span> <span class="n">get_redis_db_ip_password</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_component_manager_channel</span><span class="p">,</span> <span class="n">is_sic_instance</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.node.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigurationError</span><span class="p">,</span> <span class="n">read_config</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.node.health</span><span class="w"> </span><span class="kn">import</span> <span class="n">HEALTH_FILE</span><span class="p">,</span> <span class="n">is_healthy</span><span class="p">,</span> <span class="n">remove_health_file</span><span class="p">,</span> <span class="n">write_health_file</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.node.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_groups</span>
+
+<span class="n">STOPPED</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">FAILED</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="n">INVALID_CONFIGURATION</span> <span class="o">=</span> <span class="mi">2</span>
+
+
+<div class="viewcode-block" id="NodeError">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.NodeError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NodeError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A problem that the node cannot repair."""</span></div>
+
+
+
+<div class="viewcode-block" id="SICNodeHost">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SICNodeHost</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Runs the component managers of the local node, and keeps them running.</span>
+
+<span class="sd">    :param config_path: The path of node.yaml</span>
+<span class="sd">    :type config_path: str</span>
+<span class="sd">    :param health_file: The path of the health file</span>
+<span class="sd">    :type health_file: str</span>
+<span class="sd">    :param manager_class: The class of the component managers</span>
+<span class="sd">    :type manager_class: type[SICComponentManager]</span>
+<span class="sd">    :param clock: Function that returns a time in seconds that never goes back</span>
+<span class="sd">    :type clock: function</span>
+<span class="sd">    :param check_interval: Seconds between two rounds of the watchdog</span>
+<span class="sd">    :type check_interval: float</span>
+<span class="sd">    :param ping_timeout: Seconds to wait for the answer of a manager</span>
+<span class="sd">    :type ping_timeout: float</span>
+<span class="sd">    :param unhealthy_after: Seconds without an answer after which a manager is replaced. A manager answers nothing</span>
+<span class="sd">                            while it starts a component, so this must be longer than a slow start (30 seconds).</span>
+<span class="sd">    :type unhealthy_after: float</span>
+<span class="sd">    :param stop_timeout: Seconds that a manager gets to stop</span>
+<span class="sd">    :type stop_timeout: float</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="SICNodeHost.__init__">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">config_path</span><span class="p">,</span>
+        <span class="n">health_file</span><span class="o">=</span><span class="n">HEALTH_FILE</span><span class="p">,</span>
+        <span class="n">manager_class</span><span class="o">=</span><span class="n">SICComponentManager</span><span class="p">,</span>
+        <span class="n">clock</span><span class="o">=</span><span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">,</span>
+        <span class="n">check_interval</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+        <span class="n">ping_timeout</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+        <span class="n">unhealthy_after</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span>
+        <span class="n">stop_timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">config_path</span> <span class="o">=</span> <span class="n">config_path</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">health_file</span> <span class="o">=</span> <span class="n">health_file</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">manager_class</span> <span class="o">=</span> <span class="n">manager_class</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">clock</span> <span class="o">=</span> <span class="n">clock</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">check_interval</span> <span class="o">=</span> <span class="n">check_interval</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ping_timeout</span> <span class="o">=</span> <span class="n">ping_timeout</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">unhealthy_after</span> <span class="o">=</span> <span class="n">unhealthy_after</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stop_timeout</span> <span class="o">=</span> <span class="n">stop_timeout</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">log_handler</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">StreamHandler</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">log_handler</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">log_handler</span><span class="o">.</span><span class="n">setFormatter</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">Formatter</span><span class="p">(</span><span class="s2">"</span><span class="si">%(asctime)s</span><span class="s2"> </span><span class="si">%(levelname)s</span><span class="s2"> </span><span class="si">%(message)s</span><span class="s2">"</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">Logger</span><span class="p">(</span><span class="s2">"SICNodeHost"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">addHandler</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">log_handler</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">redis</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sic_ip</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">groups</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># component group -&gt; component classes</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">managers</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># component group -&gt; component manager</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">last_answer</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># component group -&gt; time of its last answer</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">last_redis_answer</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="c1"># A plain attribute and not a threading.Event, because a signal handler sets it. Event.set() can wait forever</span>
+        <span class="c1"># in a signal handler that interrupts Event.wait() in the same thread.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stop_requested</span> <span class="o">=</span> <span class="kc">False</span></div>
+
+
+<div class="viewcode-block" id="SICNodeHost.run">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost.run">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Run the node until stop() is called or a problem cannot be repaired.</span>
+
+<span class="sd">        :return: The exit code for the process</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        """</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_start</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_watch</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Stopping the node on request"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">STOPPED</span>
+        <span class="k">except</span> <span class="n">ConfigurationError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">INVALID_CONFIGURATION</span>
+        <span class="k">except</span> <span class="n">NodeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Stopping the node: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">FAILED</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s2">"Stopping the node after an unexpected error"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">FAILED</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_shut_down</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="SICNodeHost.stop">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost.stop">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Ask the node to stop. Returns immediately, and run() returns when everything has stopped."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stop_requested</span> <span class="o">=</span> <span class="kc">True</span></div>
+
+
+    <span class="c1"># ------------ Start ------------</span>
+
+<div class="viewcode-block" id="SICNodeHost._start">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost._start">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_start</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Start everything, in an order that finds the simplest mistakes first."""</span>
+        <span class="n">services</span> <span class="o">=</span> <span class="n">read_config</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">config_path</span><span class="p">)[</span><span class="s2">"services"</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Read </span><span class="si">%s</span><span class="s2">, services: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">config_path</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">services</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sic_ip</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_sic_ip</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"SIC_IP is </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sic_ip</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_connect_to_redis</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Loading the services"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">groups</span> <span class="o">=</span> <span class="n">load_groups</span><span class="p">(</span><span class="n">services</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_preload</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">groups</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_start_manager</span><span class="p">(</span><span class="n">group</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_log_summary</span><span class="p">(</span><span class="n">services</span><span class="p">)</span>
+        <span class="n">write_health_file</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">health_file</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SICNodeHost._read_sic_ip">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost._read_sic_ip">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_read_sic_ip</span><span class="p">():</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Get the name under which applications find this node.</span>
+
+<span class="sd">        It is only a label. The names of the Redis channels are made with it, and SIC never opens a connection to it.</span>
+<span class="sd">        """</span>
+        <span class="n">sic_ip</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"SIC_IP"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">sic_ip</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="n">ConfigurationError</span><span class="p">(</span><span class="s2">"SIC_IP is not set. Set it to the name that applications use in ip=..."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">sic_ip</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"localhost"</span><span class="p">,</span> <span class="s2">"127.0.0.1"</span><span class="p">):</span>
+            <span class="c1"># A connector replaces these by the address of the machine of the user</span>
+            <span class="k">raise</span> <span class="n">ConfigurationError</span><span class="p">(</span><span class="s2">"SIC_IP is </span><span class="si">{}</span><span class="s2">, so applications could never reach this node"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">sic_ip</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">sic_ip</span></div>
+
+
+<div class="viewcode-block" id="SICNodeHost._connect_to_redis">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost._connect_to_redis">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_connect_to_redis</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Open the connection of the host itself. Every manager opens its own."""</span>
+        <span class="n">address</span> <span class="o">=</span> <span class="s2">"</span><span class="si">{}</span><span class="s2">:</span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">get_redis_db_ip_password</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"DB_PORT"</span><span class="p">,</span> <span class="s2">"6379"</span><span class="p">))</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">redis</span> <span class="o">=</span> <span class="n">SICRedisConnection</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">redis</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="k">except</span> <span class="n">SICRedisConnectionError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">NodeError</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">filter</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">),</span> <span class="n">get_env_file_hint</span><span class="p">()])))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">NodeError</span><span class="p">(</span><span class="s2">"cannot connect to Redis at </span><span class="si">{}</span><span class="s2"> (</span><span class="si">{}</span><span class="s2">)"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">address</span><span class="p">,</span> <span class="n">e</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">redis</span><span class="o">.</span><span class="n">parent_logger</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">logger</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">last_redis_answer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">clock</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Connected to Redis at </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">address</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SICNodeHost._preload">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost._preload">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_preload</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Let every service that has a preload() do its slow work now, and not when the first user connects."""</span>
+        <span class="k">for</span> <span class="n">classes</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">groups</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="k">for</span> <span class="n">component_class</span> <span class="ow">in</span> <span class="n">classes</span><span class="p">:</span>
+                <span class="n">preload</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">component_class</span><span class="p">,</span> <span class="s2">"preload"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">preload</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Preloading </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">component_class</span><span class="o">.</span><span class="n">get_component_name</span><span class="p">())</span>
+                    <span class="n">preload</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="SICNodeHost._start_manager">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost._start_manager">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_start_manager</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">group</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Create the component manager of a group."""</span>
+        <span class="n">manager</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">manager_class</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">groups</span><span class="p">[</span><span class="n">group</span><span class="p">],</span> <span class="n">component_group</span><span class="o">=</span><span class="n">group</span><span class="p">,</span> <span class="n">auto_serve</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">hosted</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)</span>
+        <span class="c1"># A manager only logs to Redis. Add this, so that its lines are in the log of Docker too.</span>
+        <span class="n">manager</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">addHandler</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">log_handler</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">managers</span><span class="p">[</span><span class="n">group</span><span class="p">]</span> <span class="o">=</span> <span class="n">manager</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">last_answer</span><span class="p">[</span><span class="n">group</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">clock</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="SICNodeHost._log_summary">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost._log_summary">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_log_summary</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">services</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Log what this node serves, and where."""</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">sic_version</span> <span class="o">=</span> <span class="n">version</span><span class="p">(</span><span class="s2">"social-interaction-cloud"</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">PackageNotFoundError</span><span class="p">:</span>
+            <span class="n">sic_version</span> <span class="o">=</span> <span class="s2">"unknown version"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"The node is ready. SIC </span><span class="si">%s</span><span class="s2">, SIC_IP </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">sic_version</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sic_ip</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">group</span><span class="p">,</span> <span class="n">classes</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">groups</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">names</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">component_class</span><span class="o">.</span><span class="n">get_component_name</span><span class="p">()</span> <span class="k">for</span> <span class="n">component_class</span> <span class="ow">in</span> <span class="n">classes</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Group </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2"> on channel </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">group</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_channel</span><span class="p">(</span><span class="n">group</span><span class="p">))</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_channel</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">group</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">create_component_manager_channel</span><span class="p">(</span><span class="n">group</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sic_ip</span><span class="p">)</span>
+
+    <span class="c1"># ------------ Watchdog ------------</span>
+
+<div class="viewcode-block" id="SICNodeHost._watch">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost._watch">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_watch</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Check the managers until the node has to stop."""</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_wait_for_next_round</span><span class="p">()</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">stop_requested</span><span class="p">:</span>
+                <span class="k">return</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="SICNodeHost._wait_for_next_round">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost._wait_for_next_round">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_wait_for_next_round</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Wait in short steps, so that a stop request does not have to wait for the next round."""</span>
+        <span class="n">next_round</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">clock</span><span class="p">()</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_interval</span>
+        <span class="k">while</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">stop_requested</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">clock</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">next_round</span><span class="p">:</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SICNodeHost._check">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost._check">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Do one round of the watchdog.</span>
+
+<span class="sd">        :raises NodeError: If the node cannot repair a problem</span>
+<span class="sd">        """</span>
+        <span class="c1"># Without Redis no manager can answer, so replacing them would not help</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_redis</span><span class="p">():</span>
+            <span class="k">return</span>
+
+        <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">managers</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ping</span><span class="p">(</span><span class="n">group</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">last_answer</span><span class="p">[</span><span class="n">group</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">clock</span><span class="p">()</span>
+
+        <span class="n">unhealthy_groups</span> <span class="o">=</span> <span class="p">[</span><span class="n">group</span> <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">managers</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_overdue</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">last_answer</span><span class="p">[</span><span class="n">group</span><span class="p">])]</span>
+        <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">unhealthy_groups</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_replace_manager</span><span class="p">(</span><span class="n">group</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">unhealthy_groups</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_report_healthy</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="SICNodeHost._report_healthy">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost._report_healthy">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_report_healthy</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Write the health file. If that fails once, for example because it is being read, the next round follows."""</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">write_health_file</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">health_file</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Cannot write the health file (</span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_is_overdue</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">last_answer</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">clock</span><span class="p">()</span> <span class="o">-</span> <span class="n">last_answer</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">unhealthy_after</span>
+
+<div class="viewcode-block" id="SICNodeHost._check_redis">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost._check_redis">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check_redis</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        :return: True if Redis answers</span>
+<span class="sd">        :rtype: bool</span>
+<span class="sd">        :raises NodeError: If Redis has not answered for too long</span>
+<span class="sd">        """</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">redis</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_overdue</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">last_redis_answer</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">NodeError</span><span class="p">(</span><span class="s2">"Redis has not answered for </span><span class="si">{}</span><span class="s2"> seconds"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">unhealthy_after</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Redis does not answer (</span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">last_redis_answer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">clock</span><span class="p">()</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+
+<div class="viewcode-block" id="SICNodeHost._ping">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost._ping">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_ping</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">group</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        :return: True if the manager of the group answers</span>
+<span class="sd">        :rtype: bool</span>
+<span class="sd">        """</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">reply</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">redis</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_get_channel</span><span class="p">(</span><span class="n">group</span><span class="p">),</span> <span class="n">SICPingRequest</span><span class="p">(),</span> <span class="n">timeout</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ping_timeout</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">"No answer from the manager of group </span><span class="si">%s</span><span class="s2">. It may be busy starting a component. (</span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span> <span class="n">group</span><span class="p">,</span> <span class="n">e</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">return</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">reply</span><span class="p">,</span> <span class="n">SICPongMessage</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SICNodeHost._replace_manager">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost._replace_manager">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_replace_manager</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">group</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Stop a manager that does not answer anymore, and create a new one."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+            <span class="s2">"Replacing the manager of group </span><span class="si">%s</span><span class="s2">, because it has not answered for </span><span class="si">%s</span><span class="s2"> seconds. "</span>
+            <span class="s2">"Its open components are lost, so applications that use them must connect again."</span><span class="p">,</span>
+            <span class="n">group</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">unhealthy_after</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stop_manager</span><span class="p">(</span><span class="n">group</span><span class="p">):</span>
+            <span class="c1"># The old manager could start answering again, next to the new one</span>
+            <span class="k">raise</span> <span class="n">NodeError</span><span class="p">(</span><span class="s2">"the old manager of group </span><span class="si">{}</span><span class="s2"> did not stop"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">group</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_start_manager</span><span class="p">(</span><span class="n">group</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"The manager of group </span><span class="si">%s</span><span class="s2"> is replaced"</span><span class="p">,</span> <span class="n">group</span><span class="p">)</span></div>
+
+
+    <span class="c1"># ------------ Stop ------------</span>
+
+<div class="viewcode-block" id="SICNodeHost._stop_manager">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost._stop_manager">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_stop_manager</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">group</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Stop the manager of a group. A component that hangs can keep a manager from stopping, so do not wait forever.</span>
+
+<span class="sd">        :return: True if the manager stopped in time</span>
+<span class="sd">        :rtype: bool</span>
+<span class="sd">        """</span>
+        <span class="n">manager</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">managers</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">group</span><span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">():</span>
+            <span class="n">manager</span><span class="o">.</span><span class="n">stop_component_manager</span><span class="p">()</span>
+            <span class="c1"># The manager does not report an error while stopping. Make sure that it does not listen anymore.</span>
+            <span class="n">manager</span><span class="o">.</span><span class="n">redis</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+        <span class="n">thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">stop</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"stop </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">group</span><span class="p">),</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+        <span class="n">thread</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stop_timeout</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">thread</span><span class="o">.</span><span class="n">is_alive</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"The manager of group </span><span class="si">%s</span><span class="s2"> did not stop in </span><span class="si">%s</span><span class="s2"> seconds"</span><span class="p">,</span> <span class="n">group</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">stop_timeout</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+
+<div class="viewcode-block" id="SICNodeHost._shut_down">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.SICNodeHost._shut_down">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_shut_down</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Stop all managers and close the connection of the host."""</span>
+        <span class="c1"># First, because from now on the node does not serve anyone</span>
+        <span class="n">remove_health_file</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">health_file</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">managers</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stop_manager</span><span class="p">(</span><span class="n">group</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">redis</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">redis</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"The node has stopped"</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="install_signal_handlers">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.install_signal_handlers">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">install_signal_handlers</span><span class="p">(</span><span class="n">host</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Stop the node on SIGTERM (docker stop) and SIGINT (Ctrl+C). A second signal ends the process at once.</span>
+
+<span class="sd">    :param host: The host to stop</span>
+<span class="sd">    :type host: SICNodeHost</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_signal</span><span class="p">(</span><span class="n">signum</span><span class="p">,</span> <span class="n">frame</span><span class="p">):</span>
+        <span class="c1"># Do not log here, because the signal can interrupt a log line that is being written</span>
+        <span class="k">if</span> <span class="n">host</span><span class="o">.</span><span class="n">stop_requested</span><span class="p">:</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">_exit</span><span class="p">(</span><span class="n">FAILED</span><span class="p">)</span>
+        <span class="n">host</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+
+    <span class="n">signal</span><span class="o">.</span><span class="n">signal</span><span class="p">(</span><span class="n">signal</span><span class="o">.</span><span class="n">SIGTERM</span><span class="p">,</span> <span class="n">handle_signal</span><span class="p">)</span>
+    <span class="n">signal</span><span class="o">.</span><span class="n">signal</span><span class="p">(</span><span class="n">signal</span><span class="o">.</span><span class="n">SIGINT</span><span class="p">,</span> <span class="n">handle_signal</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="parse_arguments">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.parse_arguments">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_arguments</span><span class="p">(</span><span class="n">arguments</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Read the command line."""</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span>
+        <span class="n">prog</span><span class="o">=</span><span class="s2">"run-local-node"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Host the SIC services in a configuration file for all users of this machine."</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--config"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"/conf/node.yaml"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the configuration file (default: </span><span class="si">%(default)s</span><span class="s2">)"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--health-file"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">HEALTH_FILE</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the health file (default: </span><span class="si">%(default)s</span><span class="s2">)"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--healthcheck"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"only check if a running node is healthy, for Docker"</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">read_arguments</span><span class="p">(</span><span class="n">parser</span><span class="p">,</span> <span class="n">arguments</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="main">
+<a class="viewcode-back" href="../../../api/local_node.html#sic_framework.node.host.main">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Run the local node, called by 'run-local-node'</span>
+<span class="sd">    """</span>
+    <span class="n">arguments</span> <span class="o">=</span> <span class="n">parse_arguments</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">arguments</span><span class="o">.</span><span class="n">healthcheck</span><span class="p">:</span>
+        <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">0</span> <span class="k">if</span> <span class="n">is_healthy</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">health_file</span><span class="p">)</span> <span class="k">else</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">host</span> <span class="o">=</span> <span class="n">SICNodeHost</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">config</span><span class="p">,</span> <span class="n">health_file</span><span class="o">=</span><span class="n">arguments</span><span class="o">.</span><span class="n">health_file</span><span class="p">)</span>
+    <span class="n">install_signal_handlers</span><span class="p">(</span><span class="n">host</span><span class="p">)</span>
+    <span class="n">exit_code</span> <span class="o">=</span> <span class="n">host</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+    <span class="c1"># Not sys.exit(), because that waits for the thread of a component that hangs</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">_exit</span><span class="p">(</span><span class="n">exit_code</span><span class="p">)</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

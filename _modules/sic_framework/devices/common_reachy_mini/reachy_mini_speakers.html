@@ -1,0 +1,389 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.devices.common_reachy_mini.reachy_mini_speakers &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.devices.common_reachy_mini.reachy_mini_speakers</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.devices.common_reachy_mini.reachy_mini_speakers</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">ceil</span><span class="p">,</span> <span class="n">gcd</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.component_manager_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICComponentManager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.connector</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICConnector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">AudioChunkMessage</span><span class="p">,</span>
+    <span class="n">AudioMessage</span><span class="p">,</span>
+    <span class="n">AudioPlaybackMessage</span><span class="p">,</span>
+    <span class="n">SICConfMessage</span><span class="p">,</span>
+    <span class="n">SICMessage</span><span class="p">,</span>
+    <span class="n">StopAudioMessage</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.actuator_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICActuator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_sic_instance</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.audio_playback</span><span class="w"> </span><span class="kn">import</span> <span class="n">AudioPlayback</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.common_reachy_mini.reachy_mini_autonomous</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ReachyMiniAutonomousActuator</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<div class="viewcode-block" id="ReachyMiniSpeakersConf">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_speakers.ReachyMiniSpeakersConf">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniSpeakersConf</span><span class="p">(</span><span class="n">SICConfMessage</span><span class="p">):</span>
+<div class="viewcode-block" id="ReachyMiniSpeakersConf.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_speakers.ReachyMiniSpeakersConf.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">16000</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sample_rate</span> <span class="o">=</span> <span class="n">sample_rate</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="StreamResampler">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_speakers.StreamResampler">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">StreamResampler</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Changes the sample rate of audio that arrives in blocks.</span>
+
+<span class="sd">    It remembers the end of the previous block. Resampling each block separately gives clicks at the borders.</span>
+<span class="sd">    Less than a millisecond at the end is kept until the next block.</span>
+
+<span class="sd">    :param source_rate: The sample rate of the audio</span>
+<span class="sd">    :type source_rate: int</span>
+<span class="sd">    :param target_rate: The sample rate that the device needs</span>
+<span class="sd">    :type target_rate: int</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="StreamResampler.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_speakers.StreamResampler.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source_rate</span><span class="p">,</span> <span class="n">target_rate</span><span class="p">):</span>
+        <span class="n">divisor</span> <span class="o">=</span> <span class="n">gcd</span><span class="p">(</span><span class="n">source_rate</span><span class="p">,</span> <span class="n">target_rate</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">source_rate</span> <span class="o">=</span> <span class="n">source_rate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_up</span> <span class="o">=</span> <span class="n">target_rate</span> <span class="o">//</span> <span class="n">divisor</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_down</span> <span class="o">=</span> <span class="n">source_rate</span> <span class="o">//</span> <span class="n">divisor</span>
+
+        <span class="c1"># Each output sample is a weighted sum of the input samples around it. The weights are a low-pass filter,</span>
+        <span class="c1"># and depend on where the output sample falls between two input samples: its phase.</span>
+        <span class="n">cutoff</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">target_rate</span> <span class="o">/</span> <span class="n">source_rate</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_width</span> <span class="o">=</span> <span class="n">ceil</span><span class="p">(</span><span class="mi">10</span> <span class="o">/</span> <span class="n">cutoff</span><span class="p">)</span>  <span class="c1"># input samples on each side</span>
+        <span class="n">phases</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_up</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">_up</span>
+        <span class="n">distance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_width</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_width</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span> <span class="o">-</span> <span class="n">phases</span>
+        <span class="n">window</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">i0</span><span class="p">(</span><span class="mf">5.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="n">distance</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">_width</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">)))</span>
+        <span class="n">weights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sinc</span><span class="p">(</span><span class="n">distance</span> <span class="o">*</span> <span class="n">cutoff</span><span class="p">)</span> <span class="o">*</span> <span class="n">window</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_weights</span> <span class="o">=</span> <span class="n">weights</span> <span class="o">/</span> <span class="n">weights</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_samples</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_width</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># silence before the first sample</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_position</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># of the next output sample, in steps of 1 / up input samples</span></div>
+
+
+<div class="viewcode-block" id="StreamResampler.process">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_speakers.StreamResampler.process">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">samples</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Resample the next block.</span>
+
+<span class="sd">        :param samples: Mono audio</span>
+<span class="sd">        :type samples: numpy.ndarray</span>
+<span class="sd">        :return: The audio with the new sample rate. It can be empty if the block is very short.</span>
+<span class="sd">        :rtype: numpy.ndarray</span>
+<span class="sd">        """</span>
+        <span class="n">samples</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">_samples</span><span class="p">,</span> <span class="n">samples</span><span class="p">))</span>
+        <span class="n">taps</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_width</span>
+        <span class="n">last_start</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">samples</span><span class="p">)</span> <span class="o">-</span> <span class="n">taps</span>
+        <span class="n">count</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">((</span><span class="n">last_start</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_up</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_position</span><span class="p">)</span> <span class="o">//</span> <span class="bp">self</span><span class="o">.</span><span class="n">_down</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">positions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_position</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_down</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">count</span><span class="p">)</span>
+        <span class="n">starts</span><span class="p">,</span> <span class="n">phases</span> <span class="o">=</span> <span class="n">positions</span> <span class="o">//</span> <span class="bp">self</span><span class="o">.</span><span class="n">_up</span><span class="p">,</span> <span class="n">positions</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">_up</span>
+        <span class="n">output</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">"ij,ij-&gt;i"</span><span class="p">,</span> <span class="n">samples</span><span class="p">[</span><span class="n">starts</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">taps</span><span class="p">)],</span> <span class="bp">self</span><span class="o">.</span><span class="n">_weights</span><span class="p">[</span><span class="n">phases</span><span class="p">])</span>
+
+        <span class="n">next_position</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_position</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_down</span> <span class="o">*</span> <span class="n">count</span>
+        <span class="n">used</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">next_position</span> <span class="o">//</span> <span class="bp">self</span><span class="o">.</span><span class="n">_up</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">samples</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_samples</span> <span class="o">=</span> <span class="n">samples</span><span class="p">[</span><span class="n">used</span><span class="p">:]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_position</span> <span class="o">=</span> <span class="n">next_position</span> <span class="o">-</span> <span class="n">used</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_up</span>
+        <span class="k">return</span> <span class="n">output</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniSpeakersActuator">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_speakers.ReachyMiniSpeakersActuator">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniSpeakersActuator</span><span class="p">(</span><span class="n">SICActuator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Plays audio through Reachy Mini's speaker, in the order in which it arrives. The audio is 16-bit mono.</span>
+
+<span class="sd">    - An AudioRequest gives a reply when its audio has been played or was stopped.</span>
+<span class="sd">    - An AudioMessage is played without a reply.</span>
+<span class="sd">    - AudioChunkMessages are played while the rest of the stream is still arriving. An AudioPlaybackMessage tells when</span>
+<span class="sd">      the stream starts and ends.</span>
+<span class="sd">    - A StopAudioMessage stops one stream or all audio.</span>
+
+<span class="sd">    On a wireless robot, the sound starts and stops about half a second later than the AudioPlaybackMessage says. The</span>
+<span class="sd">    audio that is already on its way to the robot still plays after a stop.</span>
+<span class="sd">    """</span>
+
+    <span class="n">HAS_OWN_LOOP</span> <span class="o">=</span> <span class="kc">True</span>
+
+    <span class="n">MAX_AHEAD</span> <span class="o">=</span> <span class="mf">0.1</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    How many seconds of audio to give to the SDK in advance. More makes a stop slower to handle, and less gives gaps when</span>
+<span class="sd">    the computer is busy.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ReachyMiniSpeakersActuator.__init__">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_speakers.ReachyMiniSpeakersActuator.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">ReachyMiniSpeakersActuator</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.devices.reachy_mini</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReachyMiniDevice</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">mini</span> <span class="o">=</span> <span class="n">ReachyMiniDevice</span><span class="o">.</span><span class="n">_mini_instance</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_rate</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">media</span><span class="o">.</span><span class="n">get_output_audio_samplerate</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_resampler</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_play_until</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># when the audio that the SDK has will end</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">media</span><span class="o">.</span><span class="n">start_playing</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_playback</span> <span class="o">=</span> <span class="n">AudioPlayback</span><span class="p">(</span>
+            <span class="n">write</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_write</span><span class="p">,</span>
+            <span class="n">clear</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_clear</span><span class="p">,</span>
+            <span class="n">get_delay</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_get_delay</span><span class="p">,</span>
+            <span class="n">output_message</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">output_message</span><span class="p">,</span>
+            <span class="n">signal_to_stop</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_signal_to_stop</span><span class="p">,</span>
+            <span class="n">stopped</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_stopped</span><span class="p">,</span>
+            <span class="n">logger</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_playback</span><span class="o">.</span><span class="n">start</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniSpeakersActuator.get_conf">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_speakers.ReachyMiniSpeakersActuator.get_conf">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_conf</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">ReachyMiniSpeakersConf</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniSpeakersActuator.get_inputs">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_speakers.ReachyMiniSpeakersActuator.get_inputs">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_inputs</span><span class="p">():</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">AudioMessage</span><span class="p">,</span> <span class="n">AudioChunkMessage</span><span class="p">,</span> <span class="n">StopAudioMessage</span><span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniSpeakersActuator.get_output">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_speakers.ReachyMiniSpeakersActuator.get_output">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_output</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">AudioPlaybackMessage</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_delay</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_play_until</span> <span class="o">-</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">())</span>
+
+<div class="viewcode-block" id="ReachyMiniSpeakersActuator._write">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_speakers.ReachyMiniSpeakersActuator._write">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">waveform</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">,</span> <span class="n">channels</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Give a block of audio to the SDK. Only called by the thread of the playback.</span>
+
+<span class="sd">        The SDK puts audio in a queue and returns at once. So wait here until the queue is almost empty.</span>
+
+<span class="sd">        :param waveform: 16-bit mono audio</span>
+<span class="sd">        :type waveform: bytes</span>
+<span class="sd">        :param sample_rate: The sample rate of the audio</span>
+<span class="sd">        :type sample_rate: int</span>
+<span class="sd">        :param channels: Always 1</span>
+<span class="sd">        :type channels: int</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_signal_to_stop</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_delay</span><span class="p">()</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">MAX_AHEAD</span><span class="p">))</span>
+
+        <span class="n">now</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_play_until</span> <span class="o">&lt;</span> <span class="n">now</span><span class="p">:</span>  <span class="c1"># it was silent</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_play_until</span> <span class="o">=</span> <span class="n">now</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_resampler</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="n">samples</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">waveform</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int16</span><span class="p">)</span> <span class="o">/</span> <span class="mf">32767.0</span>
+        <span class="k">if</span> <span class="n">sample_rate</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_rate</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resampler</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resampler</span><span class="o">.</span><span class="n">source_rate</span> <span class="o">!=</span> <span class="n">sample_rate</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_resampler</span> <span class="o">=</span> <span class="n">StreamResampler</span><span class="p">(</span><span class="n">sample_rate</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_rate</span><span class="p">)</span>
+            <span class="n">samples</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resampler</span><span class="o">.</span><span class="n">process</span><span class="p">(</span><span class="n">samples</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_resampler</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="n">samples</span><span class="p">):</span>
+            <span class="k">return</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">media</span><span class="o">.</span><span class="n">push_audio_sample</span><span class="p">(</span><span class="n">samples</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="n">duration</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">samples</span><span class="p">))</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sdk_rate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_play_until</span> <span class="o">+=</span> <span class="n">duration</span>
+        <span class="n">autonomous</span> <span class="o">=</span> <span class="n">ReachyMiniAutonomousActuator</span><span class="o">.</span><span class="n">get_instance</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">autonomous</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">autonomous</span><span class="o">.</span><span class="n">notify_speech</span><span class="p">(</span><span class="n">duration</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniSpeakersActuator._clear">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_speakers.ReachyMiniSpeakersActuator._clear">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_clear</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Drop the audio that the SDK has not played yet. A wireless robot still plays what is on its way."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_play_until</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_resampler</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">autonomous</span> <span class="o">=</span> <span class="n">ReachyMiniAutonomousActuator</span><span class="o">.</span><span class="n">get_instance</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">autonomous</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">autonomous</span><span class="o">.</span><span class="n">stop_speech</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">media</span><span class="o">.</span><span class="n">audio</span><span class="o">.</span><span class="n">clear_player</span><span class="p">()</span>  <span class="c1"># the media manager itself does not have this method</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_play</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">audio</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_playback</span><span class="o">.</span><span class="n">play</span><span class="p">(</span><span class="n">audio</span><span class="o">.</span><span class="n">waveform</span><span class="p">,</span> <span class="n">audio</span><span class="o">.</span><span class="n">sample_rate</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">sample_rate</span><span class="p">)</span>
+
+<div class="viewcode-block" id="ReachyMiniSpeakersActuator.on_request">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_speakers.ReachyMiniSpeakersActuator.on_request">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+        <span class="n">sound</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_play</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+        <span class="n">sound</span><span class="o">.</span><span class="n">done</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">sound</span><span class="o">.</span><span class="n">error</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">sound</span><span class="o">.</span><span class="n">error</span>
+        <span class="c1"># The SDK now has all audio, but still plays the last part. A stop sets _play_until to 0.</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_play_until</span>
+        <span class="k">while</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">&lt;</span> <span class="nb">min</span><span class="p">(</span><span class="n">end</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_play_until</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_signal_to_stop</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.005</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">SICMessage</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ReachyMiniSpeakersActuator.on_message">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_speakers.ReachyMiniSpeakersActuator.on_message">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_message</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+        <span class="c1"># Never wait for audio here. Messages are handled one by one, so a stop would have to wait too.</span>
+        <span class="k">if</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">StopAudioMessage</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_playback</span><span class="o">.</span><span class="n">stop</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">stream_id</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">AudioChunkMessage</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_playback</span><span class="o">.</span><span class="n">play_chunk</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_play</span><span class="p">(</span><span class="n">message</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_cleanup</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mini</span><span class="o">.</span><span class="n">media</span><span class="o">.</span><span class="n">stop_playing</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">pass</span></div>
+
+
+
+<div class="viewcode-block" id="ReachyMiniSpeakers">
+<a class="viewcode-back" href="../../../../api/device_components.html#sic_framework.devices.common_reachy_mini.reachy_mini_speakers.ReachyMiniSpeakers">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReachyMiniSpeakers</span><span class="p">(</span><span class="n">SICConnector</span><span class="p">):</span>
+    <span class="n">component_class</span> <span class="o">=</span> <span class="n">ReachyMiniSpeakersActuator</span>
+    <span class="n">component_group</span> <span class="o">=</span> <span class="s2">"ReachyMini"</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">SICComponentManager</span><span class="p">([</span><span class="n">ReachyMiniSpeakersActuator</span><span class="p">],</span> <span class="n">component_group</span><span class="o">=</span><span class="s2">"ReachyMini"</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

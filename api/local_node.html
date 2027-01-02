@@ -1,0 +1,522 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Node &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../_static/sic_mini_logo.svg"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="MCP" href="mcp.html" />
+    <link rel="prev" title="Services" href="services.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../api.html#core-framework">Core Framework</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#devices">Devices</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../api.html#services">Services</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="services.html">Services</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Local Node</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#module-sic_framework.node.host">Host</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#module-sic_framework.node.config">Configuration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#module-sic_framework.node.registry">Services</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#module-sic_framework.node.model_cache">Model Cache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#module-sic_framework.node.health">Health Check</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="mcp.html">MCP</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#how-to-use-a-service">How to use a service</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../api.html">API Reference</a></li>
+      <li class="breadcrumb-item active">Local Node</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/api/local_node.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="local-node">
+<h1>Local Node<a class="headerlink" href="#local-node" title="Link to this heading"></a></h1>
+<p>The local node is one process that hosts several services for all users of a shared machine. Start it with <code class="docutils literal notranslate"><span class="pre">run-local-node</span></code>.</p>
+<p>For the steps to start a node and connect to it, see <a class="reference internal" href="../architecture/shared_machine.html"><span class="doc">Run services on a shared machine</span></a>.</p>
+<section id="module-sic_framework.node.host">
+<span id="host"></span><h2>Host<a class="headerlink" href="#module-sic_framework.node.host" title="Link to this heading"></a></h2>
+<p>The host of the local node, started with ‘run-local-node’.</p>
+<p>One process serves the services in node.yaml to every user of a shared machine. It runs one component manager per
+component group, so applications connect to it with the normal connectors, with ip= set to the SIC_IP of the node.</p>
+<p>A watchdog checks the managers as long as the node runs. It replaces a manager that stops answering, and writes a
+health file for the health check of Docker. The node can only be stopped on the machine itself, never over Redis.</p>
+<p>Exit codes:</p>
+<ul class="simple">
+<li><p>0: stopped on request</p></li>
+<li><p>1: a problem that the node could not repair. Docker can start it again.</p></li>
+<li><p>2: an invalid configuration or a missing SIC_IP. Starting it again does not help.</p></li>
+</ul>
+<p>With –healthcheck, 0 means healthy and 1 means not healthy.</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="sic_framework.node.host.NodeError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">sic_framework.node.host.</span></span><span class="sig-name descname"><span class="pre">NodeError</span></span><a class="reference internal" href="../_modules/sic_framework/node/host.html#NodeError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.NodeError" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Exception</span></code></p>
+<p>A problem that the node cannot repair.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">sic_framework.node.host.</span></span><span class="sig-name descname"><span class="pre">SICNodeHost</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">health_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'/tmp/sic-node-healthy'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">manager_class</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;class</span> <span class="pre">'sic_framework.core.component_manager_python2.SICComponentManager'&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">clock</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;built-in</span> <span class="pre">function</span> <span class="pre">monotonic&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_interval</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ping_timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unhealthy_after</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">120</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stop_timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Runs the component managers of the local node, and keeps them running.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config_path</strong> (<em>str</em>) – The path of node.yaml</p></li>
+<li><p><strong>health_file</strong> (<em>str</em>) – The path of the health file</p></li>
+<li><p><strong>manager_class</strong> (<em>type</em><em>[</em><a class="reference internal" href="core.html#sic_framework.core.component_manager_python2.SICComponentManager" title="sic_framework.core.component_manager_python2.SICComponentManager"><em>SICComponentManager</em></a><em>]</em>) – The class of the component managers</p></li>
+<li><p><strong>clock</strong> (<em>function</em>) – Function that returns a time in seconds that never goes back</p></li>
+<li><p><strong>check_interval</strong> (<em>float</em>) – Seconds between two rounds of the watchdog</p></li>
+<li><p><strong>ping_timeout</strong> (<em>float</em>) – Seconds to wait for the answer of a manager</p></li>
+<li><p><strong>unhealthy_after</strong> (<em>float</em>) – Seconds without an answer after which a manager is replaced. A manager answers nothing
+while it starts a component, so this must be longer than a slow start (30 seconds).</p></li>
+<li><p><strong>stop_timeout</strong> (<em>float</em>) – Seconds that a manager gets to stop</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">health_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'/tmp/sic-node-healthy'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">manager_class</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;class</span> <span class="pre">'sic_framework.core.component_manager_python2.SICComponentManager'&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">clock</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;built-in</span> <span class="pre">function</span> <span class="pre">monotonic&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_interval</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ping_timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unhealthy_after</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">120</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stop_timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost.__init__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost.run">
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost.run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost.run" title="Link to this definition"></a></dt>
+<dd><p>Run the node until stop() is called or a problem cannot be repaired.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The exit code for the process</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost.stop">
+<span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost.stop"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost.stop" title="Link to this definition"></a></dt>
+<dd><p>Ask the node to stop. Returns immediately, and run() returns when everything has stopped.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost._start">
+<span class="sig-name descname"><span class="pre">_start</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost._start"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost._start" title="Link to this definition"></a></dt>
+<dd><p>Start everything, in an order that finds the simplest mistakes first.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost._read_sic_ip">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">_read_sic_ip</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost._read_sic_ip"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost._read_sic_ip" title="Link to this definition"></a></dt>
+<dd><p>Get the name under which applications find this node.</p>
+<p>It is only a label. The names of the Redis channels are made with it, and SIC never opens a connection to it.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost._connect_to_redis">
+<span class="sig-name descname"><span class="pre">_connect_to_redis</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost._connect_to_redis"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost._connect_to_redis" title="Link to this definition"></a></dt>
+<dd><p>Open the connection of the host itself. Every manager opens its own.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost._preload">
+<span class="sig-name descname"><span class="pre">_preload</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost._preload"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost._preload" title="Link to this definition"></a></dt>
+<dd><p>Let every service that has a preload() do its slow work now, and not when the first user connects.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost._start_manager">
+<span class="sig-name descname"><span class="pre">_start_manager</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">group</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost._start_manager"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost._start_manager" title="Link to this definition"></a></dt>
+<dd><p>Create the component manager of a group.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost._log_summary">
+<span class="sig-name descname"><span class="pre">_log_summary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">services</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost._log_summary"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost._log_summary" title="Link to this definition"></a></dt>
+<dd><p>Log what this node serves, and where.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost._watch">
+<span class="sig-name descname"><span class="pre">_watch</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost._watch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost._watch" title="Link to this definition"></a></dt>
+<dd><p>Check the managers until the node has to stop.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost._wait_for_next_round">
+<span class="sig-name descname"><span class="pre">_wait_for_next_round</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost._wait_for_next_round"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost._wait_for_next_round" title="Link to this definition"></a></dt>
+<dd><p>Wait in short steps, so that a stop request does not have to wait for the next round.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost._check">
+<span class="sig-name descname"><span class="pre">_check</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost._check"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost._check" title="Link to this definition"></a></dt>
+<dd><p>Do one round of the watchdog.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#sic_framework.node.host.NodeError" title="sic_framework.node.host.NodeError"><strong>NodeError</strong></a> – If the node cannot repair a problem</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost._report_healthy">
+<span class="sig-name descname"><span class="pre">_report_healthy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost._report_healthy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost._report_healthy" title="Link to this definition"></a></dt>
+<dd><p>Write the health file. If that fails once, for example because it is being read, the next round follows.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost._check_redis">
+<span class="sig-name descname"><span class="pre">_check_redis</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost._check_redis"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost._check_redis" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>True if Redis answers</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#sic_framework.node.host.NodeError" title="sic_framework.node.host.NodeError"><strong>NodeError</strong></a> – If Redis has not answered for too long</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost._ping">
+<span class="sig-name descname"><span class="pre">_ping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">group</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost._ping"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost._ping" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>True if the manager of the group answers</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost._replace_manager">
+<span class="sig-name descname"><span class="pre">_replace_manager</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">group</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost._replace_manager"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost._replace_manager" title="Link to this definition"></a></dt>
+<dd><p>Stop a manager that does not answer anymore, and create a new one.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost._stop_manager">
+<span class="sig-name descname"><span class="pre">_stop_manager</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">group</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost._stop_manager"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost._stop_manager" title="Link to this definition"></a></dt>
+<dd><p>Stop the manager of a group. A component that hangs can keep a manager from stopping, so do not wait forever.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>True if the manager stopped in time</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.host.SICNodeHost._shut_down">
+<span class="sig-name descname"><span class="pre">_shut_down</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#SICNodeHost._shut_down"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.SICNodeHost._shut_down" title="Link to this definition"></a></dt>
+<dd><p>Stop all managers and close the connection of the host.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="sic_framework.node.host.install_signal_handlers">
+<span class="sig-prename descclassname"><span class="pre">sic_framework.node.host.</span></span><span class="sig-name descname"><span class="pre">install_signal_handlers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#install_signal_handlers"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.install_signal_handlers" title="Link to this definition"></a></dt>
+<dd><p>Stop the node on SIGTERM (docker stop) and SIGINT (Ctrl+C). A second signal ends the process at once.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>host</strong> (<a class="reference internal" href="#sic_framework.node.host.SICNodeHost" title="sic_framework.node.host.SICNodeHost"><em>SICNodeHost</em></a>) – The host to stop</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="sic_framework.node.host.parse_arguments">
+<span class="sig-prename descclassname"><span class="pre">sic_framework.node.host.</span></span><span class="sig-name descname"><span class="pre">parse_arguments</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">arguments</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#parse_arguments"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.parse_arguments" title="Link to this definition"></a></dt>
+<dd><p>Read the command line.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="sic_framework.node.host.main">
+<span class="sig-prename descclassname"><span class="pre">sic_framework.node.host.</span></span><span class="sig-name descname"><span class="pre">main</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/host.html#main"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.host.main" title="Link to this definition"></a></dt>
+<dd><p>Run the local node, called by ‘run-local-node’</p>
+</dd></dl>
+
+</section>
+<section id="module-sic_framework.node.config">
+<span id="configuration"></span><h2>Configuration<a class="headerlink" href="#module-sic_framework.node.config" title="Link to this heading"></a></h2>
+<p>The configuration file of the local node, node.yaml.</p>
+<p>Example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Which SIC services this node runs. Addresses, keys and SIC_IP come from the</span>
+<span class="c1"># environment of the node, so this file holds no secrets.</span>
+<span class="n">services</span><span class="p">:</span>
+  <span class="o">-</span> <span class="n">llm</span>
+</pre></div>
+</div>
+<dl class="py exception">
+<dt class="sig sig-object py" id="sic_framework.node.config.ConfigurationError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">sic_framework.node.config.</span></span><span class="sig-name descname"><span class="pre">ConfigurationError</span></span><a class="reference internal" href="../_modules/sic_framework/node/config.html#ConfigurationError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.config.ConfigurationError" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></p>
+<p>The node cannot start with these settings. Starting it again does not help.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="sic_framework.node.config.read_config">
+<span class="sig-prename descclassname"><span class="pre">sic_framework.node.config.</span></span><span class="sig-name descname"><span class="pre">read_config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/config.html#read_config"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.config.read_config" title="Link to this definition"></a></dt>
+<dd><p>Read and check the configuration file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>str</em>) – The path of node.yaml</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The configuration, with the names of the services in “services”</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#sic_framework.node.config.ConfigurationError" title="sic_framework.node.config.ConfigurationError"><strong>ConfigurationError</strong></a> – If the file cannot be read or something in it is wrong</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="sic_framework.node.config._find_problem">
+<span class="sig-prename descclassname"><span class="pre">sic_framework.node.config.</span></span><span class="sig-name descname"><span class="pre">_find_problem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/config.html#_find_problem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.config._find_problem" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A description of the first problem in the configuration, or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-sic_framework.node.registry">
+<span id="services"></span><h2>Services<a class="headerlink" href="#module-sic_framework.node.registry" title="Link to this heading"></a></h2>
+<p>The services that the local node can host.</p>
+<p>The node reads the component class and the group from the connector. So it always uses the same group as the
+connector that applications import, and applications can find the service.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="sic_framework.node.registry.load_connector">
+<span class="sig-prename descclassname"><span class="pre">sic_framework.node.registry.</span></span><span class="sig-name descname"><span class="pre">load_connector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/registry.html#load_connector"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.registry.load_connector" title="Link to this definition"></a></dt>
+<dd><p>Import the connector of a service. Only services in the configuration are imported, because the packages of
+the others may not be installed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<em>str</em>) – One of the names in SERVICES</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The connector class</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>type[<a class="reference internal" href="core.html#sic_framework.core.connector.SICConnector" title="sic_framework.core.connector.SICConnector">SICConnector</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="sic_framework.node.registry.load_groups">
+<span class="sig-prename descclassname"><span class="pre">sic_framework.node.registry.</span></span><span class="sig-name descname"><span class="pre">load_groups</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/registry.html#load_groups"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.registry.load_groups" title="Link to this definition"></a></dt>
+<dd><p>Find the component classes of the services, sorted by component group.</p>
+<p>Services that share a group go into one component manager, because they share its channel.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>names</strong> (<em>list</em><em>[</em><em>str</em><em>]</em>) – Names of services in SERVICES</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The component classes of every group</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, list[type[<a class="reference internal" href="core.html#sic_framework.core.component_python2.SICComponent" title="sic_framework.core.component_python2.SICComponent">SICComponent</a>]]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-sic_framework.node.model_cache">
+<span id="model-cache"></span><h2>Model Cache<a class="headerlink" href="#module-sic_framework.node.model_cache" title="Link to this heading"></a></h2>
+<p>One shared copy of every model in this process.</p>
+<p>A service creates a new component for every application that connects. Without this cache each of those
+components would load its own copy of the model. Services that run a model inside the local node, such as voice
+detection or language understanding, get it from here instead.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="sic_framework.node.model_cache._Entry">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">sic_framework.node.model_cache.</span></span><span class="sig-name descname"><span class="pre">_Entry</span></span><a class="reference internal" href="../_modules/sic_framework/node/model_cache.html#_Entry"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.model_cache._Entry" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>A model, and the lock that makes other callers wait while it loads.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="sic_framework.node.model_cache._Entry.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/model_cache.html#_Entry.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.model_cache._Entry.__init__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="sic_framework.node.model_cache.get_model">
+<span class="sig-prename descclassname"><span class="pre">sic_framework.node.model_cache.</span></span><span class="sig-name descname"><span class="pre">get_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loader</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/model_cache.html#get_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.model_cache.get_model" title="Link to this definition"></a></dt>
+<dd><p>Get a model, and load it if this is the first time that anyone asks for it.</p>
+<p>Callers that ask for the same name at the same time wait for the first load. Different models can load at the
+same time. If the loader raises, nothing is stored, so the next caller tries again.</p>
+<p>All callers share the returned object, so it must be safe to use from several threads.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> (<em>str</em>) – The name of the model. Include every setting that changes what the loader returns.</p></li>
+<li><p><strong>loader</strong> (<em>function</em>) – Function without arguments that loads and returns the model</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The model</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-sic_framework.node.health">
+<span id="health-check"></span><h2>Health Check<a class="headerlink" href="#module-sic_framework.node.health" title="Link to this heading"></a></h2>
+<p>The health file of the local node.</p>
+<p>The node writes the current time to this file after every round of checks in which all was well. The health check
+of Docker runs in a process of its own, and only has to look at how old that time is.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="sic_framework.node.health.write_health_file">
+<span class="sig-prename descclassname"><span class="pre">sic_framework.node.health.</span></span><span class="sig-name descname"><span class="pre">write_health_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/health.html#write_health_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.health.write_health_file" title="Link to this definition"></a></dt>
+<dd><p>Write the current time to the health file.</p>
+<p>The file is replaced in one step, so that a health check never reads a file that is half written.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="sic_framework.node.health.remove_health_file">
+<span class="sig-prename descclassname"><span class="pre">sic_framework.node.health.</span></span><span class="sig-name descname"><span class="pre">remove_health_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/health.html#remove_health_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.health.remove_health_file" title="Link to this definition"></a></dt>
+<dd><p>Remove the health file, if there is one. If that fails, it still becomes too old by itself.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="sic_framework.node.health.is_healthy">
+<span class="sig-prename descclassname"><span class="pre">sic_framework.node.health.</span></span><span class="sig-name descname"><span class="pre">is_healthy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_age</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sic_framework/node/health.html#is_healthy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sic_framework.node.health.is_healthy" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>True if the node wrote its health file less than max_age seconds ago</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="services.html" class="btn btn-neutral float-left" title="Services" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="mcp.html" class="btn btn-neutral float-right" title="MCP" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

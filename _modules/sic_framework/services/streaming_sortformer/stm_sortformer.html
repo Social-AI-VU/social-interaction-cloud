@@ -1,0 +1,812 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.services.streaming_sortformer.stm_sortformer &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.services.streaming_sortformer.stm_sortformer</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.services.streaming_sortformer.stm_sortformer</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">queue</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch.amp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">huggingface_hub</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_token</span> <span class="k">as</span> <span class="n">get_hf_token</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICComponentManager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.commands</span><span class="w"> </span><span class="kn">import</span> <span class="n">service_command</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICModelFileNotFoundError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.service_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICService</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.connector</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICConnector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">AudioMessage</span><span class="p">,</span>
+    <span class="n">SICConfMessage</span><span class="p">,</span>
+    <span class="n">SICMessage</span><span class="p">,</span>
+    <span class="n">SICRequest</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_sic_instance</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">nemo.collections.asr.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">SortformerEncLabelModel</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">nemo.collections.asr.parts.utils.speaker_utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+        <span class="n">generate_diarization_output_lines</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">nemo.collections.asr.parts.utils.vad_utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+        <span class="n">load_postprocessing_from_yaml</span><span class="p">,</span>
+        <span class="n">ts_vad_post_processing</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span>
+<span class="w">        </span><span class="sd">"""Please use `pip install "git+https://github.com/NVIDIA/NeMo.git@main#egg=nemo_toolkit[asr]"` to use the Sortformer diarization"""</span>
+    <span class="p">)</span>
+
+<span class="n">_DATA_DIR</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"data"</span>
+<span class="n">_HF_MODEL_FILES_URL</span> <span class="o">=</span> <span class="s2">"https://huggingface.co/nvidia/diar_streaming_sortformer_4spk-v2/tree/main"</span>
+<span class="n">_DEFAULT_LOCAL_MODEL_PATH</span> <span class="o">=</span> <span class="n">_DATA_DIR</span> <span class="o">/</span> <span class="s2">"diar_streaming_sortformer_4spk-v2.nemo"</span>
+<span class="n">_DEFAULT_MODEL_YAML_PATH</span> <span class="o">=</span> <span class="n">_DATA_DIR</span> <span class="o">/</span> <span class="s2">"diar_streaming_sortformer_4spk-v2_dihard3-dev.yaml"</span>
+
+
+<div class="viewcode-block" id="STMSortformerConf">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.STMSortformerConf">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">STMSortformerConf</span><span class="p">(</span><span class="n">SICConfMessage</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Ultra low latency configuration for the Streaming Sortformer diarization component.</span>
+<span class="sd">    For other configurations, see:</span>
+<span class="sd">    https://huggingface.co/nvidia/diar_streaming_sortformer_4spk-v2#setting-up-streaming-configuration</span>
+
+<span class="sd">    :param local_model: Path to the local NeMo diarization model checkpoint (.nemo file)</span>
+<span class="sd">    :type local_model: str</span>
+<span class="sd">    :param model_yaml: Path to the YAML configuration file for diarization post-processing</span>
+<span class="sd">    :type model_yaml: str</span>
+<span class="sd">    :param CHUNK_SIZE: Base chunk length (in frames) used by the streaming Sortformer</span>
+<span class="sd">    :type CHUNK_SIZE: int</span>
+<span class="sd">    :param RIGHT_CONTEXT: Number of chunks of future context used during streaming inference</span>
+<span class="sd">    :type RIGHT_CONTEXT: int</span>
+<span class="sd">    :param FIFO_SIZE: Size of the internal prediction FIFO buffer in frames</span>
+<span class="sd">    :type FIFO_SIZE: int</span>
+<span class="sd">    :param UPDATE_PERIOD: Interval (in frames) at which the speaker cache is updated</span>
+<span class="sd">    :type UPDATE_PERIOD: int</span>
+<span class="sd">    :param SPEAKER_CACHE_SIZE: Number of frames kept in the speaker cache to ensure continuity</span>
+<span class="sd">    :type SPEAKER_CACHE_SIZE: int</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="STMSortformerConf.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.STMSortformerConf.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">local_model</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">model_yaml</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">CHUNK_SIZE</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+        <span class="n">RIGHT_CONTEXT</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">FIFO_SIZE</span><span class="o">=</span><span class="mi">188</span><span class="p">,</span>
+        <span class="n">UPDATE_PERIOD</span><span class="o">=</span><span class="mi">144</span><span class="p">,</span>
+        <span class="n">SPEAKER_CACHE_SIZE</span><span class="o">=</span><span class="mi">188</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">SICConfMessage</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">local_model</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="nb">str</span><span class="p">(</span><span class="n">_DEFAULT_LOCAL_MODEL_PATH</span><span class="p">)</span> <span class="k">if</span> <span class="n">local_model</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">local_model</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model_yaml</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="nb">str</span><span class="p">(</span><span class="n">_DEFAULT_MODEL_YAML_PATH</span><span class="p">)</span> <span class="k">if</span> <span class="n">model_yaml</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">model_yaml</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">CHUNK_SIZE</span> <span class="o">=</span> <span class="n">CHUNK_SIZE</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">RIGHT_CONTEXT</span> <span class="o">=</span> <span class="n">RIGHT_CONTEXT</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">FIFO_SIZE</span> <span class="o">=</span> <span class="n">FIFO_SIZE</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">UPDATE_PERIOD</span> <span class="o">=</span> <span class="n">UPDATE_PERIOD</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">SPEAKER_CACHE_SIZE</span> <span class="o">=</span> <span class="n">SPEAKER_CACHE_SIZE</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="GetDiarizationRequest">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.GetDiarizationRequest">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GetDiarizationRequest</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Request for retrieving diarization output from the component.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="GetDiarizationRequest.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.GetDiarizationRequest.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="DiarizationResult">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.DiarizationResult">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DiarizationResult</span><span class="p">(</span><span class="n">SICMessage</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Message containing diarization results produced by the model.</span>
+
+<span class="sd">    :param predictions: Tensor of speaker activity probabilities over time</span>
+<span class="sd">    :type predictions: torch.Tensor</span>
+<span class="sd">    :param speaker_timestamps: List of lists with (start_time, end_time) pairs per speaker</span>
+<span class="sd">    :type speaker_timestamps: list[list[list[float]]]</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="DiarizationResult.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.DiarizationResult.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">predictions</span><span class="p">,</span> <span class="n">speaker_timestamps</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">predictions</span> <span class="o">=</span> <span class="n">predictions</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">speaker_timestamps</span> <span class="o">=</span> <span class="n">speaker_timestamps</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="STMSortformerComponent">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.STMSortformerComponent">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">STMSortformerComponent</span><span class="p">(</span><span class="n">SICService</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    This SICComponent:</span>
+<span class="sd">        - Takes streaming audio as input from any device</span>
+<span class="sd">        - Performs online feature extraction and streaming inference</span>
+<span class="sd">        - Maintains internal state for low-latency speaker diarization</span>
+<span class="sd">        - Exposes diarization results via SIC request/response messages</span>
+<span class="sd">    """</span>
+
+    <span class="n">COMPONENT_STARTUP_TIMEOUT</span> <span class="o">=</span> <span class="mi">120</span>  <span class="c1"># the first start downloads the model (471 MB)</span>
+
+<div class="viewcode-block" id="STMSortformerComponent.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.STMSortformerComponent.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">STMSortformerComponent</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stream_start_timestamp_unix</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="c1"># Load Streaming Sortformer model from HF or locally</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_load_model</span><span class="p">()</span>
+        <span class="c1"># Streaming parameters corresponding to 0.32s latency setup.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_configure_model</span><span class="p">()</span>
+        <span class="c1"># Speaker probabilities post_processing</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">post_processing_params</span> <span class="o">=</span> <span class="n">load_postprocessing_from_yaml</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">model_yaml</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">unit_10ms_frame_count</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">_cfg</span><span class="o">.</span><span class="n">encoder</span><span class="o">.</span><span class="n">subsampling_factor</span>
+        <span class="p">)</span>
+        <span class="c1"># Init models' state and batching params</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_init_streaming_state</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_configure_batching_params</span><span class="p">()</span>
+        <span class="c1"># Start thread</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_diar_thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_streaming_diarization_thd</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_diar_thread</span><span class="o">.</span><span class="n">daemon</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_diar_thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_load_model</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">hf_token</span> <span class="o">=</span> <span class="n">get_hf_token</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">hf_token</span> <span class="ow">and</span> <span class="n">hf_token</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"hf_"</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span> <span class="o">=</span> <span class="n">SortformerEncLabelModel</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span>
+                <span class="s2">"nvidia/diar_streaming_sortformer_4spk-v2"</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># The service expects a local .nemo checkpoint when no HF token is present.</span>
+            <span class="c1"># Resolve relative paths against this service's `data/` directory so the</span>
+            <span class="c1"># current working directory doesn't matter.</span>
+            <span class="n">local_model_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">local_model</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">local_model_path</span><span class="o">.</span><span class="n">is_absolute</span><span class="p">():</span>
+                <span class="n">candidate</span> <span class="o">=</span> <span class="n">_DATA_DIR</span> <span class="o">/</span> <span class="n">local_model_path</span><span class="o">.</span><span class="n">name</span>
+                <span class="k">if</span> <span class="n">candidate</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+                    <span class="n">local_model_path</span> <span class="o">=</span> <span class="n">candidate</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">local_model_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+                <span class="k">raise</span> <span class="n">SICModelFileNotFoundError</span><span class="p">(</span>
+                    <span class="p">(</span>
+                        <span class="s2">"Can't find Streaming Sortformer model checkpoint (.nemo).</span><span class="se">\n\n</span><span class="s2">"</span>
+                        <span class="s2">"Download `diar_streaming_sortformer_4spk-v2.nemo` from:</span><span class="se">\n</span><span class="s2">"</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_HF_MODEL_FILES_URL</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">"</span>
+                        <span class="s2">"and place it in:</span><span class="se">\n</span><span class="s2">"</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_DATA_DIR</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">"</span>
+                        <span class="s2">"Expected file path:</span><span class="se">\n</span><span class="s2">"</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_DEFAULT_LOCAL_MODEL_PATH</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+                    <span class="p">),</span>
+                    <span class="n">missing_path</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">local_model_path</span><span class="p">),</span>
+                <span class="p">)</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span> <span class="o">=</span> <span class="n">SortformerEncLabelModel</span><span class="o">.</span><span class="n">restore_from</span><span class="p">(</span>
+                <span class="n">restore_path</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">local_model_path</span><span class="p">),</span>
+                <span class="n">map_location</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span>
+                    <span class="s2">"cuda"</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"cpu"</span>
+                <span class="p">),</span>
+                <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_configure_model</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cuda"</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">autocast_enabled</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"cuda"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">device</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">device</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">sortformer_modules</span><span class="o">.</span><span class="n">chunk_len</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">CHUNK_SIZE</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">sortformer_modules</span><span class="o">.</span><span class="n">spkcache_len</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">SPEAKER_CACHE_SIZE</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">sortformer_modules</span><span class="o">.</span><span class="n">chunk_right_context</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">RIGHT_CONTEXT</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">sortformer_modules</span><span class="o">.</span><span class="n">fifo_len</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">FIFO_SIZE</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">sortformer_modules</span><span class="o">.</span><span class="n">spkcache_update_period</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">UPDATE_PERIOD</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">sortformer_modules</span><span class="o">.</span><span class="n">log</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">sortformer_modules</span><span class="o">.</span><span class="n">_check_streaming_parameters</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_init_streaming_state</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">processed_signal_offset</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span>
+            <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span><span class="p">,),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">long</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">streaming_state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">sortformer_modules</span><span class="o">.</span><span class="n">init_streaming_state</span><span class="p">(</span>
+            <span class="n">batch_size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span><span class="p">,</span> <span class="n">async_streaming</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">total_preds</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span>
+            <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">sortformer_modules</span><span class="o">.</span><span class="n">n_spk</span><span class="p">),</span>
+            <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_configure_batching_params</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sr</span> <span class="o">=</span> <span class="mi">16000</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">hop_s</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">preprocessor</span><span class="o">.</span><span class="n">_cfg</span><span class="o">.</span><span class="n">window_stride</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">hop</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sr</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">hop_s</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">chunk_len</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">sortformer_modules</span><span class="o">.</span><span class="n">chunk_len</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">subfac</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">sortformer_modules</span><span class="o">.</span><span class="n">subsampling_factor</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">base_frames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">chunk_len</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">subfac</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">chunk_size</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">base_frames</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">hop</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">L_off</span> <span class="o">=</span> <span class="mi">8</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">R_off</span> <span class="o">=</span> <span class="mi">8</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ctx_left</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_off</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">hop</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ctx_right</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">R_off</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">hop</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stream_queue</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">results_queue</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stream_buffer</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">buffer_offset</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">processed_until</span> <span class="o">=</span> <span class="mi">0</span>
+
+<div class="viewcode-block" id="STMSortformerComponent._melspectogram_preprocessing">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.STMSortformerComponent._melspectogram_preprocessing">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_melspectogram_preprocessing</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">raw_with_ctx</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Convert raw waveform audio (with context) into model-ready features.</span>
+
+<span class="sd">        Applies the model preprocessor to compute log-mel spectrograms and crops</span>
+<span class="sd">        the output to valid (unpadded) frames.</span>
+
+<span class="sd">        :param raw_with_ctx: 1D NumPy array of float32 containing waveform samples</span>
+<span class="sd">                             including left/right context</span>
+<span class="sd">        :type raw_with_ctx: numpy.ndarray</span>
+<span class="sd">        :return: Tuple of (processed_signal, processed_signal_length)</span>
+<span class="sd">                 where processed_signal has shape (1, T, F)</span>
+<span class="sd">        :rtype: tuple[torch.Tensor, torch.Tensor]</span>
+<span class="sd">        """</span>
+        <span class="n">audio_signal</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span>
+            <span class="n">raw_with_ctx</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">audio_signal_length</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">audio_signal</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span> <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
+        <span class="n">processed_signal</span><span class="p">,</span> <span class="n">processed_signal_length</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">preprocessor</span><span class="p">(</span>
+            <span class="n">input_signal</span><span class="o">=</span><span class="n">audio_signal</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="n">audio_signal_length</span>
+        <span class="p">)</span>
+        <span class="c1"># (B, F, T) -&gt; (B, T, F)</span>
+        <span class="n">processed_signal</span> <span class="o">=</span> <span class="n">processed_signal</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="c1"># CROP to the valid (unpadded) frames</span>
+        <span class="n">T_valid</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">processed_signal_length</span><span class="o">.</span><span class="n">item</span><span class="p">())</span>
+        <span class="n">processed_signal</span> <span class="o">=</span> <span class="n">processed_signal</span><span class="p">[:,</span> <span class="p">:</span><span class="n">T_valid</span><span class="p">,</span> <span class="p">:]</span>
+        <span class="k">return</span> <span class="n">processed_signal</span><span class="p">,</span> <span class="n">processed_signal_length</span></div>
+
+
+<div class="viewcode-block" id="STMSortformerComponent._get_speaker_timestamps">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.STMSortformerComponent._get_speaker_timestamps">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_speaker_timestamps</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">preds</span><span class="p">,</span> <span class="n">base_time_unix</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Convert per-frame speaker probabilities into timestamped speech segments.</span>
+
+<span class="sd">        Runs VAD-style post-processing for each speaker to obtain contiguous speech</span>
+<span class="sd">        regions, then offsets them by a base UNIX timestamp.</span>
+
+<span class="sd">        :param preds: Tensor of shape (1, T, S) containing speaker probabilities</span>
+<span class="sd">        :type preds: torch.Tensor</span>
+<span class="sd">        :param base_time_unix: UNIX timestamp (seconds) corresponding to frame 0</span>
+<span class="sd">        :type base_time_unix: float</span>
+<span class="sd">        :return: List of per-speaker timestamp intervals</span>
+<span class="sd">                 [[(start, end), ...] for each speaker]</span>
+<span class="sd">        :rtype: list[list[list[float]]]</span>
+<span class="sd">        """</span>
+        <span class="n">probs</span> <span class="o">=</span> <span class="n">preds</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span>
+        <span class="n">num_speakers</span> <span class="o">=</span> <span class="n">probs</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+        <span class="n">speaker_timestamps</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">spk_id</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_speakers</span><span class="p">):</span>
+            <span class="n">spk_probs</span> <span class="o">=</span> <span class="n">probs</span><span class="p">[:,</span> <span class="n">spk_id</span><span class="p">]</span>
+
+            <span class="n">ts_mat</span> <span class="o">=</span> <span class="n">ts_vad_post_processing</span><span class="p">(</span>
+                <span class="n">spk_probs</span><span class="p">,</span>
+                <span class="n">cfg_vad_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">post_processing_params</span><span class="p">,</span>
+                <span class="n">unit_10ms_frame_count</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">unit_10ms_frame_count</span><span class="p">,</span>
+                <span class="n">bypass_postprocessing</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="p">)</span>
+
+            <span class="n">ts_list</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="p">[</span><span class="n">base_time_unix</span> <span class="o">+</span> <span class="nb">float</span><span class="p">(</span><span class="n">stt</span><span class="p">),</span> <span class="n">base_time_unix</span> <span class="o">+</span> <span class="nb">float</span><span class="p">(</span><span class="n">end</span><span class="p">)]</span>
+                <span class="k">for</span> <span class="p">(</span><span class="n">stt</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span> <span class="ow">in</span> <span class="n">ts_mat</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+            <span class="p">]</span>
+            <span class="n">speaker_timestamps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ts_list</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">speaker_timestamps</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_streaming_diarization_thd</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">while</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_signal_to_stop</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">stream_chunk</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stream_queue</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+            <span class="k">except</span> <span class="n">queue</span><span class="o">.</span><span class="n">Empty</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="c1"># Sentinel to stop thread</span>
+            <span class="k">if</span> <span class="n">stream_chunk</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">stream_chunk</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">stream_buffer</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">stream_buffer</span><span class="p">,</span> <span class="n">stream_chunk</span><span class="p">])</span>
+
+            <span class="n">base_start_global</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">processed_until</span>
+            <span class="n">base_end_global</span> <span class="o">=</span> <span class="n">base_start_global</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">chunk_size</span>
+
+            <span class="c1"># Check if we have enough samples for base chunk in *global* coordinates</span>
+            <span class="k">if</span> <span class="n">base_end_global</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">buffer_offset</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stream_buffer</span><span class="p">):</span>
+                <span class="k">continue</span>
+
+            <span class="c1"># Require full right context</span>
+            <span class="n">needed_end_global</span> <span class="o">=</span> <span class="n">base_end_global</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctx_right</span>
+            <span class="k">if</span> <span class="n">needed_end_global</span> <span class="o">&gt;</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">buffer_offset</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stream_buffer</span><span class="p">)):</span>
+                <span class="k">continue</span>
+
+            <span class="c1"># Global start/end with context (same logic as offline)</span>
+            <span class="k">if</span> <span class="n">base_start_global</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">start_global</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">start_global</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">base_start_global</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctx_left</span><span class="p">)</span>
+
+            <span class="n">end_global</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">buffer_offset</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stream_buffer</span><span class="p">),</span> <span class="n">needed_end_global</span>
+            <span class="p">)</span>
+
+            <span class="c1"># Map global indices to local indices into stream_buffer</span>
+            <span class="n">local_start</span> <span class="o">=</span> <span class="n">start_global</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">buffer_offset</span>
+            <span class="n">local_end</span> <span class="o">=</span> <span class="n">end_global</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">buffer_offset</span>
+
+            <span class="n">raw_with_ctx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stream_buffer</span><span class="p">[</span><span class="n">local_start</span><span class="p">:</span><span class="n">local_end</span><span class="p">]</span>
+            <span class="n">processed_signal</span><span class="p">,</span> <span class="n">processed_signal_length</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_melspectogram_preprocessing</span><span class="p">(</span><span class="n">raw_with_ctx</span><span class="p">)</span>
+            <span class="p">)</span>
+
+            <span class="k">with</span> <span class="p">(</span>
+                <span class="n">torch</span><span class="o">.</span><span class="n">inference_mode</span><span class="p">(),</span>
+                <span class="n">torch</span><span class="o">.</span><span class="n">amp</span><span class="o">.</span><span class="n">autocast</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">type</span><span class="p">,</span> <span class="n">enabled</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">autocast_enabled</span><span class="p">),</span>
+            <span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">streaming_state</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">total_preds</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">forward_streaming_step</span><span class="p">(</span>
+                        <span class="n">processed_signal</span><span class="o">=</span><span class="n">processed_signal</span><span class="p">,</span>
+                        <span class="n">processed_signal_length</span><span class="o">=</span><span class="n">processed_signal_length</span><span class="p">,</span>
+                        <span class="n">streaming_state</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">streaming_state</span><span class="p">,</span>
+                        <span class="n">total_preds</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">total_preds</span><span class="p">,</span>
+                        <span class="n">left_offset</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span> <span class="k">if</span> <span class="n">base_start_global</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">L_off</span><span class="p">),</span>
+                        <span class="n">right_offset</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">R_off</span><span class="p">,</span>
+                    <span class="p">)</span>
+                <span class="p">)</span>
+                <span class="n">speaker_timestamps</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_speaker_timestamps</span><span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">total_preds</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">stream_start_timestamp_unix</span>
+                <span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">results_queue</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">total_preds</span><span class="p">,</span> <span class="n">speaker_timestamps</span><span class="p">))</span>
+
+            <span class="c1"># Move to next base chunk</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">processed_until</span> <span class="o">=</span> <span class="n">base_end_global</span>
+
+            <span class="c1"># Trim old samples we don't need anymore</span>
+            <span class="n">next_base_start_global</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">processed_until</span>
+            <span class="n">min_needed_global</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">next_base_start_global</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctx_left</span><span class="p">)</span>
+            <span class="n">safe_drop</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span>
+                <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">min_needed_global</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">buffer_offset</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stream_buffer</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="n">safe_drop</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">stream_buffer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stream_buffer</span><span class="p">[</span><span class="n">safe_drop</span><span class="p">:]</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">buffer_offset</span> <span class="o">+=</span> <span class="n">safe_drop</span>
+
+<div class="viewcode-block" id="STMSortformerComponent.get_inputs">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.STMSortformerComponent.get_inputs">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_inputs</span><span class="p">():</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">AudioMessage</span><span class="p">,</span> <span class="n">GetDiarizationRequest</span><span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="STMSortformerComponent.get_output">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.STMSortformerComponent.get_output">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_output</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">DiarizationResult</span></div>
+
+
+<div class="viewcode-block" id="STMSortformerComponent.get_conf">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.STMSortformerComponent.get_conf">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_conf</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">STMSortformerConf</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="STMSortformerComponent.on_message">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.STMSortformerComponent.on_message">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_message</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Handle incoming audio messages.</span>
+
+<span class="sd">        :param message: Incoming audio message containing waveform and timestamp</span>
+<span class="sd">        :type message: AudioMessage</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">AudioMessage</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid message type: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">message</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">return</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">sample_rate</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">stream_start_timestamp_unix</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">stream_start_timestamp_unix</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">_timestamp</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">pcm_int16</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">waveform</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int16</span><span class="p">)</span>
+        <span class="n">pcm_flt32</span> <span class="o">=</span> <span class="n">pcm_int16</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">/</span> <span class="mf">32768.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stream_queue</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">pcm_flt32</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="STMSortformerComponent.on_request">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.STMSortformerComponent.on_request">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Handle incoming diarization requests.</span>
+
+<span class="sd">        :param request: Request message for diarization results</span>
+<span class="sd">        :type request: GetDiarizationRequest</span>
+<span class="sd">        :return: DiarizationResult object with predictions and timestamps</span>
+<span class="sd">        :rtype: DiarizationResult</span>
+<span class="sd">        :raises NotImplementedError: If the request type is unsupported</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">GetDiarizationRequest</span><span class="p">):</span>
+            <span class="k">while</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_signal_to_stop</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">preds</span><span class="p">,</span> <span class="n">speaker_timestamps</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">results_queue</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">preds</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                        <span class="k">break</span>
+                    <span class="k">return</span> <span class="n">DiarizationResult</span><span class="p">(</span>
+                        <span class="n">predictions</span><span class="o">=</span><span class="n">preds</span><span class="p">,</span> <span class="n">speaker_timestamps</span><span class="o">=</span><span class="n">speaker_timestamps</span>
+                    <span class="p">)</span>
+                <span class="k">except</span> <span class="n">queue</span><span class="o">.</span><span class="n">Empty</span><span class="p">:</span>
+                    <span class="k">continue</span>
+
+            <span class="c1"># Stopping: return an empty result</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">empty_preds</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span>
+                    <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">diar_model</span><span class="o">.</span><span class="n">sortformer_modules</span><span class="o">.</span><span class="n">n_spk</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span>
+                <span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                <span class="n">empty_preds</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+            <span class="k">return</span> <span class="n">DiarizationResult</span><span class="p">(</span><span class="n">predictions</span><span class="o">=</span><span class="n">empty_preds</span><span class="p">,</span> <span class="n">speaker_timestamps</span><span class="o">=</span><span class="p">[])</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">"Unknown request type </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">request</span><span class="p">)))</span></div>
+
+
+<div class="viewcode-block" id="STMSortformerComponent.stop">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.STMSortformerComponent.stop">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span>
+        <span class="c1"># Unblock background thread and any waiting request.</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">stream_queue</span><span class="o">.</span><span class="n">put_nowait</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">pass</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">results_queue</span><span class="o">.</span><span class="n">put_nowait</span><span class="p">((</span><span class="kc">None</span><span class="p">,</span> <span class="p">[]))</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">pass</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">STMSortformerComponent</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">stop</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_cleanup</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_diar_thread"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_diar_thread</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">pass</span></div>
+
+
+
+<div class="viewcode-block" id="STMSortformerUtils">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.STMSortformerUtils">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">STMSortformerUtils</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Utility helpers for inspecting and visualizing streaming diarization output.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="STMSortformerUtils.show_diar_df">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.STMSortformerUtils.show_diar_df">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">show_diar_df</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">speaker_timestamps</span><span class="p">,</span> <span class="n">gap_threshold</span><span class="o">=</span><span class="mf">0.75</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Convert diarization timestamps into a formatted pandas DataFrame.</span>
+
+<span class="sd">        :param speaker_timestamps: List of per-speaker timestamp intervals</span>
+<span class="sd">                                   [[[start, end], ...], ...]</span>
+<span class="sd">        :type speaker_timestamps: list[list[list[float]]]</span>
+<span class="sd">        :param gap_threshold: Maximum allowed gap (in seconds) between segments to merge</span>
+<span class="sd">        :type gap_threshold: float</span>
+<span class="sd">        :return: DataFrame with columns ["Start Time", "End Time", "Speaker"],</span>
+<span class="sd">                 where times are formatted as HH:MM:SS.mmm</span>
+<span class="sd">        :rtype: pandas.DataFrame</span>
+<span class="sd">        """</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">spk_idx</span><span class="p">,</span> <span class="n">segments</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">speaker_timestamps</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">segments</span><span class="p">:</span>
+                <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                    <span class="p">{</span>
+                        <span class="s2">"Start Time"</span><span class="p">:</span> <span class="n">start</span><span class="p">,</span>
+                        <span class="s2">"End Time"</span><span class="p">:</span> <span class="n">end</span><span class="p">,</span>
+                        <span class="s2">"Speaker"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Speaker </span><span class="si">{</span><span class="n">spk_idx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                    <span class="p">}</span>
+                <span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Start Time"</span><span class="p">,</span> <span class="s2">"End Time"</span><span class="p">,</span> <span class="s2">"Speaker"</span><span class="p">])</span>
+
+        <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Start Time"</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="c1"># Merge consecutive segments for same speaker</span>
+        <span class="n">merged</span><span class="p">,</span> <span class="n">current</span> <span class="o">=</span> <span class="p">[],</span> <span class="n">df</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">iterrows</span><span class="p">():</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="n">row</span><span class="p">[</span><span class="s2">"Speaker"</span><span class="p">]</span> <span class="o">==</span> <span class="n">current</span><span class="p">[</span><span class="s2">"Speaker"</span><span class="p">]</span>
+                <span class="ow">and</span> <span class="n">row</span><span class="p">[</span><span class="s2">"Start Time"</span><span class="p">]</span> <span class="o">-</span> <span class="n">current</span><span class="p">[</span><span class="s2">"End Time"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">gap_threshold</span>
+            <span class="p">):</span>
+                <span class="n">current</span><span class="p">[</span><span class="s2">"End Time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"End Time"</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">merged</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">current</span><span class="p">)</span>
+                <span class="n">current</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+        <span class="n">merged</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">current</span><span class="p">)</span>
+
+        <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">merged</span><span class="p">)</span>
+
+        <span class="c1"># Convert to HH:MM:SS.mmm clock time</span>
+        <span class="n">fmt</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="k">lambda</span> <span class="n">ts</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%H:%M:%S."</span><span class="p">)</span>
+            <span class="o">+</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span><span class="o">.</span><span class="n">microsecond</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1000</span><span class="p">)</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+        <span class="n">df</span><span class="p">[</span><span class="s2">"Start Time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Start Time"</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">fmt</span><span class="p">)</span>
+        <span class="n">df</span><span class="p">[</span><span class="s2">"End Time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"End Time"</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">fmt</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">df</span><span class="p">[[</span><span class="s2">"Start Time"</span><span class="p">,</span> <span class="s2">"End Time"</span><span class="p">,</span> <span class="s2">"Speaker"</span><span class="p">]]</span></div>
+
+
+<div class="viewcode-block" id="STMSortformerUtils.rt_plot_diarout">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.STMSortformerUtils.rt_plot_diarout">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">rt_plot_diarout</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">preds</span><span class="p">,</span> <span class="n">frame_ms</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span> <span class="n">window_sec</span><span class="o">=</span><span class="mf">5.20</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Plot a real-time rolling window of diarization probabilities as a heatmap.</span>
+
+<span class="sd">        :param preds: Tensor containing diarization predictions with shape (T, S) or (1, T, S)</span>
+<span class="sd">        :type preds: torch.Tensor</span>
+<span class="sd">        :param frame_ms: Duration of each frame in milliseconds</span>
+<span class="sd">        :type frame_ms: float</span>
+<span class="sd">        :param window_sec: Duration of the rolling window to display in seconds</span>
+<span class="sd">        :type window_sec: float</span>
+<span class="sd">        :raises ValueError: If `preds` does not have 2 or 3 dimensions</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">preds</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="n">preds</span> <span class="o">=</span> <span class="n">preds</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">elif</span> <span class="n">preds</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Expected preds to have 2 or 3 dims, got shape </span><span class="si">{</span><span class="n">preds</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+
+        <span class="n">preds_np</span> <span class="o">=</span> <span class="n">preds</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
+        <span class="n">T</span><span class="p">,</span> <span class="n">S</span> <span class="o">=</span> <span class="n">preds_np</span><span class="o">.</span><span class="n">shape</span>
+
+        <span class="n">frame_sec</span> <span class="o">=</span> <span class="n">frame_ms</span> <span class="o">/</span> <span class="mf">1000.0</span>
+        <span class="n">window_frames</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">window_sec</span> <span class="o">/</span> <span class="n">frame_sec</span><span class="p">))</span>
+
+        <span class="c1"># Build window: last window_frames frames, left-pad if needed</span>
+        <span class="k">if</span> <span class="n">T</span> <span class="o">&gt;=</span> <span class="n">window_frames</span><span class="p">:</span>
+            <span class="n">window_np</span> <span class="o">=</span> <span class="n">preds_np</span><span class="p">[</span><span class="o">-</span><span class="n">window_frames</span><span class="p">:,</span> <span class="p">:]</span>
+            <span class="n">start_label</span> <span class="o">=</span> <span class="n">T</span> <span class="o">-</span> <span class="n">window_frames</span>
+            <span class="n">x_labels</span> <span class="o">=</span> <span class="p">[</span><span class="n">start_label</span> <span class="o">+</span> <span class="n">j</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">window_frames</span><span class="p">)]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">pad_len</span> <span class="o">=</span> <span class="n">window_frames</span> <span class="o">-</span> <span class="n">T</span>
+            <span class="n">pad</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">pad_len</span><span class="p">,</span> <span class="n">S</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">preds_np</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+            <span class="n">window_np</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">pad</span><span class="p">,</span> <span class="n">preds_np</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+            <span class="n">x_labels</span> <span class="o">=</span> <span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="n">pad_len</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">window_frames</span><span class="p">)]</span>
+
+        <span class="n">preds_mat</span> <span class="o">=</span> <span class="n">window_np</span><span class="o">.</span><span class="n">transpose</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_plot_diar_matrix</span><span class="p">(</span>
+            <span class="n">preds_mat</span><span class="p">,</span>
+            <span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Predictions (last </span><span class="si">{</span><span class="n">window_sec</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> s)"</span><span class="p">,</span>
+            <span class="n">frame_label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">frame_ms</span><span class="si">}</span><span class="s2"> ms Frames (rolling window)"</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="STMSortformerUtils.save_final_diarout">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.STMSortformerUtils.save_final_diarout">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">save_final_diarout</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">preds</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Save the final diarization probability matrix as an image file.</span>
+
+<span class="sd">        :param preds: Tensor containing full diarization predictions with shape (T, S)</span>
+<span class="sd">        :type preds: torch.Tensor</span>
+<span class="sd">        """</span>
+        <span class="n">preds_mat</span> <span class="o">=</span> <span class="n">preds</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span><span class="o">.</span><span class="n">transpose</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_plot_diar_matrix</span><span class="p">(</span>
+            <span class="n">preds_mat</span><span class="p">,</span>
+            <span class="n">title</span><span class="o">=</span><span class="s2">"Predictions"</span><span class="p">,</span>
+            <span class="n">frame_label</span><span class="o">=</span><span class="s2">"80 ms Frames"</span><span class="p">,</span>
+            <span class="n">save_path</span><span class="o">=</span><span class="s2">"plot.png"</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="STMSortformerUtils._plot_diar_matrix">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.STMSortformerUtils._plot_diar_matrix">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_plot_diar_matrix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">preds_mat</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">frame_label</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Internal helper to plot a diarization probability matrix as a heatmap.</span>
+
+<span class="sd">        :param preds_mat: 2D array of shape (num_speakers, num_frames) with probabilities</span>
+<span class="sd">        :type preds_mat: numpy.ndarray</span>
+<span class="sd">        :param title: Title text for the plot</span>
+<span class="sd">        :type title: str</span>
+<span class="sd">        :param frame_label: Label for the x-axis indicating frame/time units</span>
+<span class="sd">        :type frame_label: str</span>
+<span class="sd">        :param save_path: Optional path to save the plot image; if None, the plot is shown</span>
+<span class="sd">        :type save_path: str | None</span>
+<span class="sd">        """</span>
+        <span class="n">yticklabels</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"spk</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">preds_mat</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])]</span>
+        <span class="n">yticks</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">yticklabels</span><span class="p">))</span>
+        <span class="n">cmap_str</span><span class="p">,</span> <span class="n">grid_color_p</span> <span class="o">=</span> <span class="s2">"viridis"</span><span class="p">,</span> <span class="s2">"gray"</span>
+        <span class="n">LW</span><span class="p">,</span> <span class="n">FS</span> <span class="o">=</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mi">18</span>
+
+        <span class="n">fig</span><span class="p">,</span> <span class="n">axs</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+        <span class="n">axs</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">preds_mat</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">cmap_str</span><span class="p">,</span> <span class="n">interpolation</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">)</span>
+        <span class="n">axs</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">FS</span><span class="p">)</span>
+        <span class="n">axs</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">preds_mat</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">1</span><span class="p">),</span> <span class="n">minor</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">axs</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="n">yticks</span><span class="p">)</span>
+        <span class="n">axs</span><span class="o">.</span><span class="n">set_yticklabels</span><span class="p">(</span><span class="n">yticklabels</span><span class="p">)</span>
+        <span class="n">axs</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="n">frame_label</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="n">FS</span><span class="p">)</span>
+        <span class="n">axs</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">which</span><span class="o">=</span><span class="s2">"minor"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">grid_color_p</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"-"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="n">LW</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">save_path</span><span class="p">:</span>
+            <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">save_path</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="STMSortformer">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.STMSortformer">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">STMSortformer</span><span class="p">(</span><span class="n">SICConnector</span><span class="p">):</span>
+    <span class="n">component_class</span> <span class="o">=</span> <span class="n">STMSortformerComponent</span>
+    <span class="n">component_group</span> <span class="o">=</span> <span class="s2">"StreamingSortformer"</span></div>
+
+
+
+<div class="viewcode-block" id="main">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.streaming_sortformer.stm_sortformer.main">[docs]</a>
+<span class="nd">@service_command</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Run a ComponentManager that can start the Streaming Sortformer diarization Component.</span>
+<span class="sd">    """</span>
+    <span class="n">SICComponentManager</span><span class="p">([</span><span class="n">STMSortformerComponent</span><span class="p">],</span> <span class="n">component_group</span><span class="o">=</span><span class="s2">"StreamingSortformer"</span><span class="p">)</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

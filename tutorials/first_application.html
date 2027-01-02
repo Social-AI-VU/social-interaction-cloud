@@ -1,0 +1,309 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2: Your First Own Application &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../_static/sic_mini_logo.svg"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="3: Using a Service" href="2_service.html" />
+    <link rel="prev" title="1: Installation" href="1_installation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../tutorials.html">Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-1-installation">Tutorial 1: Installation</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../tutorials.html#tutorial-2-your-first-own-application">Tutorial 2: Your First Own Application</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">2: Your First Own Application</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#how-app-py-works">How app.py works</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-1-change-a-setting">Step 1: change a setting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-2-change-the-image">Step 2: change the image</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-3-take-a-photo">Step 3: take a photo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-4-repair-the-check">Step 4: repair the check</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#save-your-work-on-github">Save your work on GitHub</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#try-it-yourself">Try it yourself</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#if-it-does-not-work">If it does not work</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-to-do-next">What to do next</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-3-using-a-service">Tutorial 3: Using a Service</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-4-listen-and-speak">Tutorial 4: Listen and Speak</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-5-talk-with-a-language-model">Tutorial 5: Talk with a Language Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-6-your-application-on-a-nao">Tutorial 6: Your Application on a NAO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-7-motion-of-the-nao">Tutorial 7: Motion of the NAO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-8-your-application-on-a-reachy-mini">Tutorial 8: Your Application on a Reachy Mini</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#tutorial-9-a-structured-conversation-with-nardial">Tutorial 9: A Structured Conversation with Nardial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#extra-dialogflow">Extra: Dialogflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials.html#further-reading">Further reading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../tutorials.html">Tutorials</a></li>
+      <li class="breadcrumb-item active">2: Your First Own Application</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorials/first_application.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="your-first-own-application">
+<h1>2: Your First Own Application<a class="headerlink" href="#your-first-own-application" title="Link to this heading"></a></h1>
+<p>In this tutorial you read the application of your project, and change it in three small steps. At the end, it shows a black and
+white image of your camera and takes a photo when you press a key.</p>
+<p>You need the project from <a class="reference internal" href="1_installation.html"><span class="doc">1: Installation</span></a>, with Redis running. You do not need a robot or a key for a service.</p>
+<section id="how-app-py-works">
+<h2>How app.py works<a class="headerlink" href="#how-app-py-works" title="Link to this heading"></a></h2>
+<p>Open <code class="docutils literal notranslate"><span class="pre">app.py</span></code> in your project. The application is one class, <code class="docutils literal notranslate"><span class="pre">MyApp</span></code>. It has four parts:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 80.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p><strong>Part</strong></p></th>
+<th class="head"><p><strong>What it does</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">__init__()</span></code></p></td>
+<td><p>Prepares the application, and calls <code class="docutils literal notranslate"><span class="pre">setup()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">setup()</span></code></p></td>
+<td><p>Chooses the devices and services, and connects them to your functions</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">on_image()</span></code></p></td>
+<td><p>Receives each new image. A function that SIC calls for you is a <em>callback</em></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run()</span></code></p></td>
+<td><p>Repeats until you stop the application. Here it shows the images</p></td>
+</tr>
+</tbody>
+</table>
+<p>These two lines in <code class="docutils literal notranslate"><span class="pre">setup()</span></code> do the most important work:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">desktop</span> <span class="o">=</span> <span class="n">Desktop</span><span class="p">(</span><span class="n">camera_conf</span><span class="o">=</span><span class="n">DesktopCameraConf</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">desktop</span><span class="o">.</span><span class="n">camera</span><span class="o">.</span><span class="n">register_callback</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">on_image</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The first line chooses your computer as the device, with settings for its camera. <code class="docutils literal notranslate"><span class="pre">self.desktop.camera</span></code> is a <em>connector</em>.
+You use it as a remote control: it starts the camera, and passes on what the camera sends. The second line
+says: call <code class="docutils literal notranslate"><span class="pre">on_image()</span></code> for every new image.</p>
+<p>So an image makes this journey:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">camera</span>  <span class="o">-&gt;</span>  <span class="n">on_image</span><span class="p">()</span>  <span class="o">-&gt;</span>  <span class="bp">self</span><span class="o">.</span><span class="n">images</span>  <span class="o">-&gt;</span>  <span class="n">run</span><span class="p">()</span>  <span class="o">-&gt;</span>  <span class="n">window</span>
+</pre></div>
+</div>
+<p>Why does <code class="docutils literal notranslate"><span class="pre">on_image()</span></code> not show the image itself? SIC calls it in another <em>thread</em>, a part of the program that runs at the same time
+as <code class="docutils literal notranslate"><span class="pre">run()</span></code>. OpenCV can only show a window reliably from <code class="docutils literal notranslate"><span class="pre">run()</span></code>. The queue <code class="docutils literal notranslate"><span class="pre">self.images</span></code> passes the images safely from one to
+the other.</p>
+</section>
+<section id="step-1-change-a-setting">
+<h2>Step 1: change a setting<a class="headerlink" href="#step-1-change-a-setting" title="Link to this heading"></a></h2>
+<p>Your image is mirrored now, because of <code class="docutils literal notranslate"><span class="pre">flip=1</span></code>. Turn that off in <code class="docutils literal notranslate"><span class="pre">setup()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">desktop</span> <span class="o">=</span> <span class="n">Desktop</span><span class="p">(</span><span class="n">camera_conf</span><span class="o">=</span><span class="n">DesktopCameraConf</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="kc">None</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Save the file, and start the application again:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>app.py
+</pre></div>
+</div>
+<p><strong>What you should see:</strong> the image is no longer a mirror. Hold up some text: you can read it in the window.</p>
+</section>
+<section id="step-2-change-the-image">
+<h2>Step 2: change the image<a class="headerlink" href="#step-2-change-the-image" title="Link to this heading"></a></h2>
+<p>Replace <code class="docutils literal notranslate"><span class="pre">on_image()</span></code> by this version. It makes each image black and white before it goes to the queue:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">on_image</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""SIC calls this for every new image, in another thread than run()."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">images</span><span class="o">.</span><span class="n">full</span><span class="p">():</span>  <span class="c1"># skip images that we cannot show in time</span>
+        <span class="n">gray</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">cvtColor</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">image</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">COLOR_BGR2GRAY</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">images</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">gray</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Start the application again.</p>
+<p><strong>What you should see:</strong> a black and white image.</p>
+<p><code class="docutils literal notranslate"><span class="pre">message.image</span></code> is a normal NumPy array, so you can use everything from OpenCV and NumPy on it. Keep a callback short. While it is
+busy, new images have to wait.</p>
+</section>
+<section id="step-3-take-a-photo">
+<h2>Step 3: take a photo<a class="headerlink" href="#step-3-take-a-photo" title="Link to this heading"></a></h2>
+<p>The window already looks at the keyboard, to stop when you press <code class="docutils literal notranslate"><span class="pre">q</span></code>. Find these two lines in <code class="docutils literal notranslate"><span class="pre">run()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">cv2</span><span class="o">.</span><span class="n">waitKey</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="nb">ord</span><span class="p">(</span><span class="s2">"q"</span><span class="p">):</span>
+    <span class="k">break</span>
+</pre></div>
+</div>
+<p>Replace them by these lines. Keep them at the same distance from the left:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">key</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">waitKey</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="nb">ord</span><span class="p">(</span><span class="s2">"q"</span><span class="p">):</span>
+    <span class="k">break</span>
+<span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="nb">ord</span><span class="p">(</span><span class="s2">"s"</span><span class="p">):</span>
+    <span class="n">file_name</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"photo_%H%M%S.png"</span><span class="p">)</span>
+    <span class="n">cv2</span><span class="o">.</span><span class="n">imwrite</span><span class="p">(</span><span class="n">file_name</span><span class="p">,</span> <span class="n">image</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Saved </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">file_name</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>This uses <code class="docutils literal notranslate"><span class="pre">time</span></code>, so add it to the imports at the top of the file, below <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">queue</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+</pre></div>
+</div>
+<p>Start the application again. Click on the window, and press <code class="docutils literal notranslate"><span class="pre">s</span></code>.</p>
+<p><strong>What you should see:</strong> a line with <code class="docutils literal notranslate"><span class="pre">Saved</span> <span class="pre">photo_...</span></code> in the terminal, and a new file in the folder of your project.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Photos of people are personal data. Add this line to the file <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code>, so that Git does not put them on GitHub:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>photo_*.png
+</pre></div>
+</div>
+</div>
+</section>
+<section id="step-4-repair-the-check">
+<h2>Step 4: repair the check<a class="headerlink" href="#step-4-repair-the-check" title="Link to this heading"></a></h2>
+<p>Your project has a check that starts the application with a fake camera. GitHub runs it after every push. Run it yourself:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>unittest<span class="w"> </span>discover<span class="w"> </span>tests<span class="w"> </span>-v
+</pre></div>
+</div>
+<p><strong>What you should see:</strong> the check fails. That is correct, because it still expects images with colours.
+Open <code class="docutils literal notranslate"><span class="pre">tests/run_without_camera.py</span></code> and find this line in <code class="docutils literal notranslate"><span class="pre">fake_window()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">assert</span> <span class="n">image</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">48</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">image</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">-</span> <span class="mi">200</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">5</span>
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">3</span></code> stands for the three colours: blue, green and red. A black and white image does not have them, so remove it:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">assert</span> <span class="n">image</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">48</span><span class="p">,</span> <span class="mi">64</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">image</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">-</span> <span class="mi">200</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">5</span>
+</pre></div>
+</div>
+<p>Run the check again. It now ends with <code class="docutils literal notranslate"><span class="pre">OK</span></code>. Change the check each time that you change on purpose what the
+application shows.</p>
+</section>
+<section id="save-your-work-on-github">
+<h2>Save your work on GitHub<a class="headerlink" href="#save-your-work-on-github" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>add<span class="w"> </span>app.py<span class="w"> </span>tests<span class="w"> </span>.gitignore
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Show a black and white image and take photos"</span>
+git<span class="w"> </span>push
+</pre></div>
+</div>
+</section>
+<section id="try-it-yourself">
+<h2>Try it yourself<a class="headerlink" href="#try-it-yourself" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Show the image at half the size, with <code class="docutils literal notranslate"><span class="pre">fx</span></code> and <code class="docutils literal notranslate"><span class="pre">fy</span></code> in <code class="docutils literal notranslate"><span class="pre">DesktopCameraConf</span></code>.</p></li>
+<li><p>Let the key <code class="docutils literal notranslate"><span class="pre">g</span></code> switch between colour and black and white.</p></li>
+<li><p>Put a text on the image with <code class="docutils literal notranslate"><span class="pre">cv2.putText()</span></code>.</p></li>
+</ul>
+</section>
+<section id="if-it-does-not-work">
+<h2>If it does not work<a class="headerlink" href="#if-it-does-not-work" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">IndentationError</span></code>: a line has the wrong distance from the left. Compare it with the lines around it.</p></li>
+<li><p>Nothing happens when you press <code class="docutils literal notranslate"><span class="pre">s</span></code>: click on the window with the image first. It does not work in the terminal.</p></li>
+<li><p>The window stays away: read the first error in the terminal. For Redis and the camera, see the end of <a class="reference internal" href="1_installation.html"><span class="doc">1: Installation</span></a>.</p></li>
+</ul>
+</section>
+<section id="what-to-do-next">
+<h2>What to do next<a class="headerlink" href="#what-to-do-next" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Continue with <a class="reference internal" href="2_service.html"><span class="doc">3: Using a Service</span></a>, and let an application find faces.</p></li>
+<li><p><a class="reference internal" href="../architecture/building_blocks.html"><span class="doc">Building Blocks of SIC</span></a> explains the parts of SIC, such as connectors and services.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="1_installation.html" class="btn btn-neutral float-left" title="1: Installation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="2_service.html" class="btn btn-neutral float-right" title="3: Using a Service" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

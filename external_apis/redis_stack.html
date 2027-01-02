@@ -1,0 +1,189 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redis Stack &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../_static/sic_mini_logo.svg"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="How SIC Works" href="../architecture.html" />
+    <link rel="prev" title="Getting a google dialogflow key" href="google_dialogflow_key.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../external_apis.html">Connecting to External APIs</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../external_apis.html#google-cloud-platform">Google Cloud Platform</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../external_apis.html#redis-stack">Redis Stack</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Redis Stack</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#start-it-together-with-the-service">Start it together with the service</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#start-it-yourself">Start it yourself</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#look-at-your-data">Look at your data</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#use-it-in-your-application">Use it in your application</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../external_apis.html">Connecting to External APIs</a></li>
+      <li class="breadcrumb-item active">Redis Stack</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/external_apis/redis_stack.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="redis-stack">
+<h1>Redis Stack<a class="headerlink" href="#redis-stack" title="Link to this heading"></a></h1>
+<p>Most applications only need the normal Redis from <a class="reference internal" href="../tutorials/1_installation.html"><span class="doc">1: Installation</span></a>.
+<a class="reference external" href="https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/">Redis Stack</a> is Redis with extra parts.
+You need it to search documents by their meaning, for example to let a language model answer questions about your own
+documents (RAG). In SIC, these requests of the <code class="docutils literal notranslate"><span class="pre">RedisDatastore</span></code> service need it:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">IngestVectorDocsRequest</span></code>, to store documents</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">QueryVectorDBRequest</span></code>, to search in them</p></li>
+</ul>
+<p>These requests also need extra Python packages, to read PDF files and to make embeddings. Install them where the service runs:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"social-interaction-cloud[datastore]"</span>
+</pre></div>
+</div>
+<p>Redis Stack replaces the normal Redis. Stop the normal Redis first, because both use port 6379.</p>
+<section id="start-it-together-with-the-service">
+<h2>Start it together with the service<a class="headerlink" href="#start-it-together-with-the-service" title="Link to this heading"></a></h2>
+<p>You need <a class="reference external" href="https://docs.docker.com/get-started/get-docker/">Docker</a>. This command starts Redis Stack in Docker, and then
+the datastore service:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>run-redis<span class="w"> </span>--data-dir<span class="w"> </span>/path/to/your/data
+</pre></div>
+</div>
+<p>Redis keeps its data in the folder after <code class="docutils literal notranslate"><span class="pre">--data-dir</span></code>. Do you have your own password in <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code>? Then add
+<code class="docutils literal notranslate"><span class="pre">--env-file</span> <span class="pre">conf/.env</span></code>, and a new container gets that password. Use <code class="docutils literal notranslate"><span class="pre">run-redis</span> <span class="pre">--help</span></code> to see the other options.</p>
+</section>
+<section id="start-it-yourself">
+<h2>Start it yourself<a class="headerlink" href="#start-it-yourself" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>redis-stack<span class="w"> </span>-p<span class="w"> </span><span class="m">127</span>.0.0.1:6379:6379<span class="w"> </span>-p<span class="w"> </span><span class="m">127</span>.0.0.1:8001:8001<span class="w"> </span>-e<span class="w"> </span><span class="nv">REDIS_ARGS</span><span class="o">=</span><span class="s2">"--requirepass changemeplease"</span><span class="w"> </span>-v<span class="w"> </span>redis-stack-data:/data<span class="w"> </span>redis/redis-stack:latest
+</pre></div>
+</div>
+<p>Then start the service with <code class="docutils literal notranslate"><span class="pre">run-redis</span> <span class="pre">--skip-docker</span></code>.</p>
+<p>With both ways, only your own computer can connect to Redis Stack. To use it with a robot, see
+<a class="reference internal" href="../architecture/connection_settings.html"><span class="doc">Connection settings</span></a>.</p>
+</section>
+<section id="look-at-your-data">
+<h2>Look at your data<a class="headerlink" href="#look-at-your-data" title="Link to this heading"></a></h2>
+<p>Redis Stack comes with RedisInsight, a website to look at the data. Open <a class="reference external" href="http://localhost:8001">http://localhost:8001</a> while Redis Stack runs.</p>
+</section>
+<section id="use-it-in-your-application">
+<h2>Use it in your application<a class="headerlink" href="#use-it-in-your-application" title="Link to this heading"></a></h2>
+<p>Give the password of Redis Stack in the configuration:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">redis_conf</span> <span class="o">=</span> <span class="n">RedisDatastoreConf</span><span class="p">(</span>
+    <span class="n">host</span><span class="o">=</span><span class="s2">"127.0.0.1"</span><span class="p">,</span>
+    <span class="n">port</span><span class="o">=</span><span class="mi">6379</span><span class="p">,</span>
+    <span class="n">password</span><span class="o">=</span><span class="s2">"changemeplease"</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><a class="reference external" href="https://github.com/Social-AI-VU/sic-demos/blob/main/demos/datastore/demo_RAG.py">demo_RAG.py</a> is a complete example.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="google_dialogflow_key.html" class="btn btn-neutral float-left" title="Getting a google dialogflow key" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../architecture.html" class="btn btn-neutral float-right" title="How SIC Works" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

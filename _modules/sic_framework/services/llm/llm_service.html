@@ -1,0 +1,633 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.services.llm.llm_service &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.services.llm.llm_service</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.services.llm.llm_service</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">LLM service.</span>
+
+<span class="sd">This service sends text prompts to a large language model and returns the generated responses. Where the</span>
+<span class="sd">requests go is a setting in the configuration, the provider. See providers.py for the possible providers.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICComponentManager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.commands</span><span class="w"> </span><span class="kn">import</span> <span class="n">service_command</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.connector</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICConnector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICFailureMessage</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.service_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICService</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_sic_instance</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.services.llm.adapter</span><span class="w"> </span><span class="kn">import</span> <span class="n">INVALID_ANSWER</span><span class="p">,</span> <span class="n">NoAnswerError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.services.llm.llm_messages</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">AvailableModels</span><span class="p">,</span>
+    <span class="n">AvailableModelsRequest</span><span class="p">,</span>
+    <span class="n">LLMConf</span><span class="p">,</span>
+    <span class="n">LLMRequest</span><span class="p">,</span>
+    <span class="n">LLMResponse</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.services.llm.openai_adapter</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAIAdapter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.services.llm.providers</span><span class="w"> </span><span class="kn">import</span> <span class="n">PROVIDERS</span><span class="p">,</span> <span class="n">resolve_endpoint</span>
+
+<span class="c1"># An application waits 100 seconds for a reply by default. The client would wait 10 minutes, and the service cannot</span>
+<span class="c1"># answer another request in the meantime.</span>
+<span class="n">SERVER_TIMEOUT</span> <span class="o">=</span> <span class="mi">90</span>  <span class="c1"># seconds</span>
+<span class="n">MAX_RETRIES</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="n">RETRY_DELAY</span> <span class="o">=</span> <span class="mf">0.5</span>  <span class="c1"># seconds</span>
+
+
+<div class="viewcode-block" id="TimeLimitError">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.TimeLimitError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TimeLimitError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The application does not wait for the answer anymore."""</span></div>
+
+
+
+<span class="n">TIME_LIMIT_PASSED</span> <span class="o">=</span> <span class="s2">"The application stopped waiting before the answer was complete"</span>
+
+
+<div class="viewcode-block" id="LLMComponent">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LLMComponent</span><span class="p">(</span><span class="n">SICService</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    LLM service component for natural language generation.</span>
+
+<span class="sd">    The component keeps one client connection to the server of the provider in its LLMConf. It answers an</span>
+<span class="sd">    LLMRequest with an LLMResponse, in one piece or streamed, and an AvailableModelsRequest with the names</span>
+<span class="sd">    of the models on the server.</span>
+
+<span class="sd">    GPT and Nebula are aliases of this component. They override the class attributes below.</span>
+<span class="sd">    """</span>
+
+    <span class="c1"># The class of all responses and stream chunks.</span>
+    <span class="n">response_class</span> <span class="o">=</span> <span class="n">LLMResponse</span>
+    <span class="c1"># The provider of an alias. None means that the configuration must name one.</span>
+    <span class="n">default_provider</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># Other providers that the configuration of an alias may name.</span>
+    <span class="n">other_providers</span> <span class="o">=</span> <span class="p">()</span>
+    <span class="c1"># The temperature if the application does not give one. None leaves it to the model.</span>
+    <span class="n">default_temp</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># Many models only accept a system message at the start of the conversation.</span>
+    <span class="n">system_message_first</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="c1"># True adds the usage data and the complete server response to every response, also when not asked for.</span>
+    <span class="n">send_raw_response</span> <span class="o">=</span> <span class="kc">False</span>
+
+<div class="viewcode-block" id="LLMComponent.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">LLMComponent</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="n">provider</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_choose_provider</span><span class="p">()</span>
+        <span class="n">base_url</span><span class="p">,</span> <span class="n">api_key</span> <span class="o">=</span> <span class="n">resolve_endpoint</span><span class="p">(</span>
+            <span class="n">provider</span><span class="p">,</span>
+            <span class="n">base_url</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_get_param</span><span class="p">(</span><span class="s2">"base_url"</span><span class="p">),</span>
+            <span class="n">api_key</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">api_key</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">adapter_class</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_load_adapter_class</span><span class="p">(</span><span class="n">provider</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">adapter</span> <span class="o">=</span> <span class="n">adapter_class</span><span class="p">(</span><span class="n">PROVIDERS</span><span class="p">[</span><span class="n">provider</span><span class="p">],</span> <span class="n">base_url</span><span class="p">,</span> <span class="n">api_key</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">SERVER_TIMEOUT</span><span class="p">)</span>
+        <span class="c1"># What can go wrong with a request</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">request_errors</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">request_errors</span> <span class="o">+</span> <span class="p">(</span><span class="n">NoAnswerError</span><span class="p">,</span> <span class="n">TimeLimitError</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent.preload">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent.preload">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">preload</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Load whatever is slow once per process, before any application connects.</span>
+
+<span class="sd">        The process that runs the service calls this before it starts a component manager. A service that has</span>
+<span class="sd">        nothing slow to load does not need this method.</span>
+<span class="sd">        """</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="c1"># Importing the package of Anthropic can take longer than an application waits for the component to start.</span>
+            <span class="bp">cls</span><span class="o">.</span><span class="n">_load_adapter_class</span><span class="p">(</span><span class="s2">"anthropic"</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+            <span class="k">pass</span>  <span class="c1"># The extra is not installed. Only an application that needs it gets the error.</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent.get_inputs">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent.get_inputs">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_inputs</span><span class="p">():</span>
+        <span class="c1"># AvailableModelsRequest is not listed here, because a service waits for a message of every input</span>
+        <span class="c1"># type it lists. Requests reach on_request without being listed.</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">LLMRequest</span><span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent.get_output">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent.get_output">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_output</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">response_class</span></div>
+
+
+    <span class="c1"># This function is optional</span>
+<div class="viewcode-block" id="LLMComponent.get_conf">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent.get_conf">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_conf</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">LLMConf</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent._get_param">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent._get_param">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_param</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Read a setting that a configuration made by an older SIC version does not have."""</span>
+        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent._choose_provider">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent._choose_provider">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_choose_provider</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Take the provider from the configuration, except for an alias, which has its own."""</span>
+        <span class="n">provider</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_param</span><span class="p">(</span><span class="s2">"provider"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">default_provider</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">provider</span>
+        <span class="k">if</span> <span class="n">provider</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">other_providers</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">provider</span>
+        <span class="k">if</span> <span class="n">provider</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">default_provider</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">"</span><span class="si">%s</span><span class="s2"> always uses provider '</span><span class="si">%s</span><span class="s2">' and ignores provider '</span><span class="si">%s</span><span class="s2">'. Use LLM to choose a provider."</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">get_component_name</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">default_provider</span><span class="p">,</span> <span class="n">provider</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">default_provider</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent._load_adapter_class">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent._load_adapter_class">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_load_adapter_class</span><span class="p">(</span><span class="n">provider</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Import the adapter of Anthropic only when it is used, because its package is an optional extra."""</span>
+        <span class="k">if</span> <span class="n">PROVIDERS</span><span class="p">[</span><span class="n">provider</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"adapter"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"anthropic"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">OpenAIAdapter</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.services.llm.anthropic_adapter</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnthropicAdapter</span>
+        <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
+                <span class="s2">"provider '</span><span class="si">{}</span><span class="s2">' needs an extra package on the machine that runs the service. Install it with: "</span>
+                <span class="s2">"pip install social-interaction-cloud[llm-anthropic] (</span><span class="si">{}</span><span class="s2">)"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">provider</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">AnthropicAdapter</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent._build_messages">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent._build_messages">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_build_messages</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Construct the chat messages list from a request and the system message in the configuration.</span>
+
+<span class="sd">        A server can only use its cache for the part at the start that is the same as in an earlier request. So</span>
+<span class="sd">        what changes with every request comes last, and nothing that changes, such as the time, is added here.</span>
+<span class="sd">        """</span>
+        <span class="n">role_messages</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">msg</span> <span class="k">for</span> <span class="n">msg</span> <span class="ow">in</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s2">"role_messages"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_chat_message</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="p">]</span>
+        <span class="n">system_messages</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"system"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">text</span><span class="p">}</span>
+            <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">system_message</span><span class="p">,</span> <span class="n">request</span><span class="o">.</span><span class="n">system_message</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">text</span>
+        <span class="p">]</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">system_message_first</span><span class="p">:</span>
+            <span class="n">messages</span> <span class="o">=</span> <span class="n">system_messages</span> <span class="o">+</span> <span class="n">role_messages</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">messages</span> <span class="o">=</span> <span class="n">role_messages</span> <span class="o">+</span> <span class="n">system_messages</span>
+
+        <span class="k">for</span> <span class="n">context_message</span> <span class="ow">in</span> <span class="n">request</span><span class="o">.</span><span class="n">context_messages</span> <span class="ow">or</span> <span class="p">[]:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_chat_message</span><span class="p">(</span><span class="n">context_message</span><span class="p">):</span>
+                <span class="n">messages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">context_message</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">messages</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">context_message</span><span class="p">})</span>
+
+        <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">prompt</span><span class="p">:</span>
+            <span class="n">messages</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">request</span><span class="o">.</span><span class="n">prompt</span><span class="p">})</span>
+
+        <span class="k">return</span> <span class="n">messages</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent._is_chat_message">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent._is_chat_message">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_is_chat_message</span><span class="p">(</span><span class="n">message</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""True for a dict in the format of the API, such as {"role": "user", "content": "Hello"}."""</span>
+        <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"role"</span> <span class="ow">in</span> <span class="n">message</span> <span class="ow">and</span> <span class="s2">"content"</span> <span class="ow">in</span> <span class="n">message</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent._build_arguments">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent._build_arguments">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_build_arguments</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Construct the arguments of the API call. Settings in the request go before those in the configuration.</span>
+<span class="sd">        """</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">setting</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+            <span class="c1"># Compare with None, because 0 is a valid temperature</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">value</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_param</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">setting</span><span class="p">(</span><span class="s2">"model"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">NoAnswerError</span><span class="p">(</span><span class="s2">"No model is set. Set model in the configuration or in the request"</span><span class="p">)</span>
+
+        <span class="n">temp</span> <span class="o">=</span> <span class="n">setting</span><span class="p">(</span><span class="s2">"temp"</span><span class="p">)</span>
+        <span class="n">reasoning_effort</span> <span class="o">=</span> <span class="n">setting</span><span class="p">(</span><span class="s2">"reasoning_effort"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">setting</span><span class="p">(</span><span class="s2">"model"</span><span class="p">)</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">model</span><span class="p">:</span>
+            <span class="c1"># The effort in the configuration was chosen for its own model. Another model may reject it.</span>
+            <span class="n">reasoning_effort</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s2">"reasoning_effort"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">build_arguments</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_build_messages</span><span class="p">(</span><span class="n">request</span><span class="p">),</span> <span class="p">{</span>
+            <span class="s2">"model"</span><span class="p">:</span> <span class="n">setting</span><span class="p">(</span><span class="s2">"model"</span><span class="p">),</span>
+            <span class="s2">"temp"</span><span class="p">:</span> <span class="n">temp</span> <span class="k">if</span> <span class="n">temp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">default_temp</span><span class="p">,</span>
+            <span class="s2">"max_tokens"</span><span class="p">:</span> <span class="n">setting</span><span class="p">(</span><span class="s2">"max_tokens"</span><span class="p">),</span>
+            <span class="s2">"reasoning_effort"</span><span class="p">:</span> <span class="n">reasoning_effort</span><span class="p">,</span>
+            <span class="s2">"response_format"</span><span class="p">:</span> <span class="n">setting</span><span class="p">(</span><span class="s2">"response_format"</span><span class="p">),</span>
+            <span class="s2">"extra_body"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_param</span><span class="p">(</span><span class="s2">"extra_body"</span><span class="p">),</span>
+            <span class="s2">"cache_prompt"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_param</span><span class="p">(</span><span class="s2">"cache_prompt"</span><span class="p">),</span>
+        <span class="p">})</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent._get_deadline">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent._get_deadline">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_deadline</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Find the moment at which the application stops waiting for the reply.</span>
+
+<span class="sd">        The time that the request waited behind another one counts too. Both timestamps come from Redis, so the clocks</span>
+<span class="sd">        of the two machines do not have to be equal.</span>
+
+<span class="sd">        :return: A value of time.monotonic(), or None if there is no limit</span>
+<span class="sd">        """</span>
+        <span class="n">timeout</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s2">"_timeout"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">timeout</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">now</span><span class="p">,</span> <span class="n">sent</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_timestamp</span><span class="p">(),</span> <span class="n">request</span><span class="o">.</span><span class="n">_timestamp</span>  <span class="c1"># tuples of (seconds, microseconds)</span>
+        <span class="n">waited</span> <span class="o">=</span> <span class="n">now</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">sent</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="n">now</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">sent</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="mf">1e6</span>
+        <span class="k">return</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">+</span> <span class="n">timeout</span> <span class="o">-</span> <span class="n">waited</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent._get_time_left">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent._get_time_left">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_time_left</span><span class="p">(</span><span class="n">deadline</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        :return: The seconds until the deadline</span>
+<span class="sd">        :raises TimeLimitError: If the deadline has passed</span>
+<span class="sd">        """</span>
+        <span class="n">time_left</span> <span class="o">=</span> <span class="n">deadline</span> <span class="o">-</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">time_left</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">TimeLimitError</span><span class="p">(</span><span class="n">TIME_LIMIT_PASSED</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">time_left</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent._call_server">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent._call_server">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_call_server</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">function</span><span class="p">,</span> <span class="n">deadline</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Call a function of the adapter, and try again after an error that can be temporary.</span>
+
+<span class="sd">        :param function: The function to call, such as self.adapter.create</span>
+<span class="sd">        :param deadline: When all attempts together must be finished, or None</span>
+<span class="sd">        :param kwargs: The arguments of the function</span>
+<span class="sd">        """</span>
+        <span class="k">for</span> <span class="n">retries_left</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">MAX_RETRIES</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">deadline</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">kwargs</span><span class="p">[</span><span class="s2">"timeout"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">SERVER_TIMEOUT</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_time_left</span><span class="p">(</span><span class="n">deadline</span><span class="p">))</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">function</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+            <span class="k">except</span> <span class="bp">self</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">retry_errors</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">retries_left</span><span class="p">:</span>
+                    <span class="k">raise</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">RETRY_DELAY</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent._get_response">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent._get_response">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_response</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Generate a response in one piece.</span>
+
+<span class="sd">        :param request: The request to answer</span>
+<span class="sd">        :type request: LLMRequest</span>
+<span class="sd">        :return: The complete response</span>
+<span class="sd">        """</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">answer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_call_server</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">create</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_deadline</span><span class="p">(</span><span class="n">request</span><span class="p">),</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_build_arguments</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+            <span class="p">)</span>
+        <span class="k">except</span> <span class="bp">self</span><span class="o">.</span><span class="n">request_errors</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">response_class</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_report_error</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warn_if_no_answer</span><span class="p">(</span><span class="n">answer</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">answer</span><span class="o">.</span><span class="n">finish_reason</span><span class="p">)</span>
+        <span class="n">output</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">response_class</span><span class="p">(</span>
+            <span class="n">answer</span><span class="o">.</span><span class="n">text</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">count_tokens</span><span class="p">(</span><span class="n">answer</span><span class="o">.</span><span class="n">usage</span><span class="p">),</span>
+            <span class="n">finish_reason</span><span class="o">=</span><span class="n">answer</span><span class="o">.</span><span class="n">finish_reason</span><span class="p">,</span>
+            <span class="n">cached_tokens</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">count_cached_tokens</span><span class="p">(</span><span class="n">answer</span><span class="o">.</span><span class="n">usage</span><span class="p">),</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">send_raw_response</span><span class="p">:</span>
+            <span class="n">output</span><span class="o">.</span><span class="n">raw_response</span> <span class="o">=</span> <span class="n">answer</span><span class="o">.</span><span class="n">raw_response</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_send_usage_data</span><span class="p">():</span>
+            <span class="n">output</span><span class="o">.</span><span class="n">usage_data</span> <span class="o">=</span> <span class="n">answer</span><span class="o">.</span><span class="n">usage</span>
+        <span class="k">return</span> <span class="n">output</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent._stream_response">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent._stream_response">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_stream_response</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Generate a response and send every piece over the output channel as soon as it arrives.</span>
+
+<span class="sd">        :param request: The request to answer</span>
+<span class="sd">        :type request: LLMRequest</span>
+<span class="sd">        :return: The complete response, so that a caller of request() does not have to collect the pieces</span>
+<span class="sd">        """</span>
+        <span class="n">full_content</span> <span class="o">=</span> <span class="s2">""</span>
+        <span class="n">usage</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">finish_reason</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">error</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">arguments</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_build_arguments</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+            <span class="n">piece</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="n">deadline</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_deadline</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+            <span class="n">stream</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_call_server</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">open_stream</span><span class="p">,</span> <span class="n">deadline</span><span class="p">,</span> <span class="o">**</span><span class="n">arguments</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">piece</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">read_stream</span><span class="p">(</span><span class="n">stream</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">deadline</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="n">deadline</span><span class="p">:</span>
+                    <span class="c1"># Without this the server keeps writing</span>
+                    <span class="n">stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+                    <span class="k">raise</span> <span class="n">TimeLimitError</span><span class="p">(</span><span class="n">TIME_LIMIT_PASSED</span><span class="p">)</span>
+                <span class="n">usage</span> <span class="o">=</span> <span class="n">piece</span><span class="o">.</span><span class="n">usage</span> <span class="ow">or</span> <span class="n">usage</span>
+                <span class="n">finish_reason</span> <span class="o">=</span> <span class="n">piece</span><span class="o">.</span><span class="n">finish_reason</span> <span class="ow">or</span> <span class="n">finish_reason</span>
+                <span class="k">if</span> <span class="n">piece</span><span class="o">.</span><span class="n">text</span><span class="p">:</span>
+                    <span class="n">full_content</span> <span class="o">+=</span> <span class="n">piece</span><span class="o">.</span><span class="n">text</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">output_message</span><span class="p">(</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">_make_stream_message</span><span class="p">(</span>
+                            <span class="n">piece</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">full_content</span><span class="p">,</span> <span class="n">usage</span><span class="p">,</span> <span class="n">is_chunk</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">finish_reason</span><span class="o">=</span><span class="n">piece</span><span class="o">.</span><span class="n">finish_reason</span>
+                        <span class="p">)</span>
+                    <span class="p">)</span>
+            <span class="k">if</span> <span class="n">piece</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">NoAnswerError</span><span class="p">(</span><span class="n">INVALID_ANSWER</span><span class="p">)</span>
+        <span class="k">except</span> <span class="bp">self</span><span class="o">.</span><span class="n">request_errors</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">error</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_report_error</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warn_if_no_answer</span><span class="p">(</span><span class="n">full_content</span><span class="p">,</span> <span class="n">finish_reason</span><span class="p">)</span>
+        <span class="n">final_response</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_make_stream_message</span><span class="p">(</span>
+            <span class="n">full_content</span><span class="p">,</span> <span class="n">full_content</span><span class="p">,</span> <span class="n">usage</span><span class="p">,</span> <span class="n">is_chunk</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">finish_reason</span><span class="o">=</span><span class="n">finish_reason</span>
+        <span class="p">)</span>
+        <span class="n">final_response</span><span class="o">.</span><span class="n">error</span> <span class="o">=</span> <span class="n">error</span>
+        <span class="n">final_response</span><span class="o">.</span><span class="n">cached_tokens</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">count_cached_tokens</span><span class="p">(</span><span class="n">usage</span><span class="p">)</span>
+        <span class="c1"># Also send the final response over the output channel, so that subscribers know the stream has ended</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">output_message</span><span class="p">(</span><span class="n">final_response</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">final_response</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent._make_stream_message">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent._make_stream_message">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_make_stream_message</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">content</span><span class="p">,</span> <span class="n">full_content</span><span class="p">,</span> <span class="n">usage</span><span class="p">,</span> <span class="n">is_chunk</span><span class="p">,</span> <span class="n">finish_reason</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Create the message for one piece of a streamed response, or for the complete response at the end."""</span>
+        <span class="n">num_tokens</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">is_chunk</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">count_tokens</span><span class="p">(</span><span class="n">usage</span><span class="p">)</span>
+        <span class="n">message</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">response_class</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="n">num_tokens</span><span class="p">,</span> <span class="n">finish_reason</span><span class="o">=</span><span class="n">finish_reason</span><span class="p">)</span>
+        <span class="n">message</span><span class="o">.</span><span class="n">is_stream_chunk</span> <span class="o">=</span> <span class="n">is_chunk</span>
+        <span class="n">message</span><span class="o">.</span><span class="n">full_response</span> <span class="o">=</span> <span class="n">full_content</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_send_usage_data</span><span class="p">():</span>
+            <span class="n">message</span><span class="o">.</span><span class="n">usage_data</span> <span class="o">=</span> <span class="n">usage</span>
+        <span class="k">return</span> <span class="n">message</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent._get_models">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent._get_models">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_models</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Ask the server which models it has.</span>
+
+<span class="sd">        :param request: The request to answer</span>
+<span class="sd">        :type request: AvailableModelsRequest</span>
+<span class="sd">        :return: AvailableModels, with an empty list and an error if the server gives none</span>
+<span class="sd">        """</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">AvailableModels</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_call_server</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">get_models</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_deadline</span><span class="p">(</span><span class="n">request</span><span class="p">)))</span>
+        <span class="k">except</span> <span class="bp">self</span><span class="o">.</span><span class="n">request_errors</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">AvailableModels</span><span class="p">([],</span> <span class="n">error</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_report_error</span><span class="p">(</span><span class="n">e</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent._report_error">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent._report_error">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_report_error</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">error</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Log why a request failed, and describe it for the application.</span>
+
+<span class="sd">        The error does not leave the service as an exception, because that would stop the thread that answers requests.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">key_errors</span><span class="p">):</span>
+            <span class="c1"># The text of the server can have a part of the key in it</span>
+            <span class="n">reason</span> <span class="o">=</span> <span class="s2">"The server does not accept the key"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># An error page can be long</span>
+            <span class="n">reason</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">describe_error</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">())[:</span><span class="mi">300</span><span class="p">]</span>
+            <span class="n">reason</span> <span class="o">=</span> <span class="n">reason</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">adapter</span><span class="o">.</span><span class="n">api_key</span><span class="p">,</span> <span class="s2">"&lt;key&gt;"</span><span class="p">)</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="s2">"</span><span class="si">{}</span><span class="s2">: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">reason</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"The language model gave no complete answer. </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">text</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent._warn_if_no_answer">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent._warn_if_no_answer">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_warn_if_no_answer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">finish_reason</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Explain a refusal, and an empty answer that a reasoning model gives when it runs out of tokens."""</span>
+        <span class="k">if</span> <span class="n">finish_reason</span> <span class="o">==</span> <span class="s2">"refusal"</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"The model refused to answer, or to finish its answer."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">text</span> <span class="ow">and</span> <span class="n">finish_reason</span> <span class="o">==</span> <span class="s2">"length"</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">"The model reached max_tokens before it answered. Raise max_tokens or lower reasoning_effort."</span>
+            <span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_send_usage_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">send_raw_response</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">return_usage_data</span>
+
+<div class="viewcode-block" id="LLMComponent.on_message">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent.on_message">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_message</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Handle input messages.</span>
+
+<span class="sd">        :param message: The message to handle</span>
+<span class="sd">        :type message: SICMessage</span>
+<span class="sd">        """</span>
+        <span class="c1"># Use the request handler, so that request() and send_message() share the same streaming logic.</span>
+        <span class="k">if</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_inputs</span><span class="p">()[</span><span class="mi">0</span><span class="p">]):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">on_request</span><span class="p">(</span><span class="n">message</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="LLMComponent.on_request">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLMComponent.on_request">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Handle requests for text generation and for the available models.</span>
+
+<span class="sd">        :param request: The request to handle</span>
+<span class="sd">        :type request: SICRequest</span>
+<span class="sd">        :return: The response, or an error message for an invalid request</span>
+<span class="sd">        :rtype: SICMessage</span>
+<span class="sd">        """</span>
+        <span class="c1"># Use is_sic_instance because messages are deserialized across processes</span>
+        <span class="k">if</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">AvailableModelsRequest</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_models</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_sic_instance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_inputs</span><span class="p">()[</span><span class="mi">0</span><span class="p">]):</span>
+            <span class="n">error</span> <span class="o">=</span> <span class="s2">"Invalid request type: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">request</span><span class="p">))</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">SICFailureMessage</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s2">"stream"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stream_response</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_response</span><span class="p">(</span><span class="n">request</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_cleanup</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">adapter</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"adapter"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">adapter</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">adapter</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">pass</span></div>
+
+
+
+<div class="viewcode-block" id="LLM">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.LLM">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LLM</span><span class="p">(</span><span class="n">SICConnector</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Connector for the SIC LLM Component.</span>
+<span class="sd">    """</span>
+    <span class="n">component_class</span> <span class="o">=</span> <span class="n">LLMComponent</span>
+    <span class="n">component_group</span> <span class="o">=</span> <span class="s2">"LLM"</span></div>
+
+
+
+<div class="viewcode-block" id="main">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.llm.llm_service.main">[docs]</a>
+<span class="nd">@service_command</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Run a ComponentManager that can start the LLM Component, called by 'run-llm'</span>
+<span class="sd">    """</span>
+    <span class="n">LLMComponent</span><span class="o">.</span><span class="n">preload</span><span class="p">()</span>
+    <span class="n">SICComponentManager</span><span class="p">([</span><span class="n">LLMComponent</span><span class="p">],</span> <span class="n">component_group</span><span class="o">=</span><span class="s2">"LLM"</span><span class="p">)</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,454 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Run services on a shared machine &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../_static/sic_mini_logo.svg"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Redis registries (multi-user and shared Redis)" href="redis_registries.html" />
+    <link rel="prev" title="Connection settings" href="connection_settings.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../architecture.html">How SIC Works</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../architecture.html#sic-101-building-blocks">SIC 101: Building Blocks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../architecture.html#messaging-system">Messaging System</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../architecture.html#processes-and-threads">Processes and Threads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../architecture.html#connection-settings">Connection settings</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../architecture.html#run-services-on-a-shared-machine">Run services on a shared machine</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Run services on a shared machine</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#what-it-is">What it is</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-need">What you need</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#start-a-node">Start a node</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#connect-from-an-application">Connect from an application</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#test-from-home-through-ssh">Test from home through SSH</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#keep-it-running-with-docker">Keep it running with Docker</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#stop-it">Stop it</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#security">Security</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#if-it-does-not-work">If it does not work</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../architecture.html#redis-registries-multi-user">Redis registries (multi-user)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../architecture.html#docker">Docker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../architecture.html#model-context-protocol-mcp">Model Context Protocol (MCP)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../architecture.html">How SIC Works</a></li>
+      <li class="breadcrumb-item active">Run services on a shared machine</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/architecture/shared_machine.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="run-services-on-a-shared-machine">
+<h1>Run services on a shared machine<a class="headerlink" href="#run-services-on-a-shared-machine" title="Link to this heading"></a></h1>
+<p>A lab often has one strong computer, such as a GPU server, that everyone uses. This page explains how to run SIC
+services there with the <strong>local node</strong>, and how to connect to them from your own laptop.</p>
+<ul class="simple">
+<li><p>Do you manage the shared machine? Start with <a class="reference internal" href="#what-you-need">What you need</a>.</p></li>
+<li><p>Do you write an application? Go to <a class="reference internal" href="#connect-from-an-application">Connect from an application</a>.</p></li>
+</ul>
+<section id="what-it-is">
+<h2>What it is<a class="headerlink" href="#what-it-is" title="Link to this heading"></a></h2>
+<p>The local node is one process that hosts services for everyone. Applications use the normal connectors, such as
+<code class="docutils literal notranslate"><span class="pre">LLM</span></code> and <code class="docutils literal notranslate"><span class="pre">TTS</span></code>. The addresses and the key of the model servers stay on the shared machine.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>application on a laptop  -&gt;  Redis on the shared machine  -&gt;  local node  -&gt;  model server
+</pre></div>
+</div>
+<p>Today the node can host two services: <code class="docutils literal notranslate"><span class="pre">llm</span></code> for language models, and <code class="docutils literal notranslate"><span class="pre">tts</span></code> for speech. The list is in
+<code class="docutils literal notranslate"><span class="pre">sic_framework/node/registry.py</span></code>. See also <a class="reference internal" href="../api/local_node.html"><span class="doc">Local Node</span></a>.</p>
+</section>
+<section id="what-you-need">
+<h2>What you need<a class="headerlink" href="#what-you-need" title="Link to this heading"></a></h2>
+<p>On the shared machine:</p>
+<ul class="simple">
+<li><p>Linux</p></li>
+<li><p>A running Redis with its own long password. See <a class="reference internal" href="connection_settings.html"><span class="doc">Connection settings</span></a>. Use only letters and digits, because
+Docker Compose changes a password with a <code class="docutils literal notranslate"><span class="pre">$</span></code> in it.</p></li>
+<li><p>For <code class="docutils literal notranslate"><span class="pre">llm</span></code>: a model server that is OpenAI-compatible, such as vLLM</p></li>
+<li><p>For <code class="docutils literal notranslate"><span class="pre">tts</span></code>: a speech server that can copy a voice from a recording, such as vLLM-Omni. See <a class="reference internal" href="../api/tts.html"><span class="doc">TTS service</span></a></p></li>
+</ul>
+<p>Laptops must be able to reach Redis. By default, Redis only accepts connections from its own computer.
+<a class="reference internal" href="connection_settings.html#redis-with-a-robot"><span class="std std-ref">With a robot</span></a> explains how to change that. You can also leave it closed and use <a class="reference internal" href="#test-from-home-through-ssh">SSH</a>.</p>
+</section>
+<section id="start-a-node">
+<h2>Start a node<a class="headerlink" href="#start-a-node" title="Link to this heading"></a></h2>
+<ol class="arabic">
+<li><p>Install SIC with the packages of the node:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"social-interaction-cloud[local-node]"</span>
+</pre></div>
+</div>
+</li>
+<li><p>Make the file <code class="docutils literal notranslate"><span class="pre">node.yaml</span></code>. It lists the services and holds no secrets:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">services</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">llm</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tts</span>
+</pre></div>
+</div>
+<p>Leave out a service if the machine has no model server for it.</p>
+</li>
+<li><p>Make the file <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code>. It holds passwords, so do not share it or put it in Git:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># The name that applications use in ip=</span>
+<span class="nv">SIC_IP</span><span class="o">=</span>lab-server
+<span class="c1"># Redis runs on this same machine</span>
+<span class="nv">DB_IP</span><span class="o">=</span><span class="m">127</span>.0.0.1
+<span class="nv">DB_PASS</span><span class="o">=</span>the-password-of-redis
+<span class="c1"># The address of the model server for llm</span>
+<span class="nv">LOCAL_LLM_URL</span><span class="o">=</span>http://127.0.0.1:8000/v1
+<span class="c1"># The address of the speech server for tts</span>
+<span class="nv">LOCAL_TTS_URL</span><span class="o">=</span>http://127.0.0.1:8001/v1
+<span class="c1"># The key of both servers. Leave this line out if they need no key</span>
+<span class="nv">LOCAL_MODEL_KEY</span><span class="o">=</span>the-key-of-the-model-server
+</pre></div>
+</div>
+</li>
+<li><p>Start the node:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>run-local-node<span class="w"> </span>--config<span class="w"> </span>node.yaml<span class="w"> </span>--env-file<span class="w"> </span>conf/.env
+</pre></div>
+</div>
+</li>
+</ol>
+<p>A good start ends with lines like these. The real lines start with the date and time:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>INFO Connected to Redis at 127.0.0.1:6379
+...
+INFO The node is ready. SIC 2.7.0, SIC_IP lab-server
+INFO Group LLM: LLMComponent on channel sic:cm:LLM:lab-server
+INFO Group TTS: TTSComponent on channel sic:cm:TTS:lab-server
+</pre></div>
+</div>
+<p>The node does not contact the model servers when it starts. So a mistake in <code class="docutils literal notranslate"><span class="pre">LOCAL_LLM_URL</span></code> or <code class="docutils literal notranslate"><span class="pre">LOCAL_TTS_URL</span></code> only
+shows when an application uses the service.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">SIC_IP</span></code> <strong>is a name, not a network address.</strong> SIC uses it to find the node in Redis, and never opens a connection
+to it. It does not have to exist in your network. You can choose any name, but every node on the same Redis needs
+its own. The node does not accept an empty name, <code class="docutils literal notranslate"><span class="pre">localhost</span></code> or <code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code>.</p>
+</div>
+</section>
+<section id="connect-from-an-application">
+<h2>Connect from an application<a class="headerlink" href="#connect-from-an-application" title="Link to this heading"></a></h2>
+<p>Ask the person who manages the shared machine for four things: the address of the machine, the password of Redis, the
+name of the node and the version of SIC.</p>
+<p>Install the same version of SIC on your laptop:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"social-interaction-cloud[llm]==&lt;version of the node&gt;"</span>
+</pre></div>
+</div>
+<p>Put the address and the password in <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code> on your laptop:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># The network address of the shared machine</span>
+<span class="nv">DB_IP</span><span class="o">=</span><span class="m">192</span>.168.0.20
+<span class="nv">DB_PASS</span><span class="o">=</span>the-password-of-redis
+</pre></div>
+</div>
+<p>Do not copy the <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code> of the node. <code class="docutils literal notranslate"><span class="pre">SIC_IP</span></code> in that file is the name of the node, and your laptop must not
+use the same name.</p>
+<p>This is a complete application:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.sic_application</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICApplication</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.services.llm</span><span class="w"> </span><span class="kn">import</span> <span class="n">LLM</span><span class="p">,</span> <span class="n">LLMConf</span><span class="p">,</span> <span class="n">LLMRequest</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">SICApplication</span><span class="p">()</span>
+<span class="n">app</span><span class="o">.</span><span class="n">load_env</span><span class="p">(</span><span class="s2">"conf/.env"</span><span class="p">)</span>  <span class="c1"># before the first connector</span>
+
+<span class="n">conf</span> <span class="o">=</span> <span class="n">LLMConf</span><span class="p">(</span><span class="n">provider</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"gemma4"</span><span class="p">,</span> <span class="n">temp</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span> <span class="n">max_tokens</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
+<span class="n">llm</span> <span class="o">=</span> <span class="n">LLM</span><span class="p">(</span><span class="n">ip</span><span class="o">=</span><span class="s2">"lab-server"</span><span class="p">,</span> <span class="n">conf</span><span class="o">=</span><span class="n">conf</span><span class="p">)</span>  <span class="c1"># the SIC_IP of the node</span>
+<span class="n">reply</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">LLMRequest</span><span class="p">(</span><span class="n">prompt</span><span class="o">=</span><span class="s2">"Say hello to a child of eight."</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">reply</span><span class="o">.</span><span class="n">error</span> <span class="ow">or</span> <span class="n">reply</span><span class="o">.</span><span class="n">response</span><span class="p">)</span>
+
+<span class="n">app</span><span class="o">.</span><span class="n">shutdown</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Change <code class="docutils literal notranslate"><span class="pre">gemma4</span></code> to a model that your server has. If all is well, you see a short answer of the model.</p>
+<p>Two settings are easy to mix up:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>What it is</p></th>
+<th class="head"><p>Example</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DB_IP</span></code> in <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code></p></td>
+<td><p>The network address of the shared machine</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">192.168.0.20</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ip=</span></code> in the code</p></td>
+<td><p>The name of the node, which is its <code class="docutils literal notranslate"><span class="pre">SIC_IP</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lab-server</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Set <code class="docutils literal notranslate"><span class="pre">temp</span></code> yourself, because the default of a model can be too high for a robot. Some models that reason do not
+accept <code class="docutils literal notranslate"><span class="pre">temp</span></code>. See <a class="reference internal" href="../api/llm.html"><span class="doc">LLM service</span></a> for this, for streaming and for all other settings.</p>
+<p>For speech, see the example in <a class="reference internal" href="../api/tts.html"><span class="doc">TTS service</span></a>. Use the same <code class="docutils literal notranslate"><span class="pre">ip=</span></code> there.</p>
+<section id="give-every-laptop-its-own-name">
+<span id="shared-machine-own-name"></span><h3>Give every laptop its own name<a class="headerlink" href="#give-every-laptop-its-own-name" title="Link to this heading"></a></h3>
+<p>The node recognizes an application by the IP address of its laptop. Two laptops in different home networks can have the
+same address, such as <code class="docutils literal notranslate"><span class="pre">192.168.1.10</span></code>. They then use the same component in the node, and the requests of one stop
+working when the other one stops. The same happens when you run two applications on one laptop.</p>
+<p>To prevent this, give each one its own name with <code class="docutils literal notranslate"><span class="pre">SIC_IP</span></code>. Set it in the terminal before you start the application.
+In the example above, <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code> is too late for this setting:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Linux and macOS</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">SIC_IP</span><span class="o">=</span>laptop-of-alice
+</pre></div>
+</div>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="c"># Windows PowerShell</span>
+<span class="nv">$env:SIC_IP</span> <span class="p">=</span> <span class="s2">"laptop-of-alice"</span>
+</pre></div>
+</div>
+<p>Do not use a name in these two cases:</p>
+<ul class="simple">
+<li><p>Your application also uses services that run on the laptop itself. It only works if they get the same name.</p></li>
+<li><p>Redis runs on the laptop, and your application uses a NAO or Pepper. SIC then gives <code class="docutils literal notranslate"><span class="pre">SIC_IP</span></code> to the robot as the
+address of Redis. The robot needs a real address there, so a name does not work.</p></li>
+</ul>
+</section>
+</section>
+<section id="test-from-home-through-ssh">
+<h2>Test from home through SSH<a class="headerlink" href="#test-from-home-through-ssh" title="Link to this heading"></a></h2>
+<p>You can use SSH if Redis only accepts connections from the shared machine itself. Keep this command running in a
+terminal on your laptop:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span>-N<span class="w"> </span>-o<span class="w"> </span><span class="nv">ExitOnForwardFailure</span><span class="o">=</span>yes<span class="w"> </span>-L<span class="w"> </span><span class="m">6379</span>:127.0.0.1:6379<span class="w"> </span>user@lab-server
+</pre></div>
+</div>
+<p>Here <code class="docutils literal notranslate"><span class="pre">lab-server</span></code> is a real address, because SSH connects to it. The command shows nothing when it works.</p>
+<p>Then set <code class="docutils literal notranslate"><span class="pre">DB_IP=127.0.0.1</span></code> in <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code> on your laptop. The <code class="docutils literal notranslate"><span class="pre">ip=</span></code> in your code stays the same. Also
+<a class="reference internal" href="#shared-machine-own-name"><span class="std std-ref">give your laptop its own name</span></a>.</p>
+<p>If SSH says that the address is already in use, Redis probably runs on your laptop too. Use <code class="docutils literal notranslate"><span class="pre">-L</span> <span class="pre">6380:127.0.0.1:6379</span></code>
+and add <code class="docutils literal notranslate"><span class="pre">DB_PORT=6380</span></code> to <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code>.</p>
+<p>This is fine for development, but do not measure speed this way. In one test from a home network, the first piece of a
+streamed answer took 268 ms through SSH and 64 ms on the shared machine itself.</p>
+</section>
+<section id="keep-it-running-with-docker">
+<h2>Keep it running with Docker<a class="headerlink" href="#keep-it-running-with-docker" title="Link to this heading"></a></h2>
+<p>Put these files in one folder, next to <code class="docutils literal notranslate"><span class="pre">node.yaml</span></code> and <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code> from <a class="reference internal" href="#start-a-node">Start a node</a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Dockerfile</span></code>:</p>
+<div class="highlight-docker notranslate"><div class="highlight"><pre><span></span><span class="k">FROM</span><span class="w"> </span><span class="s">python:3.11-slim-bookworm</span>
+<span class="k">ARG</span><span class="w"> </span>SIC_VERSION
+<span class="k">RUN</span><span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-cache-dir<span class="w"> </span><span class="s2">"social-interaction-cloud[local-node]==</span><span class="si">${</span><span class="nv">SIC_VERSION</span><span class="si">}</span><span class="s2">"</span>
+<span class="k">ENV</span><span class="w"> </span><span class="nv">HOME</span><span class="o">=</span>/tmp<span class="w"> </span><span class="nv">PYTHONUNBUFFERED</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span>
+<span class="k">CMD</span><span class="w"> </span><span class="p">[</span><span class="s2">"run-local-node"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--config"</span><span class="p">,</span><span class="w"> </span><span class="s2">"/conf/node.yaml"</span><span class="p">]</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">compose.yaml</span></code>:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sic-local-node</span>
+<span class="nt">services</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">node</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sic-local-node</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">context</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.</span>
+<span class="w">      </span><span class="nt">args</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">SIC_VERSION</span><span class="p">:</span><span class="w"> </span><span class="s">"2.7.0"</span><span class="p p-Indicator">}</span>
+<span class="w">    </span><span class="nt">network_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">host</span>
+<span class="w">    </span><span class="nt">restart</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">on-failure:3</span>
+<span class="w">    </span><span class="nt">read_only</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">tmpfs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"/tmp"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">cap_drop</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">ALL</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">security_opt</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"no-new-privileges:true"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">env_file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">conf/.env</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"./node.yaml:/conf/node.yaml:ro"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">healthcheck</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">test</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"CMD"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"run-local-node"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"--healthcheck"</span><span class="p p-Indicator">]</span>
+<span class="w">      </span><span class="nt">interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">15s</span>
+<span class="w">      </span><span class="nt">timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5s</span>
+<span class="w">      </span><span class="nt">start_period</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60s</span>
+<span class="w">      </span><span class="nt">retries</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+</pre></div>
+</div>
+<p>Build and start it, and look at the result:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--build<span class="w"> </span>--wait
+docker<span class="w"> </span>compose<span class="w"> </span>ps
+docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>node
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">compose</span> <span class="pre">ps</span></code> shows <code class="docutils literal notranslate"><span class="pre">(healthy)</span></code> when the node works. The log has the same lines as in <a class="reference internal" href="#start-a-node">Start a node</a>.</p>
+<p>What the settings do:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">network_mode:</span> <span class="pre">host</span></code> lets the node reach Redis and the model server on <code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">restart:</span> <span class="pre">on-failure:3</span></code> starts the node again after a problem, at most three times. With <code class="docutils literal notranslate"><span class="pre">unless-stopped</span></code>, Docker
+would keep trying forever, also when a setting is wrong.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">read_only</span></code>, <code class="docutils literal notranslate"><span class="pre">tmpfs</span></code>, <code class="docutils literal notranslate"><span class="pre">cap_drop</span></code> and <code class="docutils literal notranslate"><span class="pre">security_opt</span></code> limit what a program in the container can do.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">healthcheck</span></code> checks Redis and the node. It does not check the model server.</p></li>
+</ul>
+<p>The node runs as root inside this container. To use another user, add for example <code class="docutils literal notranslate"><span class="pre">user:</span> <span class="pre">&quot;1000:1000&quot;</span></code> below
+<code class="docutils literal notranslate"><span class="pre">image</span></code>.</p>
+<p>After you restart the shared machine, check with <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">compose</span> <span class="pre">ps</span></code> that the node runs. If it does not, start it
+with <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">compose</span> <span class="pre">up</span> <span class="pre">-d</span></code>.</p>
+</section>
+<section id="stop-it">
+<h2>Stop it<a class="headerlink" href="#stop-it" title="Link to this heading"></a></h2>
+<p>Press Ctrl+C, or use <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">compose</span> <span class="pre">stop</span></code> for Docker. A second Ctrl+C ends the node at once. You can only stop the
+node on the shared machine itself, and not from an application.</p>
+<p>The exit code tells why the node stopped:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exit code</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>Someone stopped it</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>A problem that the node could not repair, such as no connection to Redis. Also after a second Ctrl+C</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>A wrong setting. Starting it again does not help</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="security">
+<h2>Security<a class="headerlink" href="#security" title="Link to this heading"></a></h2>
+<p>Anyone who has the password of Redis can probably run programs in the node, because SIC messages can contain code. Use a
+long password, only use a network that you trust, and keep the limits in <code class="docutils literal notranslate"><span class="pre">compose.yaml</span></code>. See also the warning in
+<a class="reference internal" href="connection_settings.html"><span class="doc">Connection settings</span></a>.</p>
+</section>
+<section id="if-it-does-not-work">
+<h2>If it does not work<a class="headerlink" href="#if-it-does-not-work" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 45.0%" />
+<col style="width: 55.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>What you see</p></th>
+<th class="head"><p>Cause and solution</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Could</span> <span class="pre">not</span> <span class="pre">connect</span> <span class="pre">to</span> <span class="pre">LLMComponent.</span> <span class="pre">Is</span> <span class="pre">SIC</span> <span class="pre">running</span> <span class="pre">on</span> <span class="pre">the</span> <span class="pre">device</span> <span class="pre">(ip:...)?</span></code> after about 30 seconds</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ip=</span></code> in your code is not the <code class="docutils literal notranslate"><span class="pre">SIC_IP</span></code> of the node, or the node does not run</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Cannot</span> <span class="pre">connect</span> <span class="pre">to</span> <span class="pre">Redis</span> <span class="pre">at</span> <span class="pre">...</span></code></p></td>
+<td><p>See “When the connection fails” in <a class="reference internal" href="connection_settings.html"><span class="doc">Connection settings</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SIC_IP</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">set</span></code> or <code class="docutils literal notranslate"><span class="pre">SIC_IP</span> <span class="pre">is</span> <span class="pre">localhost,</span> <span class="pre">...</span></code></p></td>
+<td><p>Set a name in <code class="docutils literal notranslate"><span class="pre">conf/.env</span></code> of the node</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">unknown</span> <span class="pre">service</span> <span class="pre">...</span> <span class="pre">Valid</span> <span class="pre">names:</span> <span class="pre">llm,</span> <span class="pre">tts</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">node.yaml</span></code> has a service that this version of SIC cannot host</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NotFoundError</span></code> with <code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">model</span> <span class="pre">...</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">exist</span></code> in <code class="docutils literal notranslate"><span class="pre">reply.error</span></code></p></td>
+<td><p>The server uses another name for the model. Ask for the names with <code class="docutils literal notranslate"><span class="pre">AvailableModelsRequest</span></code>. See
+<a class="reference internal" href="../api/llm.html"><span class="doc">LLM service</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>The answer is empty and there is no error</p></td>
+<td><p>The model reasons, and used all of <code class="docutils literal notranslate"><span class="pre">max_tokens</span></code> for that. Set a higher <code class="docutils literal notranslate"><span class="pre">max_tokens</span></code> or turn reasoning off.
+See “Models that reason” in <a class="reference internal" href="../api/llm.html"><span class="doc">LLM service</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Requests stop working when someone else stops their application</p></td>
+<td><p>Two applications have the same name. See <a class="reference internal" href="#shared-machine-own-name"><span class="std std-ref">Give every laptop its own name</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Turbojpeg</span> <span class="pre">not</span> <span class="pre">found,</span> <span class="pre">falling</span> <span class="pre">back</span> <span class="pre">to</span> <span class="pre">PIL</span></code></p></td>
+<td><p>This is not a problem for the node</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="connection_settings.html" class="btn btn-neutral float-left" title="Connection settings" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="redis_registries.html" class="btn btn-neutral float-right" title="Redis registries (multi-user and shared Redis)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

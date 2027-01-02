@@ -1,0 +1,480 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sic_framework.services.local_whisper_stt.local_whisper &mdash; Social Interaction Cloud 2.7.5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=1e3ee441" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/sic_mini_logo.svg"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=87e51fc3"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script>let toggleHintShow = '';</script>
+      <script>let toggleHintHide = 'Click to hide';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Social Interaction Cloud
+              <img src="../../../../_static/sic_mini_logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../tutorials.html">Tutorials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../getting_started.html">Getting started with the robots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../external_apis.html">Connecting to External APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../architecture.html">How SIC Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contributions.html">Contribution</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Social Interaction Cloud</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">sic_framework.services.local_whisper_stt.local_whisper</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for sic_framework.services.local_whisper_stt.local_whisper</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Local Whisper Speech-to-Text service for SIC.</span>
+
+<span class="sd">Runs Whisper large-v3-turbo locally — no internet or API key needed.</span>
+
+<span class="sd">Two backends are selected automatically based on the platform:</span>
+<span class="sd">  - Mac (Apple Silicon): mlx-whisper  (uses Metal GPU via Apple MLX framework)</span>
+<span class="sd">  - Windows / Linux:     faster-whisper (uses CTranslate2, runs on CPU with int8)</span>
+
+<span class="sd">Install the right backend before running:</span>
+<span class="sd">  Mac:           pip install mlx-whisper</span>
+<span class="sd">  Windows/Linux: pip install faster-whisper</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">platform</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">queue</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">speech_recognition</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sr</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICComponentManager</span><span class="p">,</span> <span class="n">SICConfMessage</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.commands</span><span class="w"> </span><span class="kn">import</span> <span class="n">service_command</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.service_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICService</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.connector</span><span class="w"> </span><span class="kn">import</span> <span class="n">SICConnector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.core.message_python2</span><span class="w"> </span><span class="kn">import</span> <span class="n">AudioMessage</span><span class="p">,</span> <span class="n">SICMessage</span><span class="p">,</span> <span class="n">SICRequest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sic_framework.services.phrase_recognizer</span><span class="w"> </span><span class="kn">import</span> <span class="n">PhraseRecognizer</span>
+
+
+<div class="viewcode-block" id="LocalWhisperConf">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.LocalWhisperConf">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LocalWhisperConf</span><span class="p">(</span><span class="n">SICConfMessage</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Configuration for the LocalWhisper STT service.</span>
+
+<span class="sd">    :param language: Language code (e.g. "nl", "en") or None for auto-detect.</span>
+<span class="sd">    :param model_size: Whisper model to use. Default is "large-v3-turbo".</span>
+<span class="sd">        Smaller models are faster but less accurate. For low-latency CPU use,</span>
+<span class="sd">        consider "base" or "small".</span>
+<span class="sd">    :param beam_size: Beam search width — higher is more accurate but slower.</span>
+<span class="sd">        Use beam_size=1 for greedy (fastest) decoding. Default 5.</span>
+<span class="sd">    :param task: "transcribe" keeps original language. "translate" converts to English.</span>
+<span class="sd">    :param pause_threshold: Seconds of silence that mark end of a spoken phrase.</span>
+<span class="sd">        Lower values cut off sooner and reduce end-of-speech latency. Default 0.8.</span>
+<span class="sd">    """</span>
+<div class="viewcode-block" id="LocalWhisperConf.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.LocalWhisperConf.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">language</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">model_size</span><span class="o">=</span><span class="s2">"large-v3-turbo"</span><span class="p">,</span>
+        <span class="n">beam_size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+        <span class="n">task</span><span class="o">=</span><span class="s2">"transcribe"</span><span class="p">,</span>
+        <span class="n">pause_threshold</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">SICConfMessage</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">language</span> <span class="o">=</span> <span class="n">language</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model_size</span> <span class="o">=</span> <span class="n">model_size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">beam_size</span> <span class="o">=</span> <span class="n">beam_size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">task</span> <span class="o">=</span> <span class="n">task</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pause_threshold</span> <span class="o">=</span> <span class="n">pause_threshold</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="GetTranscript">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.GetTranscript">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GetTranscript</span><span class="p">(</span><span class="n">SICRequest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Request a transcription from the LocalWhisper service.</span>
+
+<span class="sd">    :param timeout: Seconds to wait for speech to start before giving up.</span>
+<span class="sd">    :param phrase_time_limit: Max seconds of speech to capture before cutting off.</span>
+<span class="sd">    """</span>
+<div class="viewcode-block" id="GetTranscript.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.GetTranscript.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">phrase_time_limit</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">timeout</span> <span class="o">=</span> <span class="n">timeout</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">phrase_time_limit</span> <span class="o">=</span> <span class="n">phrase_time_limit</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="Transcript">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.Transcript">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Transcript</span><span class="p">(</span><span class="n">SICMessage</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Response containing the transcribed text.</span>
+
+<span class="sd">    :param transcript: The transcribed text string.</span>
+<span class="sd">    """</span>
+<div class="viewcode-block" id="Transcript.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.Transcript.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">transcript</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">transcript</span> <span class="o">=</span> <span class="n">transcript</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="RemoteAudioDevice">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.RemoteAudioDevice">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">RemoteAudioDevice</span><span class="p">(</span><span class="n">sr</span><span class="o">.</span><span class="n">AudioSource</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Wraps a queue of raw PCM bytes as a speech_recognition AudioSource.</span>
+
+<span class="sd">    AudioMessage chunks from the robot microphone are written into this queue</span>
+<span class="sd">    via on_message(). speech_recognition.listen() reads from it to detect</span>
+<span class="sd">    when speech starts and ends (VAD).</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="RemoteAudioDevice.Stream">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.RemoteAudioDevice.Stream">[docs]</a>
+    <span class="k">class</span><span class="w"> </span><span class="nc">Stream</span><span class="p">:</span>
+<div class="viewcode-block" id="RemoteAudioDevice.Stream.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.RemoteAudioDevice.Stream.__init__">[docs]</a>
+        <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">stop_event</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">queue</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">stop_event</span> <span class="o">=</span> <span class="n">stop_event</span></div>
+
+
+<div class="viewcode-block" id="RemoteAudioDevice.Stream.clear">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.RemoteAudioDevice.Stream.clear">[docs]</a>
+        <span class="k">def</span><span class="w"> </span><span class="nf">clear</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+            <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">mutex</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="RemoteAudioDevice.Stream.write">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.RemoteAudioDevice.Stream.write">[docs]</a>
+        <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RemoteAudioDevice.Stream.read">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.RemoteAudioDevice.Stream.read">[docs]</a>
+        <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n_bytes</span><span class="p">):</span>
+            <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">stop_event</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">stop_event</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+                    <span class="k">return</span> <span class="sa">b</span><span class="s2">""</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+                <span class="k">except</span> <span class="n">queue</span><span class="o">.</span><span class="n">Empty</span><span class="p">:</span>
+                    <span class="k">continue</span></div>
+</div>
+
+
+<div class="viewcode-block" id="RemoteAudioDevice.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.RemoteAudioDevice.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">16000</span><span class="p">,</span> <span class="n">sample_width</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">chunk_size</span><span class="o">=</span><span class="mi">2730</span><span class="p">,</span> <span class="n">stop_event</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">SAMPLE_RATE</span> <span class="o">=</span> <span class="n">sample_rate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">SAMPLE_WIDTH</span> <span class="o">=</span> <span class="n">sample_width</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">CHUNK</span> <span class="o">=</span> <span class="n">chunk_size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stream</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Stream</span><span class="p">(</span><span class="n">stop_event</span><span class="o">=</span><span class="n">stop_event</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="LocalWhisperComponent">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.LocalWhisperComponent">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LocalWhisperComponent</span><span class="p">(</span><span class="n">SICService</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    SIC service that transcribes speech locally using Whisper large-v3-turbo.</span>
+
+<span class="sd">    Selects faster-whisper or mlx-whisper automatically based on the platform.</span>
+<span class="sd">    """</span>
+
+    <span class="n">COMPONENT_STARTUP_TIMEOUT</span> <span class="o">=</span> <span class="mi">120</span>
+
+<div class="viewcode-block" id="LocalWhisperComponent.__init__">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.LocalWhisperComponent.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">LocalWhisperComponent</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_backend</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_mlx_whisper</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="k">if</span> <span class="n">platform</span><span class="o">.</span><span class="n">system</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"Darwin"</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="kn">import</span><span class="w"> </span><span class="nn">mlx_whisper</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_mlx</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_mlx_whisper</span> <span class="o">=</span> <span class="n">_mlx</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_backend</span> <span class="o">=</span> <span class="s2">"mlx"</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"LocalWhisper: using mlx-whisper backend (Mac)"</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
+                    <span class="s2">"mlx-whisper is not installed. Run: pip install mlx-whisper"</span>
+                <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="kn">from</span><span class="w"> </span><span class="nn">faster_whisper</span><span class="w"> </span><span class="kn">import</span> <span class="n">WhisperModel</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">WhisperModel</span><span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">model_size</span><span class="p">,</span>
+                    <span class="n">device</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">,</span>
+                    <span class="n">compute_type</span><span class="o">=</span><span class="s2">"int8"</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_backend</span> <span class="o">=</span> <span class="s2">"faster_whisper"</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"LocalWhisper: using faster-whisper backend (Windows/Linux)"</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
+                    <span class="s2">"faster-whisper is not installed. Run: pip install faster-whisper"</span>
+                <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">recognizer</span> <span class="o">=</span> <span class="n">PhraseRecognizer</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">recognizer</span><span class="o">.</span><span class="n">pause_threshold</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">pause_threshold</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stream_stop_event</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">source</span> <span class="o">=</span> <span class="n">RemoteAudioDevice</span><span class="p">(</span><span class="n">stop_event</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_stream_stop_event</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">parameters_are_inferred</span> <span class="o">=</span> <span class="kc">False</span></div>
+
+
+<div class="viewcode-block" id="LocalWhisperComponent.get_inputs">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.LocalWhisperComponent.get_inputs">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_inputs</span><span class="p">():</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">AudioMessage</span><span class="p">,</span> <span class="n">GetTranscript</span><span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="LocalWhisperComponent.get_output">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.LocalWhisperComponent.get_output">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_output</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">Transcript</span></div>
+
+
+<div class="viewcode-block" id="LocalWhisperComponent.get_conf">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.LocalWhisperComponent.get_conf">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_conf</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">LocalWhisperConf</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="LocalWhisperComponent.on_message">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.LocalWhisperComponent.on_message">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_message</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Receives raw PCM audio chunks from the robot microphone and</span>
+<span class="sd">        feeds them into the audio queue for VAD processing.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">AudioMessage</span><span class="p">):</span>
+            <span class="k">return</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">parameters_are_inferred</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">SAMPLE_RATE</span> <span class="o">=</span> <span class="n">message</span><span class="o">.</span><span class="n">sample_rate</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">parameters_are_inferred</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Inferred sample_rate=</span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">SAMPLE_RATE</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">stream</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">waveform</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="LocalWhisperComponent.on_request">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.LocalWhisperComponent.on_request">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">!=</span> <span class="s2">"GetTranscript"</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Invalid request type: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">request</span><span class="p">)))</span>
+            <span class="k">return</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">request</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="LocalWhisperComponent.execute">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.LocalWhisperComponent.execute">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        1. Clear the audio queue (discard old audio).</span>
+<span class="sd">        2. Use speech_recognition VAD to capture one phrase.</span>
+<span class="sd">        3. Convert captured audio to float32 at 16kHz.</span>
+<span class="sd">        4. Transcribe with faster-whisper or mlx-whisper.</span>
+<span class="sd">        5. Return Transcript (empty string if silence detected).</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">stream</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Listening..."</span><span class="p">)</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">audio</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">recognizer</span><span class="o">.</span><span class="n">listen</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="p">,</span>
+                <span class="n">timeout</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">timeout</span><span class="p">,</span>
+                <span class="n">phrase_time_limit</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">phrase_time_limit</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">except</span> <span class="n">sr</span><span class="o">.</span><span class="n">WaitTimeoutError</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">Transcript</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Transcribing..."</span><span class="p">)</span>
+
+        <span class="c1"># Convert captured audio to float32 numpy array at 16kHz [-1.0, 1.0]</span>
+        <span class="n">raw</span> <span class="o">=</span> <span class="n">audio</span><span class="o">.</span><span class="n">get_raw_data</span><span class="p">(</span><span class="n">convert_rate</span><span class="o">=</span><span class="mi">16000</span><span class="p">,</span> <span class="n">convert_width</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+        <span class="n">audio_np</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int16</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">/</span> <span class="mf">32768.0</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_backend</span> <span class="o">==</span> <span class="s2">"mlx"</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mlx_whisper</span><span class="o">.</span><span class="n">transcribe</span><span class="p">(</span>
+                <span class="n">audio_np</span><span class="p">,</span>
+                <span class="n">path_or_hf_repo</span><span class="o">=</span><span class="s2">"mlx-community/whisper-large-v3-turbo"</span><span class="p">,</span>
+                <span class="n">language</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">language</span><span class="p">,</span>
+                <span class="n">task</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">task</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="n">transcript_text</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"text"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+            <span class="n">segments</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"segments"</span><span class="p">,</span> <span class="p">[])</span>
+            <span class="n">no_speech_prob</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"no_speech_prob"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">segments</span><span class="p">])</span>
+                <span class="k">if</span> <span class="n">segments</span> <span class="k">else</span> <span class="mf">0.0</span>
+            <span class="p">)</span>
+
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">segs</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">transcribe</span><span class="p">(</span>
+                <span class="n">audio_np</span><span class="p">,</span>
+                <span class="n">beam_size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">beam_size</span><span class="p">,</span>
+                <span class="n">language</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">language</span><span class="p">,</span>
+                <span class="n">task</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">task</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="n">segs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">segs</span><span class="p">)</span>
+            <span class="n">transcript_text</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">segs</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+            <span class="n">no_speech_prob</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="n">s</span><span class="o">.</span><span class="n">no_speech_prob</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">segs</span><span class="p">])</span>
+                <span class="k">if</span> <span class="n">segs</span> <span class="k">else</span> <span class="mf">0.0</span>
+            <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">no_speech_prob</span> <span class="o">&gt;</span> <span class="mf">0.5</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Whisper detected silence"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">Transcript</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Transcript: "</span> <span class="o">+</span> <span class="n">transcript_text</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">Transcript</span><span class="p">(</span><span class="n">transcript_text</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="LocalWhisperComponent.stop">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.LocalWhisperComponent.stop">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stream_stop_event</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">stream</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s2">""</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">pass</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">LocalWhisperComponent</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">stop</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="LocalWhisper">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.LocalWhisper">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LocalWhisper</span><span class="p">(</span><span class="n">SICConnector</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Connector for the LocalWhisper STT service.</span>
+
+<span class="sd">    Usage:</span>
+<span class="sd">        whisper = LocalWhisper(ip="127.0.0.1", conf=LocalWhisperConf(language="nl"))</span>
+<span class="sd">        whisper.connect(robot.microphone)</span>
+<span class="sd">        result = whisper.request(GetTranscript(timeout=10))</span>
+<span class="sd">        print(result.transcript)</span>
+<span class="sd">    """</span>
+    <span class="n">component_class</span> <span class="o">=</span> <span class="n">LocalWhisperComponent</span>
+    <span class="n">component_group</span> <span class="o">=</span> <span class="s2">"LocalWhisper"</span></div>
+
+
+
+<div class="viewcode-block" id="main">
+<a class="viewcode-back" href="../../../../api/services.html#sic_framework.services.local_whisper_stt.local_whisper.main">[docs]</a>
+<span class="nd">@service_command</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">SICComponentManager</span><span class="p">([</span><span class="n">LocalWhisperComponent</span><span class="p">],</span> <span class="n">component_group</span><span class="o">=</span><span class="s2">"LocalWhisper"</span><span class="p">)</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Mike Ligthart.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
