@@ -74,10 +74,22 @@ stream = sounddevice.RawOutputStream.return_value
 stream.latency = 0
 
 from sic_framework.core.message_python2 import AudioRequest
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.devices.{module} import {device}
 
 
+def check_one_listener(channel):
+    # A component that was replaced must not answer requests anymore. Redis can need a moment to remove a listener.
+    for _ in range(40):
+        ((_, listeners),) = SICApplication().get_redis_instance()._redis.pubsub_numsub(channel)
+        if listeners == 1:
+            return
+        time.sleep(0.05)
+    raise AssertionError("{{}} components listen to the same requests".format(listeners))
+
+
 def play(device):
+    check_one_listener(device.{component}.request_reply_channel)
     stream.write.reset_mock()
     device.{component}.request(AudioRequest(bytes(8000), 44100), timeout=10)
     assert stream.write.called, "No audio was played"

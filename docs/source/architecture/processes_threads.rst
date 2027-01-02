@@ -91,6 +91,12 @@ device it first stops the components and then calls ``stop_device()``.
     - ``register_device()`` registers this handler again. So a device is stopped before the libraries that it
       imported earlier close their connections, such as ``paramiko`` for SSH
 
+**Last log messages**
+    - Log messages go through Redis. At the end, ``SICApplication`` waits until all messages that were sent before that
+      moment are shown and written to the log file
+    - It waits at most 2 seconds, so that a blocked terminal cannot keep the program open. Messages that are not shown
+      by then are lost
+
 **Local devices**
     - The Component Manager of a local device, such as Desktop, runs inside the application
     - It is created with ``hosted=True``, so that it does not stop by itself or end the process

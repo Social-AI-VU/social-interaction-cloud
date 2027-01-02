@@ -71,6 +71,21 @@ class CallbackThread:
         """
         self.thread.join(timeout=timeout)
 
+    def stop(self, timeout):
+        """
+        Ask the thread to stop, and wait a limited time for its end. It first finishes the message that it handles.
+
+        :param timeout: The most seconds to wait.
+        :type timeout: float
+        """
+        try:
+            # New versions of redis-py wait here, and without a timeout they never give up
+            self.thread.stop(timeout=timeout)
+        except TypeError:
+            # Older versions have no timeout and do not wait
+            self.thread.stop()
+            self.join(timeout=timeout)
+
     def is_alive(self):
         """
         Check if the underlying thread is still alive.
@@ -511,12 +526,17 @@ class SICRedisConnection:
         else:
             sys.stderr.write(text + "\n")
 
-    def unregister_callback(self, callback_thread):
+    def unregister_callback(self, callback_thread, drain_timeout=0):
         """
         Unhook a callback by unsubscribing from Redis and stopping the thread.
 
+        By default, messages that the callback did not handle yet are dropped.
+
         :param callback_thread: The CallbackThread to unregister.
         :type callback_thread: CallbackThread
+        :param drain_timeout: The most seconds to wait until the callback has handled all messages that were sent before
+                              this call.
+        :type drain_timeout: float
         """
         if callback_thread is None:
             return
@@ -527,12 +547,14 @@ class SICRedisConnection:
             if callback_thread.thread.is_alive():
                 # Unsubscribe first to wake up the thread
                 callback_thread.pubsub.unsubscribe()
-                
-                # Stop the thread
-                callback_thread.thread.stop()
-                
-                # Join with timeout to prevent indefinite blocking
-                callback_thread.join(timeout=1.0)
+
+                # Redis confirms this after all earlier messages, so the thread reads the confirmation last
+                stop_timeout = 1.0
+                if drain_timeout and not self._wait_until_unsubscribed(callback_thread, drain_timeout):
+                    stop_timeout = 0.2  # we already waited long enough
+
+                # Stop the thread, with a timeout to prevent indefinite blocking
+                callback_thread.stop(timeout=stop_timeout)
                 
                 # Check if thread is still alive
                 if callback_thread.is_alive():
@@ -547,6 +569,26 @@ class SICRedisConnection:
                 
         except Exception as e:
             raise e
+
+    @staticmethod
+    def _wait_until_unsubscribed(callback_thread, timeout):
+        """
+        Wait until a listener has read the confirmation of Redis that it is unsubscribed.
+
+        :param callback_thread: The listener, that already asked Redis to unsubscribe
+        :type callback_thread: CallbackThread
+        :param timeout: The most seconds to wait
+        :type timeout: float
+        :return: False if it took too long
+        :rtype: bool
+        """
+        start = time.time()
+        while callback_thread.pubsub.subscribed and callback_thread.is_alive():
+            # abs() because the clock of a robot can be set back
+            if abs(time.time() - start) >= timeout:
+                return False
+            time.sleep(0.01)
+        return True
 
     def send_message(self, channel, message):
         """
@@ -713,8 +755,7 @@ class SICRedisConnection:
                 if c.thread.is_alive():
                     # print("REDIS SHUTDOWN: Unsubscribing callback thread {}".format(c.name))
                     c.pubsub.unsubscribe()
-                    c.thread.stop()
-                    c.thread.join(timeout=0.2)
+                    c.stop(timeout=0.2)
             except Exception as e:
                 sys.stderr.write("REDIS SHUTDOWN: Error stopping callback thread {}: {}\n".format(c.name, e))
                 sys.stderr.flush()
@@ -748,7 +789,7 @@ class SICRedisConnection:
         # we can no longer unregister_message_handler as python is shutting down, but we can still stop
         # any remaining threads.
         for c in self._running_callbacks:
-            c.thread.stop()
+            c.stop(timeout=0.2)
 
     @staticmethod
     def parse_pubsub_message(pubsub_msg):

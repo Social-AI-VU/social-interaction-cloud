@@ -509,8 +509,6 @@ class SICApplication(object):
             sic_logging.SIC_CLIENT_LOG.stop()
 
             if self._redis is not None:
-                if log_shutdown:
-                    self.logger.info("Shutting down Redis connection")
                 self._redis.close()
                 self._redis = None
         finally:
