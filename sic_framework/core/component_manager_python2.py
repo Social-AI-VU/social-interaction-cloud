@@ -237,9 +237,8 @@ class SICComponentManager(object):
                     "Component channel {} already exists. Stopping old component before starting new one.".format(component_channel),
                     extra={"client_id": client_id}
                 )
+                old_component = self.active_components[component_channel]
                 try:
-                    old_component = self.active_components[component_channel]
-                    
                     # Stop the old component (this triggers _cleanup)
                     old_component.stop()
                     
@@ -261,6 +260,9 @@ class SICComponentManager(object):
                         "Error stopping old component: {}".format(e),
                         extra={"client_id": client_id}
                     )
+
+                # Otherwise the old component also answers the requests for the new one
+                self._unregister_handlers(old_component)
             
             self.logger.debug("Creating component {}".format(component_name), extra={"client_id": client_id})
             
@@ -334,6 +336,20 @@ class SICComponentManager(object):
             # Send the text, because not every exception can be unpickled by the application
             return SICNotStartedMessage(str(e))
     
+    def _unregister_handlers(self, component):
+        """
+        Stop listening to the messages and requests for a component.
+
+        :param component: The component that is stopped
+        :type component: SICComponent
+        """
+        self.logger.debug("Unregistering component's handler threads from Redis", extra={"client_id": component.client_id})
+        try:
+            self.redis.unregister_callback(component.message_handler_thread)
+            self.redis.unregister_callback(component.request_handler_thread)
+        except Exception as e:
+            self.logger.error("Error unregistering component's handler threads from Redis: {}".format(e), extra={"client_id": component.client_id})
+
     def stop_component(self, component_channel):
         """
         Stop a component.
@@ -349,14 +365,7 @@ class SICComponentManager(object):
             # set stop event to signal the component to stop
             component.stop()
 
-            self.logger.debug("Unregistering component's handler threads from Redis", extra={"client_id": component.client_id})
-            
-            try:
-            # unsubscribe the Component's handler threads from Redis
-                self.redis.unregister_callback(component.message_handler_thread)
-                self.redis.unregister_callback(component.request_handler_thread)
-            except Exception as e:
-                self.logger.error("Error unregistering component's handler threads from Redis: {}".format(e), extra={"client_id": component.client_id})
+            self._unregister_handlers(component)
 
             # Join the main thread
             self.component_threads[component_channel]["main"].join()

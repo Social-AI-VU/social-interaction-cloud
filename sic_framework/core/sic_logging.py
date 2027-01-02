@@ -23,6 +23,9 @@ except NameError:
     # Python 2 doesn't define BrokenPipeError; treat it as an IOError.
     BrokenPipeError = IOError
 
+# The most seconds that a stop waits for log messages that were already sent but are not shown yet
+LAST_MESSAGES_TIMEOUT = 2.0
+
 ANSI_CODE_REGEX = re.compile(r'\033\[[0-9;]*m')
 
 # loglevel interpretation, mostly follows python's defaults
@@ -92,18 +95,24 @@ class SICClientLog(object):
     def stop(self):
         """
         Stop the logging and unregister the callback thread.
+
+        Messages that were sent before this call are still shown and written to the logfile, unless that takes longer
+        than ``LAST_MESSAGES_TIMEOUT``.
         """
         with self.lock:  # Ensure thread-safe access
-            if self.running:
-                self.running = False
-                # Unregister the callback thread from Redis
-                if self.callback_thread and self.redis:
-                    try:
-                        self.redis.unregister_callback(self.callback_thread)
-                        self.callback_thread = None
-                    except Exception:
-                        # Ignore errors during shutdown (Redis might already be closed)
-                        pass
+            self.running = False
+            redis, callback_thread = self.redis, self.callback_thread
+            self.callback_thread = None
+
+        # Do not hold the lock here, because the thread needs it to write the last messages to the logfile
+        if callback_thread and redis:
+            try:
+                redis.unregister_callback(callback_thread, drain_timeout=LAST_MESSAGES_TIMEOUT)
+            except Exception:
+                # Ignore errors during shutdown (Redis might already be closed)
+                pass
+
+        with self.lock:
             if self.logfile:
                 self.logfile.close()
                 self.logfile = None
