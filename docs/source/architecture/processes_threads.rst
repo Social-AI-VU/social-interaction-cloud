@@ -71,7 +71,13 @@ Shutdown Process
    :align: center
 
 ``SICApplication`` stops everything when the program ends, with ``app.shutdown()``, ``sys.exit()`` or Ctrl+C. For each
-device it first stops the components and then calls ``stop_device()``.
+device it first stops the components and then calls ``stop_device()``. It also stops the components of services. This
+works even if the program no longer has the connector, for example because it was a local variable of ``main()``. For
+this, ``SICApplication`` keeps every connector until its component is stopped. Call ``stop_component()`` on a connector
+that a long program no longer needs.
+
+A program that crashes hard or is killed cannot stop its components. They stay in the service until the same application
+starts them again.
 
 **Exit codes**
     - ``sys.exit(3)`` gives exit code 3, and an uncaught exception gives 1, as in every Python program

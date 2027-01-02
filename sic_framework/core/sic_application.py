@@ -113,7 +113,11 @@ class SICApplication(object):
         self._warned_about_default_password = False
         self._exit_code = 0
         self._cleanup_in_progress = False
+        # All connectors, also those that were replaced by a newer one, as long as the program has them
         self._active_connectors = weakref.WeakSet()
+        # The newest connector of each component channel. These are normal references, so that we can also stop a
+        # component when the program no longer has its connector, such as a local variable of main()
+        self._connectors_to_stop = {}
         self._active_devices = weakref.WeakSet()
         self._shutdown_handler_registered = False
         self._atexit_registered = False
@@ -185,11 +189,24 @@ class SICApplication(object):
 
     # ------------ Public API (instance methods) ------------
     def register_connector(self, connector):
-        """Track a connector for cleanup during shutdown."""
+        """
+        Track a connector for cleanup during shutdown.
+
+        The application keeps the connector until its component is stopped, also if the program no longer uses it. A
+        newer connector with the same component channel takes its place, because its component did that too.
+
+        :param connector: The connector, of which the component has started.
+        :type connector: SICConnector
+        """
         # don't register connectors if cleanup is in progress (maybe there was an error during startup)
         if self._cleanup_in_progress:
             return
         self._active_connectors.add(connector)
+        # Let go of the connectors that the program stopped itself
+        for channel, other in list(self._connectors_to_stop.items()):
+            if getattr(other, "_stopped", False):
+                self._connectors_to_stop.pop(channel, None)
+        self._connectors_to_stop[connector.component_channel] = connector
         # A component in this process can also import such a library when it starts, as in register_device(). An
         # example is sounddevice, which closes the audio system while the microphone still uses it.
         if self._atexit_registered:
@@ -464,7 +481,7 @@ class SICApplication(object):
 
             connectors_to_stop = [
                 c
-                for c in self._active_connectors
+                for c in list(self._connectors_to_stop.values())
                 if not getattr(c, "_stopped", False)
             ]
             if log_shutdown:
