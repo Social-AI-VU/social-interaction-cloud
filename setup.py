@@ -162,6 +162,7 @@ else:
         + extras_require["mcp"]
         + extras_require["voice-detection"]
         + extras_require["webserver"]
+        + ["SpeechRecognition>=3.11.0"]  # the speech detection of the Whisper services, without a model
     )
 
 setup(

@@ -186,17 +186,8 @@ class LocalWhisperComponent(SICService):
             return
         if not self.parameters_are_inferred:
             self.source.SAMPLE_RATE = message.sample_rate
-            # CHUNK must be in samples (frames), not bytes. speech_recognition uses it
-            # to compute seconds_per_buffer = CHUNK / SAMPLE_RATE for VAD timing.
-            # stream.read() returns the full waveform bytes per call, so CHUNK must
-            # match the actual number of samples delivered to keep timing correct.
-            self.source.CHUNK = len(message.waveform) // self.source.SAMPLE_WIDTH
             self.parameters_are_inferred = True
-            self.logger.info(
-                "Inferred sample_rate={} chunk_size={}".format(
-                    self.source.SAMPLE_RATE, self.source.CHUNK
-                )
-            )
+            self.logger.info("Inferred sample_rate={}".format(self.source.SAMPLE_RATE))
         self.source.stream.write(message.waveform)
 
     def on_request(self, request):

@@ -269,6 +269,8 @@ If it does not work
 - ``Could not connect to Text2SpeechService``: start ``run-google-tts`` in its own terminal.
 - It never hears you: check in your system settings which microphone your computer uses. On macOS, allow the terminal to use
   the microphone.
+- It misses a very short word, such as "up": say it louder, or come closer to the microphone. Sounds shorter than 0.2
+  seconds are ignored, to skip clicks.
 - It hears other words than you said: come closer to the microphone, and try a larger model.
 - ``No such file or directory`` with ``google-key.json``: check the name and the folder of the key file.
 - An error of Google with ``403``: enable the Cloud Text-to-Speech API in your Google project, and wait a few minutes.
